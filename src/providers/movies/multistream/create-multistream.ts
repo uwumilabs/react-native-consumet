@@ -98,7 +98,7 @@ export function createMultiStream(ctx: ProviderContext, _customBaseURL?: string,
             number: item.episode_number,
             season: item.season_number || season,
             description: item.overview,
-            image: tmdbImage(item.still_path),
+            image: tmdbImage(item.still_path, 'w300'),
           });
         }
       }

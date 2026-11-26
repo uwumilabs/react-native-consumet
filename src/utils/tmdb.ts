@@ -58,8 +58,11 @@ export const resolveTmdbApiKey = (apiKey: string | undefined, className: string)
   return SHARED_TMDB_API_KEY;
 };
 
-/** A TMDB image URL at `size` (`original`, `w300`, `w780`, ...); undefined when TMDB has no image. */
-export const tmdbImage = (path: string | null | undefined, size: string = 'original'): string | undefined =>
+/**
+ * A TMDB image URL at `size` (`w185`, `w342`, `w780`, `w1280`, `original`, ...); undefined when TMDB has no image.
+ * `original` is the uploaded file, often 2000 px and about 1 MB, so each image asks for the size apps show it at.
+ */
+export const tmdbImage = (path: string | null | undefined, size: string): string | undefined =>
   path ? `https://image.tmdb.org/t/p/${size}${path}` : undefined;
 
 /** A season poster or episode still in the two sizes apps show them at. */
@@ -96,7 +99,7 @@ export const tmdbMultiSearch = async (
 export const mapTmdbResult = (result: any, mediaType?: TmdbMediaType): IMovieResult => ({
   id: String(result.id),
   title: result.title || result.name,
-  image: tmdbImage(result.poster_path),
+  image: tmdbImage(result.poster_path, 'w342'),
   // Recommendations carry media_type; similar titles don't, and are of the requested type.
   type: (result.media_type ?? mediaType) === 'movie' ? TvType.MOVIE : TvType.TVSERIES,
   rating: result.vote_average || 0,
@@ -115,8 +118,9 @@ export const mapTmdbInfo = (data: any, mediaType: TmdbMediaType) => {
   const video = data?.videos?.results?.[0];
   return {
     title: data?.title || data?.name,
-    image: tmdbImage(data?.poster_path),
-    cover: tmdbImage(data?.backdrop_path),
+    // Large enough for the poster opened full screen
+    image: tmdbImage(data?.poster_path, 'w780'),
+    cover: tmdbImage(data?.backdrop_path, 'w1280'),
     type: mediaType === 'movie' ? TvType.MOVIE : TvType.TVSERIES,
     rating: data?.vote_average || 0,
     releaseDate: data?.release_date || data?.first_air_date,
@@ -130,7 +134,7 @@ export const mapTmdbInfo = (data: any, mediaType: TmdbMediaType) => {
       name: cast.name,
       url: `https://www.themoviedb.org/person/${cast.id}`,
       character: cast.character,
-      image: tmdbImage(cast.profile_path),
+      image: tmdbImage(cast.profile_path, 'w185'),
     })),
     trailer: video?.key
       ? { id: video.key, site: video.site, url: `https://www.youtube.com/watch?v=${video.key}` }

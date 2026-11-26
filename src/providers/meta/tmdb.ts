@@ -101,7 +101,7 @@ class TMDB extends MovieParser {
               id: String(result.id),
               name: result.name,
               rating: result.popularity,
-              image: tmdbImage(result.profile_path),
+              image: tmdbImage(result.profile_path, 'w185'),
               // TMDB's trending people no longer come with known_for
               movies: (result.known_for ?? []).map((movie: any) => mapTmdbResult(movie)),
             } as IPeopleResult)
