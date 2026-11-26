@@ -215,6 +215,61 @@ describe('TMDB.fetchMediaInfo provider matching (META-5)', () => {
   });
 });
 
+describe('TMDB.fetchTmdbInfo and matchProviderEpisodes', () => {
+  const lokiProvider = () =>
+    fakeProvider([{ id: 'tv/loki', title: 'Loki', type: TvType.TVSERIES, releaseDate: '2021', seasons: 2 }], {
+      id: 'tv/loki',
+      title: 'Loki',
+      episodes: lokiEpisodes,
+    });
+
+  it('fetchTmdbInfo returns the TMDB info and seasons without asking the provider', async () => {
+    stubTmdb();
+    const provider = lokiProvider();
+
+    const info = await new TMDB(API_KEY, provider).fetchTmdbInfo(SHOW_ID, 'tv');
+
+    expect(info.title).toBe('Loki');
+    expect(info.providerId).toBeUndefined();
+    expect(info.seasons).toHaveLength(2);
+    expect(allEpisodes(info).every((episode) => episode?.id === undefined)).toBe(true);
+    expect(provider.search).not.toHaveBeenCalled();
+    expect(provider.fetchMediaInfo).not.toHaveBeenCalled();
+  });
+
+  it('matchProviderEpisodes adds the provider ids to that info without asking TMDB again', async () => {
+    const tmdb = stubTmdb();
+    const provider = lokiProvider();
+    const meta = new TMDB(API_KEY, provider);
+    const tmdbOnly = await meta.fetchTmdbInfo(SHOW_ID, 'tv');
+    const tmdbRequests = tmdb.mock.calls.length;
+
+    const info = await meta.matchProviderEpisodes(tmdbOnly);
+
+    expect(tmdb.mock.calls).toHaveLength(tmdbRequests);
+    expect(info).toEqual(await fetchInfo(lokiProvider(), SHOW_ID, 'tv'));
+    expect(info.providerId).toBe('tv/loki');
+    expect(info.seasons![1]!.episodes![0]!.id).toBe('loki-s2e1');
+  });
+
+  it('matchProviderEpisodes gives a movie its provider episode', async () => {
+    stubTmdb();
+    const result = { id: 'movie/el-camino', title: 'El Camino: A Breaking Bad Movie', type: TvType.MOVIE, releaseDate: '2019' };
+    const provider = fakeProvider([result], {
+      id: 'movie/el-camino',
+      episodes: [{ id: 'el-camino-ep', url: 'https://provider.example/el-camino' }],
+    });
+    const meta = new TMDB(API_KEY, provider);
+
+    const info = await meta.matchProviderEpisodes(await meta.fetchTmdbInfo(MOVIE_ID, 'movie'));
+
+    expect(info.episodeId).toBe('el-camino-ep');
+    expect(info.seasons![0]!.episodes![0]).toEqual(
+      expect.objectContaining({ id: 'el-camino-ep', url: 'https://provider.example/el-camino' })
+    );
+  });
+});
+
 describe('TMDB.fetchMediaInfo episode shape (META-6)', () => {
   it('sets number (and the older episode field) on every TV episode', async () => {
     stubTmdb();

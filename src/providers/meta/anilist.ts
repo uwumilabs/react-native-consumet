@@ -822,12 +822,21 @@ class Anilist extends AnimeParser {
     fetchMangaInfo = async (id: string): Promise<IMangaInfo> => {
       const media = (await anilistQuery(MEDIA_DETAIL_QUERY, { id: Number(id) })).data.Media;
       const mangaInfo: IMangaInfo = { id, ...mapMangaDetail(media) };
+      mangaInfo.chapters = await this.fetchChapters(mangaInfo.title as ITitle, mangaInfo.malId);
+      return mangaInfo;
+    };
+
+    /**
+     * The provider's chapters for a manga whose AniList info the app already has (its `title` and
+     * `malId`, from fetchMangaInfo or META.Anilist's fetchAnilistInfoById), matched as fetchMangaInfo
+     * matches them: only the provider is asked, not AniList again.
+     */
+    fetchChapters = async (title: ITitle, malId?: number | string): Promise<IMangaChapter[]> => {
       try {
-        mangaInfo.chapters = await findMangaChapters(this.provider, mapTitle(media.title), media.idMal);
+        return await findMangaChapters(this.provider, title, malId);
       } catch (err) {
         throw MetaError.from('provider', err);
       }
-      return mangaInfo;
     };
   };
 }

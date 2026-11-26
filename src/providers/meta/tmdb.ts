@@ -22,7 +22,6 @@ import {
   mapTmdbInfo,
   mapTmdbResult,
   mapTmdbResults,
-  releaseYear,
   resolveTmdbApiKey,
   tmdbImage,
   tmdbImageSizes,
@@ -124,10 +123,21 @@ class TMDB extends MovieParser {
    * TMDB info with every season and episode. `id` is always the TMDB id. When the title is found on
    * the provider, `providerId` is the provider's media id and episodes carry provider episode ids;
    * with no match (or a failing provider) both are unset and the TMDB metadata is still returned.
+   * The same as matchProviderEpisodes(fetchTmdbInfo(...)), for apps that want it in one call.
    * @param mediaId TMDB id
    * @param type `movie`, or anything else for a show
    */
-  override fetchMediaInfo = async (mediaId: string, type: string): Promise<IMovieInfo> => {
+  override fetchMediaInfo = async (mediaId: string, type: string): Promise<IMovieInfo> =>
+    this.matchProviderEpisodes(await this.fetchTmdbInfo(mediaId, type));
+
+  /**
+   * TMDB info with every season and episode, without the provider: no search and no scrape, so an
+   * info page can show it as soon as TMDB answers. Episodes have no provider ids; pass the result to
+   * matchProviderEpisodes for them.
+   * @param mediaId TMDB id
+   * @param type `movie`, or anything else for a show
+   */
+  fetchTmdbInfo = async (mediaId: string, type: string): Promise<IMovieInfo> => {
     const mediaType: TmdbMediaType = type.toLowerCase() === 'movie' ? 'movie' : 'tv';
     try {
       const { data } = await metaHttp.get(
@@ -137,20 +147,9 @@ class TMDB extends MovieParser {
         )
       );
 
-      const match = await this.matchProvider(data?.title || data?.name, {
-        type: mediaType === 'movie' ? TvType.MOVIE : TvType.TVSERIES,
-        totalSeasons: data?.number_of_seasons,
-        totalEpisodes: data?.number_of_episodes,
-        year: Number(releaseYear(data)) || undefined,
-      });
-      // With no match there is nothing playable to map; the TMDB info and seasons are still returned.
-      const providerEpisodes = match?.info?.episodes as any[] | undefined;
-
       const info: IMovieInfo = {
         id: mediaId,
         ...mapTmdbInfo(data, mediaType),
-        ...(match ? { providerId: match.id } : {}),
-        ...(mediaType === 'movie' ? { episodeId: providerEpisodes?.[0]?.id } : {}),
         directors: data?.credits?.crew
           ?.filter((crew: { job: string }) => crew.job === 'Director')
           .map((crew: { name: string }) => crew.name),
@@ -174,7 +173,7 @@ class TMDB extends MovieParser {
               runtime: data.next_episode_to_air?.runtime || undefined,
             }
           : undefined;
-        info.seasons = await this.fetchSeasons(mediaId, totalSeasons, providerEpisodes);
+        info.seasons = await this.fetchSeasons(mediaId, totalSeasons);
       } else {
         info.seasons = [
           {
@@ -182,7 +181,9 @@ class TMDB extends MovieParser {
             image: tmdbImageSizes(data?.poster_path),
             episodes: [
               {
-                id: providerEpisodes?.[0]?.id,
+                // Set by matchProviderEpisodes
+                id: undefined,
+                url: undefined,
                 uniqueId: `${mediaId}-${mediaType}-s1-e1`,
                 title: data.title || data.original_title,
                 number: 1,
@@ -190,7 +191,6 @@ class TMDB extends MovieParser {
                 season: 1,
                 releaseDate: data.release_date,
                 description: data.overview,
-                url: providerEpisodes?.[0]?.url,
                 image: tmdbImageSizes(data?.backdrop_path),
               },
             ],
@@ -199,21 +199,51 @@ class TMDB extends MovieParser {
       }
       return info;
     } catch (err) {
-      // matchProvider absorbs provider failures, so anything here comes from TMDB's requests or data
       throw MetaError.from('tmdb', err);
     }
   };
 
   /**
-   * Every season of a show, fetched together, with the provider's episode ids where the provider
-   * has the episode. A season whose request fails keeps its place, with no episodes and `failed`
-   * set, so the other seasons (and the season indexes apps store) survive it.
+   * `info` (fetchTmdbInfo's) with the provider's ids: finds the title on the provider, then gives
+   * each episode the provider's id and url for it. With no match, or a failing provider, `info` comes
+   * back as it was, so the TMDB metadata never depends on the provider.
    */
-  private fetchSeasons = async (
-    mediaId: string,
-    totalSeasons: number,
-    providerEpisodes: any[] | undefined
-  ): Promise<IMovieSeason[]> => {
+  matchProviderEpisodes = async (info: IMovieInfo): Promise<IMovieInfo> => {
+    const isMovie = info.type === TvType.MOVIE;
+    const match = await this.matchProvider(info.title as string, {
+      type: isMovie ? TvType.MOVIE : TvType.TVSERIES,
+      totalSeasons: info.totalSeasons,
+      totalEpisodes: info.totalEpisodes,
+      year: Number(/^\d{4}/.exec(info.releaseDate ?? '')?.[0]) || undefined,
+    });
+    if (!match) return info;
+
+    const providerEpisodes = match.info.episodes as any[] | undefined;
+    // A movie, or a show TMDB lists without seasons, is one episode: the provider's first
+    const single = isMovie || !info.totalSeasons;
+    const providerEpisode = (season: number, number?: number) =>
+      single
+        ? providerEpisodes?.[0]
+        : providerEpisodes?.find((episode) => episode.season === season && episode.number === number);
+    return {
+      ...info,
+      providerId: match.id,
+      ...(isMovie ? { episodeId: providerEpisodes?.[0]?.id } : {}),
+      seasons: info.seasons?.map((season) => ({
+        ...season,
+        episodes: season.episodes?.map((episode) => {
+          const fromProvider = providerEpisode(season.season, episode.number);
+          return { ...episode, id: fromProvider?.id, url: fromProvider?.url || undefined };
+        }),
+      })),
+    };
+  };
+
+  /**
+   * Every season of a show, fetched together. A season whose request fails keeps its place, with no
+   * episodes and `failed` set, so the other seasons (and the season indexes apps store) survive it.
+   */
+  private fetchSeasons = async (mediaId: string, totalSeasons: number): Promise<IMovieSeason[]> => {
     const seasonNumbers = Array.from({ length: totalSeasons }, (_, index) => index + 1);
     const responses = await Promise.allSettled(
       seasonNumbers.map((season) => metaHttp.get(tmdbUrl(`/tv/${mediaId}/season/${season}`, this.apiKey)))
@@ -225,16 +255,16 @@ class TMDB extends MovieParser {
       const season = index + 1;
       if (response.status === 'rejected') return { season, episodes: [], failed: true };
       const seasonData = response.value.data;
-      const seasonEpisodes = providerEpisodes?.filter((episode) => episode.season === season);
       const tmdbEpisodes: any[] = seasonData?.episodes ?? [];
 
       return {
         season,
         image: tmdbImageSizes(seasonData?.poster_path),
-        episodes: tmdbEpisodes.map((episode): IMovieEpisode => {
-          const episodeFromProvider = seasonEpisodes?.find((ep) => ep.number === episode.episode_number);
-          return {
-            id: episodeFromProvider?.id,
+        episodes: tmdbEpisodes.map(
+          (episode): IMovieEpisode => ({
+            // Set by matchProviderEpisodes
+            id: undefined,
+            url: undefined,
             uniqueId: `${mediaId}-tv-s${episode.season_number}-e${episode.episode_number}`,
             title: episode.name,
             number: episode.episode_number,
@@ -242,10 +272,9 @@ class TMDB extends MovieParser {
             season: episode.season_number,
             releaseDate: episode.air_date,
             description: episode.overview,
-            url: episodeFromProvider?.url || undefined,
             image: tmdbImageSizes(episode?.still_path),
-          };
-        }),
+          })
+        ),
         isReleased: !(tmdbEpisodes[0]?.air_date > new Date().toISOString()),
       };
     });

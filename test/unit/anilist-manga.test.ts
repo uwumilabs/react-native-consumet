@@ -145,3 +145,18 @@ describe('Anilist.Manga.fetchMangaInfo chapters (META-12)', () => {
     expect(error).toMatchObject({ source: 'provider', cause: failure });
   });
 });
+
+describe('Anilist.Manga.fetchChapters', () => {
+  it('finds the chapters from AniList info the app already has, without asking AniList again', async () => {
+    serve();
+    const post = jest.mocked(metaHttp.post);
+    const info = await new Anilist().fetchAnilistInfoById('105398');
+    post.mockClear();
+    const provider = fakeMangaProvider('solo leveling');
+
+    const found = await new Anilist.Manga(provider).fetchChapters(info.title as any, info.malId);
+
+    expect(post).not.toHaveBeenCalled();
+    expect(found.map((chapter) => chapter.id)).toEqual(['ch-1', 'ch-2', 'ch-3']);
+  });
+});
