@@ -2,7 +2,9 @@
   "value": [
     {
       "name": "megaplay-hd-1",
-      "url": "https://megaplay.buzz/stream/s-2/1191/dub"
+      "url": "https://megaplay.buzz/stream/s-2/1191/dub",
+      "label": "HD-1",
+      "isDub": true
     }
   ]
 }

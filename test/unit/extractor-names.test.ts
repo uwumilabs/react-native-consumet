@@ -1,5 +1,5 @@
 import registry from '../../src/extension-registry.json';
-import { ExtractorManager } from '../../src/utils/ExtractorManager';
+import { ExtractorManager, serverDisplayName } from '../../src/utils/ExtractorManager';
 import { extractorEntry as entryFor, registryOf } from './helpers/registry';
 
 const extractorEntry = (name: string, extra: Record<string, unknown> = {}) => entryFor(name, '', extra);
@@ -35,5 +35,42 @@ describe('extractor names from the registry (EXT-4)', () => {
     expect(manager.extractBaseExtractorName('MegaCloud')).toBe('megacloud');
     expect(manager.extractBaseExtractorName('megacloud-upcloud')).toBe('megacloud');
     expect(manager.extractBaseExtractorName('HD-1')).toBeNull();
+  });
+});
+
+describe('serverDisplayName', () => {
+  it.each([
+    ['megaplay-hd-1', 'HD-1', 'MegaPlay · HD-1'],
+    ['kwik-subsplease-1080', 'SubsPlease · 1080p', 'Kwik · SubsPlease · 1080p'],
+    ['hubcloud-gdrive-download-only', 'GDrive (download only)', 'HubCloud · GDrive (download only)'],
+    ['netmirror-disney', 'Disney+', 'NetMirror · Disney+'],
+    ['megaplay-hd-3', '  HD \n 3 ', 'MegaPlay · HD 3'],
+  ])('shows %s labelled %p as %p', (name, label, shown) => {
+    expect(serverDisplayName(name, label)).toBe(shown);
+  });
+
+  it.each([
+    ['megaplay-hd-1', 'MegaPlay · HD-1'],
+    ['megacloud-upcloud', 'MegaCloud · Upcloud'],
+    ['hubcloud-cf-storage', 'HubCloud · CF Storage'],
+    ['kwik-subsplease-1080p', 'Kwik · Subsplease 1080p'],
+    ['netmirror-prime-video', 'NetMirror · Prime Video'],
+    ['streamwish-4k-hd-2', 'StreamWish · 4K HD-2'],
+    ['fastdl', 'FastDL'],
+    ['MegaCloud', 'MegaCloud'],
+    ['videasy-neon-org', 'Videasy · Neon Org'],
+  ])('makes %s readable without a label: %p', (name, shown) => {
+    expect(serverDisplayName(name)).toBe(shown);
+    expect(serverDisplayName(name, '  ')).toBe(shown);
+  });
+
+  it("shows the host once when the label is the host's name", () => {
+    expect(serverDisplayName('hubcloud', 'HubCloud')).toBe('HubCloud');
+    expect(serverDisplayName('gofile', 'gofile')).toBe('Gofile');
+  });
+
+  it('shows the label alone when the name is empty', () => {
+    expect(serverDisplayName('', 'Server 1')).toBe('Server 1');
+    expect(serverDisplayName('')).toBe('');
   });
 });

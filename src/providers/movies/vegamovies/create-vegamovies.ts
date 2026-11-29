@@ -504,12 +504,16 @@ export function createVegaMovies(ctx: ProviderContext, customBaseURL?: string) {
     return { sources, headers: res.headers };
   };
 
-  /** The servers a HubCloud page lists, then the page itself (`hubcloud`), which fetchEpisodeSources reads again. */
+  /**
+   * The servers a HubCloud page lists, labelled with HubCloud's name for their host, then the page
+   * itself (`hubcloud`), which fetchEpisodeSources reads again.
+   */
   const hubCloudServers = async (url: string): Promise<IEpisodeServer[]> => {
     const servers: IEpisodeServer[] = [];
     try {
-      for (const source of (await readHubCloud(url)).sources) {
-        if (!servers.some((s) => s.name === source.server)) servers.push({ name: source.server!, url: source.url });
+      for (const source of (await HubCloud(ctx).extract(new PolyURL(url))).sources) {
+        const name = serverName('hubcloud', source.server);
+        if (!servers.some((s) => s.name === name)) servers.push({ name, url: source.url, label: source.server });
       }
     } catch {
       // The page itself stays a server.

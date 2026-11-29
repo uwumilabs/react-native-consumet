@@ -214,3 +214,41 @@ export class ExtractorManager {
     }) as ExtractorFactory;
   }
 }
+
+// Hosts providers name servers after that aren't extractors (`fastdl`, `netmirror-netflix`).
+const HOST_NAMES = ['FastDL', 'FilePress', 'NetMirror'];
+const DISPLAY_NAMES = new Map(
+  [...Object.keys(defaultExtractors), ...HOST_NAMES].map((name): [string, string] => [name.toLowerCase(), name])
+);
+const ACRONYMS = new Set(['hd', 'sd', 'fhd', 'uhd', 'hq', 'cf']);
+
+const capitalize = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
+/** The label part of a server name, readable: `hd-1` -> `HD-1`, `cf-storage` -> `CF Storage`. */
+function labelFromSlug(slug: string): string {
+  const words = slug.toLowerCase().split('-').filter(Boolean);
+  return words
+    .map((word, index) => {
+      const shown = ACRONYMS.has(word) || /^\d+k$/.test(word) ? word.toUpperCase() : capitalize(word);
+      if (index === 0) return shown;
+      return ACRONYMS.has(words[index - 1]!) && /^\d+$/.test(word) ? `-${shown}` : ` ${shown}`;
+    })
+    .join('');
+}
+
+/**
+ * A server's name for people: its extractor or host, then the site's `label` for it when the
+ * provider gives one (IEpisodeServer `label`), else the rest of `name` made readable.
+ * `('megaplay-hd-1', 'HD-1')` -> `MegaPlay · HD-1`, `('kwik-subsplease-1080', 'SubsPlease · 1080p')`
+ * -> `Kwik · SubsPlease · 1080p`, `('hubcloud-cf-storage')` -> `HubCloud · CF Storage`.
+ */
+export function serverDisplayName(name: string, label?: string): string {
+  const [prefix = '', ...rest] = String(name ?? '')
+    .trim()
+    .split('-');
+  const host = DISPLAY_NAMES.get(prefix.toLowerCase()) ?? capitalize(prefix);
+  const shownLabel =
+    (typeof label === 'string' ? label.replace(/\s+/g, ' ').trim() : '') || labelFromSlug(rest.join('-'));
+  if (!host) return shownLabel;
+  return shownLabel && shownLabel.toLowerCase() !== host.toLowerCase() ? `${host} · ${shownLabel}` : host;
+}

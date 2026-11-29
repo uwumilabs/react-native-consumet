@@ -1,5 +1,6 @@
 import { SubOrDub } from '../../src/models';
 import type { createAniKoto as CreateAniKoto } from '../../src/providers/anime/anikoto/create-anikoto';
+import { createReanime } from '../../src/providers/anime/reanime/create-reanime';
 import { createMultiMovies } from '../../src/providers/movies/multimovies/create-multimovies';
 import { createVegaMovies } from '../../src/providers/movies/vegamovies/create-vegamovies';
 import { createProviderContext } from '../../src/utils/create-provider-context';
@@ -28,14 +29,88 @@ describe('AniKoto servers', () => {
     </div>`);
     expect(await provider.fetchEpisodeServers('show$episode$1', SubOrDub.DUB)).toEqual([]);
     expect(await provider.fetchEpisodeServers('show$episode$1', SubOrDub.SUB)).toEqual([
-      { name: 'megaplay-server-1', url: 'https://megaplay.example/stream/s1' },
+      { name: 'megaplay-server-1', url: 'https://megaplay.example/stream/s1', label: 'Server 1', isDub: false },
     ]);
   });
 
-  it('lists every server of a list without language groups', async () => {
+  it('labels each server with the text the site shows, and the dub group as the dub', async () => {
+    const provider = aniKoto(`<div class="servers">
+      <div class="type" data-type="sub"><ul><li data-link-id="s1">
+        HD-1
+      </li></ul></div>
+      <div class="type" data-type="dub"><ul><li data-link-id="d1">Vidstreaming</li></ul></div>
+    </div>`);
+    expect(await provider.fetchEpisodeServers('show$episode$1', SubOrDub.DUB)).toEqual([
+      { name: 'megaplay-vidstreaming', url: 'https://megaplay.example/stream/d1', label: 'Vidstreaming', isDub: true },
+    ]);
+    expect(await provider.fetchEpisodeServers('show$episode$1', SubOrDub.SUB)).toEqual([
+      { name: 'megaplay-hd-1', url: 'https://megaplay.example/stream/s1', label: 'HD-1', isDub: false },
+    ]);
+  });
+
+  it('lists every server of a list without language groups, without saying which is the dub', async () => {
     const provider = aniKoto('<div class="servers"><ul><li data-link-id="s1">HD 1</li><li data-link-id="s2">HD 2</li></ul></div>');
     const servers = await provider.fetchEpisodeServers('show$episode$1', SubOrDub.DUB);
     expect(servers.map((s) => s.name)).toEqual(['megaplay-hd-1', 'megaplay-hd-2']);
+    expect(servers.map((s) => [s.label, s.isDub])).toEqual([
+      ['HD 1', undefined],
+      ['HD 2', undefined],
+    ]);
+  });
+});
+
+describe('ReAnime servers', () => {
+  const reanime = (pages: Record<string, string>) => {
+    const makeGetRequestWithWebView = jest.fn(async (url: string) => ({ html: pages[url.split('?')[0]!] ?? '' }));
+    return createReanime({ ...createProviderContext(), NativeConsumet: { makeGetRequestWithWebView } as any });
+  };
+
+  it("labels the watch API's servers with their names, and dub servers as the dub", async () => {
+    const provider = reanime({
+      'https://reanime.to/api/v1/watch/show': `<pre>${JSON.stringify({
+        episode_links: [{ serverName: 'Vidstream', dataLink: 'https://flixcloud.example/e/1?k=v' }],
+      })}</pre>`,
+    });
+    expect(await provider.fetchEpisodeServers('show/1', SubOrDub.DUB)).toEqual([
+      { name: 'flixcloud-vidstream', url: 'https://flixcloud.example/e/1?k=v&a=1', label: 'Vidstream', isDub: true },
+    ]);
+  });
+
+  it("labels the watch page's servers when the API lists none", async () => {
+    const provider = reanime({
+      'https://reanime.to/watch/show': `<iframe id="video-player" src="https://flixcloud.example/e/2"></iframe>
+        <div><span>SUB:</span><button class="server-btn-enhanced bg-primary"> Server 1 </button></div>`,
+    });
+    expect(await provider.fetchEpisodeServers('show/1', SubOrDub.SUB)).toEqual([
+      { name: 'flixcloud-server-1', url: 'https://flixcloud.example/e/2', label: 'Server 1', isDub: false },
+    ]);
+  });
+});
+
+describe('MultiMovies servers', () => {
+  it("labels each mirror with the name the site's embed helper gives its host", async () => {
+    const get = jest.fn(async () => ({
+      data: '<li id="player-option-1" data-post="7" data-nume="1" data-type="movie"></li>',
+    }));
+    const post = jest.fn(async (url: string) => {
+      if (url.endsWith('/wp-admin/admin-ajax.php')) {
+        return { data: { embed_url: '<iframe src="https://mirrors.example/embed/abc"></iframe>' } };
+      }
+      const paths = { ew: '/v/abc', sw: '/e/abc' };
+      return {
+        data: {
+          mresult: Buffer.from(JSON.stringify(paths)).toString('base64'),
+          siteUrls: { ew: 'https://earnvids.example', sw: 'https://streamhg.example' },
+          siteFriendlyNames: { ew: 'EarnVids', sw: 'StreamHG' },
+        },
+      };
+    });
+    const provider = createMultiMovies({ ...createProviderContext(), axios: { get, post } as any });
+
+    expect(await provider.fetchEpisodeServers('movies/film')).toEqual([
+      { name: 'vidhide-earnvids', url: 'https://earnvids.example/v/abc', label: 'EarnVids' },
+      { name: 'streamwish-streamhg', url: 'https://streamhg.example/e/abc', label: 'StreamHG' },
+    ]);
   });
 });
 
@@ -60,11 +135,11 @@ describe('VegaMovies servers', () => {
     return { provider: createVegaMovies(ctx), gofile };
   };
 
-  it("names a HubCloud page's servers after it, without reading the Gofile page", async () => {
+  it("names a HubCloud page's servers after it, labelled with their hosts, without reading the Gofile page", async () => {
     const { provider, gofile } = vegaMovies();
     expect(await provider.fetchEpisodeServers(PAGE)).toEqual([
-      { name: 'hubcloud-pixeldrain', url: PIXELDRAIN },
-      { name: 'hubcloud-gofile', url: GOFILE_PAGE },
+      { name: 'hubcloud-pixeldrain', url: PIXELDRAIN, label: 'Pixeldrain' },
+      { name: 'hubcloud-gofile', url: GOFILE_PAGE, label: 'Gofile' },
       { name: 'hubcloud', url: PAGE },
     ]);
     expect(gofile).not.toHaveBeenCalled();

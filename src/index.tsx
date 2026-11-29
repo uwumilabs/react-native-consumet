@@ -23,6 +23,7 @@ export {
   AnimeParser,
   MovieParser,
   MetaError,
+  ProviderError,
 } from './models';
 export type {
   IProviderStats,
@@ -67,6 +68,7 @@ export type {
   IVideoExtractor,
   ExtractorFactory,
   MetaErrorSource,
+  ProviderErrorKind,
 } from './models';
 
 export {
@@ -88,7 +90,8 @@ export {
   type KnownAnimeProviderId,
   type KnownMovieProviderId,
 } from './utils/ProviderManager';
-export { ExtractorManager } from './utils/ExtractorManager';
+export { ExtractorManager, serverDisplayName } from './utils/ExtractorManager';
+export type { TmdbSearchOptions, TmdbDiscoverOptions } from './providers/meta/tmdb';
 export { RegistryFetchError } from './utils/extension-modules';
 export {
   verifyExtensionCode,

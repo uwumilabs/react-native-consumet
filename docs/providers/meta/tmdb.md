@@ -18,6 +18,8 @@ const tmdb = new META.TMDB(TMDB_API_KEY, await manager.getMovieProvider('netflix
 
 - [fetchTrending](#fetchtrending)
 - [search](#search)
+- [advancedSearch](#advancedsearch)
+- [discover](#discover)
 - [fetchMediaInfo](#fetchmediainfo)
 - [fetchEpisodeServers](#fetchepisodeservers)
 - [fetchEpisodeSources](#fetchepisodesources)
@@ -41,7 +43,7 @@ tmdb.fetchTrending('all', 'week').then((data) => {
 });
 ```
 
-returns a promise which resolves into an array of movies, TV shows and people. (_[`Promise<ISearch<IMovieResult | IAnimeResult | IPeopleResult>>`](../../../src/models/types.ts)_) `releaseDate` is the year from TMDB's date, or unset when TMDB has none. People have `name`, `rating`, `image` and `movies`, which is empty: TMDB no longer sends what trending people are known for.\
+returns a promise which resolves into an array of movies, TV shows and people. (_[`Promise<ISearch<IMovieResult | IAnimeResult | IPeopleResult>>`](../../../src/models/types.ts)_) `releaseDate` is the year from TMDB's date, or unset when TMDB has none. Movies and shows have `cover`, the backdrop in the size `fetchMediaInfo` gives it (w1280), and `description`, TMDB's overview; both are unset when TMDB has none. Search, recommendation and similar results have them too. People have `name`, `rating`, `image` and `movies`, which is empty: TMDB no longer sends what trending people are known for.\
 output:
 
 ```js
@@ -115,6 +117,48 @@ output:
 }
 ```
 
+### advancedSearch
+
+<h4>Parameters</h4>
+
+| Parameter    | Type     | Description                                                        |
+| ------------ | -------- | ------------------------------------------------------------------ |
+| query        | `string` | query to search for                                                |
+| options.type | `string` | `'movie'` or `'tv'`: only movies, or only shows. **Default: both** |
+| options.year | `number` | the year a movie was released, or a show first aired               |
+| options.page | `number` | page number. **Default: 1**                                        |
+
+```ts
+tmdb.advancedSearch('the flash', { type: 'tv', year: 2014 }).then((data) => {
+  console.log(data);
+});
+```
+
+returns a promise which resolves into a page of results shaped like `search`'s. (_[`Promise<ISearch<IMovieResult>>`](../../../src/models/types.ts)_) With a `type`, it asks TMDB's `/search/movie` (with `primary_release_year`) or `/search/tv` (with `first_air_date_year`). Without one it searches as `search` does, and a `year` keeps only that year's titles, so a page can hold fewer results than TMDB's; `hasNextPage` and the totals stay TMDB's. A `type` other than `'movie'` or `'tv'` throws an `Error` before any request.
+
+### discover
+
+<h4>Parameters</h4>
+
+| Parameter      | Type          | Description                                                                                                                                                                                 |
+| -------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| options.type   | `string`      | `'movie'` or `'tv'`                                                                                                                                                                         |
+| options.sort   | `string`      | TMDB's `sort_by`: `popularity.desc`, `vote_average.desc`, `vote_count.desc`, `primary_release_date.desc` (movies), `first_air_date.desc` (shows), or `.asc`. **Default: `popularity.desc`** |
+| options.year   | `number`      | the year a movie was released, or a show first aired                                                                                                                                        |
+| options.genres | `number[]`    | TMDB genre ids (`/genre/movie/list`, `/genre/tv/list`); results have all of them                                                                                                            |
+| options.status | `MediaStatus` | shows only: `ONGOING` (Returning Series, In Production), `COMPLETED` (Ended, Canceled) or `NOT_YET_AIRED` (Planned), as `fetchMediaInfo` reports them                                       |
+| options.page   | `number`      | page number. **Default: 1**                                                                                                                                                                 |
+
+```ts
+import { MediaStatus } from 'react-native-consumet';
+
+tmdb.discover({ type: 'tv', genres: [16], status: MediaStatus.ONGOING }).then((data) => {
+  console.log(data);
+});
+```
+
+returns a promise which resolves into a page of movies or shows, without a query, from TMDB's `/discover/movie` or `/discover/tv`, shaped like `search`'s results. (_[`Promise<ISearch<IMovieResult>>`](../../../src/models/types.ts)_) TMDB's discover has no status for movies, so `status` takes shows only (TypeScript rejects it for movies). An unknown `type`, a genre that isn't a number, a `status` for movies, or a status shows can't be filtered by (`HIATUS`, `CANCELLED`, `UNKNOWN`) throws an `Error` before any request.
+
 ### fetchMediaInfo
 
 <h4>Parameters</h4>
@@ -136,8 +180,21 @@ returns a promise which resolves into a movie info object, including every seaso
 - `providerId` is the title's media id on the movie provider. Pass it to `fetchEpisodeServers` / `fetchEpisodeSources`.
 - Each episode has `number` (the TMDB episode number; `episode` is the same value and deprecated), and `uniqueId` `${tmdbId}-${type}-s${season}-e${episode}`, which doesn't depend on the provider. `id` and `url` are the provider's episode id and URL.
 - When the provider has no matching title, or fails, the TMDB info and every season are still returned, but `providerId` and the episodes' `id` and `url` are unset: there's nothing to play on that provider. For movies, `episodeId` is unset too.
+- To tell a failing provider from a missing title, call `fetchTmdbInfo(id, type)` (TMDB only, no provider) and pass its result to `matchProviderEpisodes(info)`. With no match, `matchProviderEpisodes` returns the info as it was; when the provider fails, it throws a `MetaError` with `source: 'provider'` whose `cause` is a [`ProviderError`](../../guides/meta.md#provider-errors) (`kind`: `network`, `blocked`, `not-found` or `parse`).
 - Seasons are requested together. A season whose request fails keeps its place in `seasons`, with `failed: true` and no episodes, so stored season indexes still line up; fetching the info again may fill it. Only when every season fails does `fetchMediaInfo` throw.
 - `duration` is the runtime in minutes, or unset when TMDB sends none. A movie has one season, whose image is the poster, with one episode, whose image is the backdrop.
+- `status` is TMDB's status as a `MediaStatus`, or unset when TMDB sends none:
+
+  | TMDB status                                     | Show            | Movie           |
+  | ----------------------------------------------- | --------------- | --------------- |
+  | Returning Series                                | `ONGOING`       |                 |
+  | In Production                                   | `ONGOING`       | `NOT_YET_AIRED` |
+  | Planned                                         | `NOT_YET_AIRED` | `NOT_YET_AIRED` |
+  | Rumored, Post Production                        |                 | `NOT_YET_AIRED` |
+  | Ended                                           | `COMPLETED`     |                 |
+  | Released                                        |                 | `COMPLETED`     |
+  | Canceled                                        | `COMPLETED`     | `CANCELLED`     |
+  | anything else (Pilot, a status TMDB adds later) | `UNKNOWN`       | `UNKNOWN`       |
 
 output:
 
@@ -150,6 +207,7 @@ output:
   "cover": "https://image.tmdb.org/t/p/original/41yaWnIT8AjIHiULHtTbKNzZTjc.jpg",
   "type": "TV Series",
   "rating": 7.807,
+  "status": "Completed",
   "releaseDate": "2014-10-07",
   "description": "After a particle accelerator causes a freak storm, CSI Investigator Barry Allen is struck by lightning and falls into a coma. ...",
   "genres": [
@@ -290,6 +348,6 @@ Make sure to check the `headers` property of the returned object. It contains th
 
 ### Errors
 
-When a TMDB request fails, `search`, `fetchTrending` and `fetchMediaInfo` throw a [`MetaError`](../../guides/meta.md#errors) with `source: 'tmdb'`, the HTTP `status` when there was one, and the original error as `cause`. A 429 or 5xx answer is retried once first. A failing movie provider doesn't make `fetchMediaInfo` throw, and neither does a failing season unless every season fails (see above). When the provider fails, `fetchEpisodeServers` and `fetchEpisodeSources` throw a `MetaError` with `source: 'provider'` and the provider's error as `cause`.
+When a TMDB request fails, `search`, `advancedSearch`, `discover`, `fetchTrending` and `fetchMediaInfo` throw a [`MetaError`](../../guides/meta.md#errors) with `source: 'tmdb'`, the HTTP `status` when there was one, and the original error as `cause`. A 429 or 5xx answer is retried once first. A failing movie provider doesn't make `fetchMediaInfo` throw, and neither does a failing season unless every season fails (see above). When the provider fails, `fetchEpisodeServers` and `fetchEpisodeSources` throw a `MetaError` with `source: 'provider'` and the provider's error as `cause`.
 
 <p align="end">(<a href="../../guides/meta.md">back to meta providers list</a>)</p>

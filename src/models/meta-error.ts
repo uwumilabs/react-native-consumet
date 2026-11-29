@@ -1,3 +1,5 @@
+import { errorStatus } from '../providers/common/errors';
+
 /**
  * Where a meta provider failure came from: a metadata service, the wrapped provider, or GitHub,
  * which hosts the id list `Anilist.fetchRandomAnime` picks from.
@@ -23,13 +25,15 @@ export class MetaError extends Error {
     Object.setPrototypeOf(this, MetaError.prototype);
   }
 
-  /** Wraps any thrown value, reading the HTTP status from axios errors. A MetaError passes through. */
+  /**
+   * Wraps any thrown value, reading the HTTP status from axios errors (or a ProviderError's
+   * `status`). A MetaError passes through.
+   */
   static from(source: MetaErrorSource, error: unknown, message?: string): MetaError {
     if (error instanceof MetaError) return error;
-    const status = (error as { response?: { status?: unknown } })?.response?.status;
     return new MetaError(message ?? (error instanceof Error ? error.message : String(error)), {
       source,
-      status: typeof status === 'number' ? status : undefined,
+      status: errorStatus(error),
       cause: error,
     });
   }

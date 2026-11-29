@@ -3,27 +3,33 @@
     [
       {
         "name": "hubcloud-cf-storage",
-        "url": "https://avatar.8f2e.r2.cloudflarestorage.com/Avatar.Aang.The.Last.Airbender.2026.1080p.WEB-DL.Hindi-English.x264-Vegamovies.mkv?X-Amz-Signature=5d1f"
+        "url": "https://avatar.8f2e.r2.cloudflarestorage.com/Avatar.Aang.The.Last.Airbender.2026.1080p.WEB-DL.Hindi-English.x264-Vegamovies.mkv?X-Amz-Signature=5d1f",
+        "label": "CF Storage"
       },
       {
         "name": "hubcloud-gofile",
-        "url": "https://gofile.io/d/f3aIUP"
+        "url": "https://gofile.io/d/f3aIUP",
+        "label": "Gofile"
       },
       {
         "name": "hubcloud-pixeldrain",
-        "url": "https://pixeldrain.dev/api/file/AbCdEf12?download"
+        "url": "https://pixeldrain.dev/api/file/AbCdEf12?download",
+        "label": "Pixeldrain"
       },
       {
         "name": "hubcloud-fastdl",
-        "url": "https://cdn.fsl-buckets.life/Avatar.Aang.The.Last.Airbender.2026.1080p.WEB-DL.Hindi-English.x264-Vegamovies.mkv"
+        "url": "https://cdn.fsl-buckets.life/Avatar.Aang.The.Last.Airbender.2026.1080p.WEB-DL.Hindi-English.x264-Vegamovies.mkv",
+        "label": "FastDl"
       },
       {
         "name": "hubcloud-hubcdn",
-        "url": "https://hubcdn.fans/file/9a8b7c"
+        "url": "https://hubcdn.fans/file/9a8b7c",
+        "label": "HubCdn"
       },
       {
         "name": "hubcloud-gdrive-download-only",
-        "url": "https://video-downloads.googleusercontent.com/ADGPM2n-avatar"
+        "url": "https://video-downloads.googleusercontent.com/ADGPM2n-avatar",
+        "label": "GDrive (download only)"
       },
       {
         "name": "hubcloud",

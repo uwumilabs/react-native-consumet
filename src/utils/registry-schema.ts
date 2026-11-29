@@ -155,6 +155,7 @@ const EXTENSION_RULES: Record<string, Rule> = {
   isSourceEmbed: flag.optional,
   isSourceDirect: flag.optional,
   haveMultiServers: flag.optional,
+  recommended: flag.optional,
 };
 
 const EXTRACTOR_RULES: Record<string, Rule> = {

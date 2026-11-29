@@ -281,3 +281,76 @@ describe('AniList mappers (META-11)', () => {
   });
 
 });
+
+describe('AniList list results', () => {
+  // The recorded media with fields the old queries didn't ask for; the replay answers only what the
+  // query selects, so a field the query leaves out stays missing.
+  const withFields = (status: string, fields: Record<string, unknown>) => {
+    const recording = copy(byStatus.recordings.find((r) => r.variables.status === status)!);
+    Object.assign(recording.body.data.Page.media[0], fields);
+    return recording;
+  };
+
+  it("gives an anime's season, duration and next episode, and no chapter counts", async () => {
+    replay(jest.spyOn(metaHttp, 'post'), withFields('RELEASING', { duration: 24 }));
+
+    const [onePiece] = (await new Anilist(fakeProvider()).advancedSearch()).results;
+
+    expect(onePiece).toEqual(
+      expect.objectContaining({
+        season: 'FALL',
+        duration: 24,
+        nextAiringEpisode: { airingTime: 1798985760, timeUntilAiring: 6853072, episode: 1181 },
+      })
+    );
+    expect([onePiece!.totalChapters, onePiece!.volumes]).toEqual([undefined, undefined]);
+  });
+
+  it("gives a manga's chapter and volume counts, and nothing for what AniList leaves empty", async () => {
+    replay(jest.spyOn(metaHttp, 'post'), withFields('HIATUS', { chapters: 327, volumes: 37, duration: null }));
+
+    const [vagabond] = (await new Anilist(fakeProvider()).advancedSearch(undefined, 'MANGA')).results;
+
+    expect(vagabond).toEqual(expect.objectContaining({ totalChapters: 327, volumes: 37 }));
+    expect([vagabond!.season, vagabond!.duration, vagabond!.nextAiringEpisode]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it('gives the same fields in search, Manga.search, the feeds and the airing schedule', async () => {
+    const search = copy(bungakuShoujo.body);
+    Object.assign(search.data.Page.media[0], { duration: 24, chapters: 12, volumes: 2 });
+    serve(search);
+    const [searched] = (await new Anilist(fakeProvider()).search('x')).results;
+    const [mangaSearched] = (await new Anilist.Manga(mangaProvider()).search('x')).results;
+    jest.restoreAllMocks();
+    serve(trending.body);
+    const [trended] = (await new Anilist(fakeProvider()).fetchTrendingAnime()).results;
+    jest.restoreAllMocks();
+    const schedule = copy(airingSchedule.body);
+    Object.assign(schedule.data.Page.airingSchedules[0].media, {
+      season: 'FALL',
+      nextAiringEpisode: { airingAt: 1792680960, timeUntilAiring: 548262, episode: 4 },
+    });
+    serve(schedule);
+    const [scheduled] = (await new Anilist(fakeProvider()).fetchAiringSchedule()).results;
+
+    expect(searched).toEqual(expect.objectContaining({ season: 'SPRING', duration: 24 }));
+    expect(mangaSearched).toEqual(expect.objectContaining({ totalChapters: 12, volumes: 2 }));
+    expect(trended).toEqual(
+      expect.objectContaining({
+        season: 'SUMMER',
+        duration: 24,
+        nextAiringEpisode: { airingTime: 1792682760, timeUntilAiring: 550062, episode: 17 },
+      })
+    );
+    expect(scheduled).toEqual(
+      expect.objectContaining({
+        season: 'FALL',
+        nextAiringEpisode: { airingTime: 1792680960, timeUntilAiring: 548262, episode: 4 },
+      })
+    );
+  });
+});

@@ -42,6 +42,25 @@ Bundled classes take an optional provider context and base URL, `new ANIME.AniKo
 
 On bundled classes, `languages`, `baseUrl`, `logo` and `classPath` are protected; read them through `provider.toString`.
 
+## Servers
+
+`fetchEpisodeServers` returns `IEpisodeServer`s, the same for anime and movie providers:
+
+- `name`: `<extractor>-<label>` (`megaplay-hd-1`, `kwik-subsplease-1080`). Pass it, or its start, to `fetchEpisodeSources` to pick the server.
+- `url`: the server's embed or file URL.
+- `label` (optional): the site's own name for the server, as it shows it (`HD-1`, `SubsPlease · 1080p`). AnimePahe, AniKoto, ReAnime, VegaMovies (HubCloud's hosts), the NetMirror catalogs and MultiMovies set it.
+- `isDub` (optional): whether the server plays the dub. AnimePahe, AniKoto and ReAnime set it.
+
+To show a server in a list, use `serverDisplayName(name, label?)`: the extractor or host with the label, or the rest of the name made readable when there is no label.
+
+```ts
+import { serverDisplayName } from 'react-native-consumet';
+
+const servers = await anikoto.fetchEpisodeServers(episodeId);
+servers.map((server) => serverDisplayName(server.name, server.label)); // ['MegaPlay · HD-1', 'MegaPlay · HD-2', ...]
+serverDisplayName('hubcloud-cf-storage'); // 'HubCloud · CF Storage'
+```
+
 ## Anime Providers List
 
 | Provider  | Bundled class     | Registry id (status)    | Docs                                         |

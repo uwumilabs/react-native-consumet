@@ -1,4 +1,4 @@
-import { TvType, type IMovieInfo, type IMovieResult, type ISearch } from '../models';
+import { MediaStatus, TvType, type IMovieInfo, type IMovieResult, type ISearch } from '../models';
 import { emptySearch } from '../providers/common/search';
 
 /**
@@ -100,11 +100,52 @@ export const mapTmdbResult = (result: any, mediaType?: TmdbMediaType): IMovieRes
   id: String(result.id),
   title: result.title || result.name,
   image: tmdbImage(result.poster_path, 'w342'),
+  // The info's size, so opening the title finds the backdrop already loaded
+  cover: tmdbImage(result.backdrop_path, 'w1280'),
+  description: result.overview || undefined,
   // Recommendations carry media_type; similar titles don't, and are of the requested type.
   type: (result.media_type ?? mediaType) === 'movie' ? TvType.MOVIE : TvType.TVSERIES,
   rating: result.vote_average || 0,
   releaseDate: releaseYear(result),
 });
+
+const SHOW_STATUSES: Record<string, MediaStatus> = {
+  'Returning Series': MediaStatus.ONGOING,
+  'In Production': MediaStatus.ONGOING,
+  'Ended': MediaStatus.COMPLETED,
+  'Canceled': MediaStatus.COMPLETED,
+  'Planned': MediaStatus.NOT_YET_AIRED,
+};
+
+const MOVIE_STATUSES: Record<string, MediaStatus> = {
+  'Released': MediaStatus.COMPLETED,
+  'Rumored': MediaStatus.NOT_YET_AIRED,
+  'Planned': MediaStatus.NOT_YET_AIRED,
+  'In Production': MediaStatus.NOT_YET_AIRED,
+  'Post Production': MediaStatus.NOT_YET_AIRED,
+  'Canceled': MediaStatus.CANCELLED,
+};
+
+/**
+ * TMDB's `status` of a show or movie as a MediaStatus: a show that is airing or between seasons is
+ * ONGOING, one that ended or was canceled COMPLETED; a released movie is COMPLETED, an unreleased
+ * one NOT_YET_AIRED. A status TMDB adds later is UNKNOWN; undefined when TMDB sends none.
+ */
+export const tmdbStatus = (status: unknown, mediaType: TmdbMediaType): MediaStatus | undefined => {
+  if (typeof status !== 'string' || !status) return undefined;
+  const statuses = mediaType === 'movie' ? MOVIE_STATUSES : SHOW_STATUSES;
+  return Object.prototype.hasOwnProperty.call(statuses, status) ? statuses[status] : MediaStatus.UNKNOWN;
+};
+
+/**
+ * TMDB's `with_status` codes of the shows of each MediaStatus tmdbStatus gives (0 Returning Series,
+ * 1 Planned, 2 In Production, 3 Ended, 4 Canceled), for `/discover/tv`.
+ */
+export const TMDB_SHOW_STATUS_FILTERS: Partial<Record<MediaStatus, string>> = {
+  [MediaStatus.ONGOING]: '0|2',
+  [MediaStatus.COMPLETED]: '3|4',
+  [MediaStatus.NOT_YET_AIRED]: '1',
+};
 
 /** A list of TMDB results, or undefined when TMDB sent none. */
 export const mapTmdbResults = (list: any, mediaType: TmdbMediaType): IMovieResult[] | undefined =>
@@ -123,6 +164,7 @@ export const mapTmdbInfo = (data: any, mediaType: TmdbMediaType) => {
     cover: tmdbImage(data?.backdrop_path, 'w1280'),
     type: mediaType === 'movie' ? TvType.MOVIE : TvType.TVSERIES,
     rating: data?.vote_average || 0,
+    status: tmdbStatus(data?.status, mediaType),
     releaseDate: data?.release_date || data?.first_air_date,
     description: data?.overview,
     genres: data?.genres?.map((genre: { name: string }) => genre.name),

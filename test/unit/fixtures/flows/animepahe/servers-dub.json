@@ -2,11 +2,15 @@
   "value": [
     {
       "name": "kwik-yameii-720",
-      "url": "https://kwik.si/e/k720ym"
+      "url": "https://kwik.si/e/k720ym",
+      "label": "Yameii · 720p eng",
+      "isDub": true
     },
     {
       "name": "kwik-yameii-1080",
-      "url": "https://kwik.si/e/k1080ym"
+      "url": "https://kwik.si/e/k1080ym",
+      "label": "Yameii · 1080p eng",
+      "isDub": true
     }
   ]
 }

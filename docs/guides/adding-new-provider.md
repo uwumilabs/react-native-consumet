@@ -76,7 +76,7 @@ import {
   type ProviderContext,
 } from '../../../models';
 import { emptySearch } from '../../common/search';
-import { pickServer } from '../../common/servers';
+import { pickServer, serverName } from '../../common/servers';
 
 export function createMyAnimeWebsite(ctx: ProviderContext, customBaseURL?: string) {
   const { axios, load, PolyURL, extractors, createCustomBaseUrl } = ctx;
@@ -129,7 +129,11 @@ export function createMyAnimeWebsite(ctx: ProviderContext, customBaseURL?: strin
     const { data } = await axios.get(`${baseUrl}/ajax/servers/${episodeId}`);
     const $ = load(data);
     return $('.server')
-      .map((_, el) => ({ name: $(el).text().trim().toLowerCase(), url: $(el).attr('data-link') ?? '' }))
+      .map((_, el) => {
+        // The site's text for the server (`HD-1`): the name's suffix, and the label apps show
+        const label = $(el).text().trim();
+        return { name: serverName('megacloud', label), url: $(el).attr('data-link') ?? '', label };
+      })
       .get();
   };
 
@@ -156,7 +160,7 @@ export type MyAnimeWebsiteProviderInstance = ReturnType<typeof createMyAnimeWebs
 
 Export the factory by name (`export function createMyAnimeWebsite`); the registry's `factoryName` must match it. Provider and extractor modules use named exports only.
 
-Helpers several providers share live in `src/providers/common/`: `emptySearch(page)`, `toMediaStatus(text)` (a site's status text as a `MediaStatus`), `pickServer(servers, server?)` (the server whose name starts with `server`, or the first), and `ENC_DEC_API`. Import them, or any other module, by relative path: the build inlines it into your bundle.
+Helpers several providers share live in `src/providers/common/`: `emptySearch(page)`, `toMediaStatus(text)` (a site's status text as a `MediaStatus`), `serverName(extractor, label)` (a server's name), `pickServer(servers, server?)` (the server whose name starts with `server`, or the first), and `ENC_DEC_API`. Import them, or any other module, by relative path: the build inlines it into your bundle.
 
 ## Step 3: Implement the Provider Logic
 
@@ -208,7 +212,7 @@ The loader looks for your factory as `exports[factoryName]`, then `module.export
 
 Call extractors through `ctx.extractors`, passing your context: `extractors.MegaCloud(ctx).extract(new PolyURL(embedUrl), referer)`, as in the example above. When the provider is loaded by a `ProviderManager` whose registry lists the extractor, this runs the registry version, hash-checked and cached, and falls back to the bundled one if the registry copy can't be used. Either way the extractor runs with the context you pass, so its requests go through the app's axios, proxy and user agent. `ctx.extractors` has the type of [`src/extractors/index.ts`](../../src/extractors/index.ts), so each extractor's `extract` arguments type-check.
 
-List the extractors your provider uses in the entry's `extractors` field. Server names resolve to extractors by the longest registry `name` or alias they start with (`megacloud-hd-1` → MegaCloud), so name your servers `<extractor>-<label>`; `pickServer` relies on the same rule.
+List the extractors your provider uses in the entry's `extractors` field. Server names resolve to extractors by the longest registry `name` or alias they start with (`megacloud-hd-1` → MegaCloud), so name your servers `<extractor>-<label>` with `serverName(extractor, label)`; `pickServer` relies on the same rule. Give each server the site's text for it as `label`, and `isDub` when sub and dub servers are listed apart, so apps can show them (`serverDisplayName`).
 
 A new extractor is a registry entry too. Write `src/extractors/<name>.ts` exporting a function named exactly like the entry's `name`, which takes the context and returns `{ extract }` (`export function NewHost(ctx: ExtractorContext) { … }`; `extract` resolves an `ISource`), export it from [`src/extractors/index.ts`](../../src/extractors/index.ts), and add an entry to the registry's `extractors` array with `name`, `version`, `minContextVersion`, `distFile` (`dist/bundles/extractors/<name>.js`) and optional `aliases`.
 
@@ -294,6 +298,7 @@ Add a new entry to the `extensions` array:
   "isSourceEmbed": true, // true if the provider uses embed links that require extractors
   "isSourceDirect": false, // true if fetchEpisodeSources returns playable files itself (server names are not extractors)
   "haveMultiServers": true, // true if fetchEpisodeServers lists several servers the user can pick from
+  // "recommended": true, // set by the maintainers only: the registry suggests this provider for its category
 }
 ```
 

@@ -75,6 +75,11 @@ or installed before signing.
   registry workflow re-signs on `main`. That is expected.
 - A manager runs a bundle once per sha256: entries that share one (the NetMirror catalogs) share its
   top-level state, and `invalidate` on one forgets them all.
+- A bundle's `src/models` imports resolve to the app's installed library at runtime, which may be
+  older than the bundle. So bundled code uses nothing from `src/models` at runtime that a supported
+  older library lacks (a new class, function or enum member): types are fine, and new runtime
+  helpers go in `src/providers/common/`, which is inlined (hence `providerError`, a tagged plain
+  `Error`, not `new ProviderError`).
 
 ## Why it works in jest but not on the device
 
@@ -181,7 +186,9 @@ or installed before signing.
 - **Flow tests** (`test/unit/flows-<provider>.test.ts`) run a registry provider on a scripted site
   (`test/unit/helpers/fake-site.ts`) and compare its output, requests and errors with golden files
   recorded from the *published* bundle (`yarn build && RECORD_FLOWS=1 npx jest test/unit/flows-<provider>`),
-  and pin its round trips. Record them before changing a provider, never after.
+  and pin its round trips. Record them before changing a provider, never after. When a change adds
+  output on purpose (new fields), update only the value goldens (`<flow>.json`,
+  `<flow>.failures.json`) to the build's output, and check their diff adds nothing else.
 - **Tests:** `test/` is outside ESLint (it reads `.prettierignore`); rules about the source, such as
   providers importing axios only for types, are ESLint rules, not tests. TypeScript 6 adds no
   `@types` globals, so helpers outside `*.test.ts` (checked by `yarn typecheck`) import `jest` and

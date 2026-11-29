@@ -95,6 +95,9 @@ export interface ExtensionManifest {
 
   /** does the provider have multiple servers/extractors to choose from */
   haveMultiServers?: boolean;
+
+  /** The registry suggests this provider for its category, e.g. as the one an app installs first */
+  recommended?: boolean;
 }
 
 /**

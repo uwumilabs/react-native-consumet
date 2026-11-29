@@ -96,6 +96,8 @@ describe('Anilist episode identity (META-1, META-2, META-3, META-4)', () => {
 
     expect(result.map((e) => e.uniqueId)).toEqual(range(1, 11).map((n) => `162670$ep=${n}`));
     expect(result.map((e) => e.number)).toEqual(range(12, 22));
+    // AniSkip numbers episodes per season, as AniDB does: 1-11, not the provider's 12-22.
+    expect(result.map((e) => e.aniDbNumber)).toEqual(range(1, 11));
     expect(result[0]!.title).toBe('The Kingdom of Science`s Counterattack');
   });
 
@@ -116,6 +118,7 @@ describe('Anilist episode identity (META-1, META-2, META-3, META-4)', () => {
     expect(result.filter((e) => specialTitles.includes(e.title))).toEqual([]);
     expect(result[0]!.title).toBe('The End of the Beginning and the Beginning of the End');
     expect(result[25]).toEqual(expect.objectContaining({ title: 'Episode 26', uniqueId: '21355$ep=26' }));
+    expect(result.map((e) => e.aniDbNumber)).toEqual([...range(1, 25), undefined]);
   });
 
   it('gives provider-numbered keys to an airing show that ani.zip does not have (404)', async () => {
@@ -127,7 +130,7 @@ describe('Anilist episode identity (META-1, META-2, META-3, META-4)', () => {
       expect.objectContaining({ id: 'ep-1', number: 1, title: 'Episode 1', uniqueId: '216895$ep=1', image: COVER }),
       expect.objectContaining({ id: 'ep-2', number: 2, title: 'Episode 2', uniqueId: '216895$ep=2', image: COVER }),
     ]);
-    expect(result.every((e) => e.tvdbNumber === undefined)).toBe(true);
+    expect(result.every((e) => e.tvdbNumber === undefined && e.aniDbNumber === undefined)).toBe(true);
   });
 
   it('gives provider-numbered keys when ani.zip lists no episodes yet', async () => {

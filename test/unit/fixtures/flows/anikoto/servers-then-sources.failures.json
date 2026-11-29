@@ -8,11 +8,15 @@
         [
           {
             "name": "megaplay-vidstreaming",
-            "url": "https://megaplay.buzz/stream/s-3/1191/sub"
+            "url": "https://megaplay.buzz/stream/s-3/1191/sub",
+            "label": "Vidstreaming",
+            "isDub": false
           },
           {
             "name": "megaplay-hd-3",
-            "url": "https://megaplay.buzz/stream/s-4/1191/sub"
+            "url": "https://megaplay.buzz/stream/s-4/1191/sub",
+            "label": "HD 3",
+            "isDub": false
           }
         ],
         {
@@ -66,11 +70,15 @@
         [
           {
             "name": "megaplay-hd-1",
-            "url": "https://megaplay.buzz/stream/s-2/1191/sub"
+            "url": "https://megaplay.buzz/stream/s-2/1191/sub",
+            "label": "HD-1",
+            "isDub": false
           },
           {
             "name": "megaplay-vidstreaming",
-            "url": "https://megaplay.buzz/stream/s-3/1191/sub"
+            "url": "https://megaplay.buzz/stream/s-3/1191/sub",
+            "label": "Vidstreaming",
+            "isDub": false
           }
         ],
         {

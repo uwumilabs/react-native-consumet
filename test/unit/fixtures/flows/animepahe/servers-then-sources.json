@@ -3,19 +3,27 @@
     [
       {
         "name": "kwik-subsplease-360",
-        "url": "https://kwik.si/e/k360sp"
+        "url": "https://kwik.si/e/k360sp",
+        "label": "SubsPlease · 360p",
+        "isDub": false
       },
       {
         "name": "kwik-subsplease-720",
-        "url": "https://kwik.si/e/k720sp"
+        "url": "https://kwik.si/e/k720sp",
+        "label": "SubsPlease · 720p",
+        "isDub": false
       },
       {
         "name": "kwik-subsplease-1080",
-        "url": "https://kwik.si/e/k1080sp"
+        "url": "https://kwik.si/e/k1080sp",
+        "label": "SubsPlease · 1080p",
+        "isDub": false
       },
       {
         "name": "kwik-erai-raws-1080",
-        "url": "https://kwik.cx/e/k1080er"
+        "url": "https://kwik.cx/e/k1080er",
+        "label": "Erai-raws · 1080p",
+        "isDub": false
       }
     ],
     {

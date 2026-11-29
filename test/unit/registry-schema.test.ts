@@ -91,6 +91,14 @@ describe('registry schema (REG-4)', () => {
     expect(() => new ProviderManager(stored as any)).not.toThrow();
   });
 
+  it('accepts the optional recommended flag, which must be a boolean', () => {
+    const recommended = registryOf([extension({ recommended: true }), extension({ id: 'other', recommended: false })]);
+    expect(validateRegistry(recommended).extensions.map((e) => e.recommended)).toEqual([true, false]);
+
+    const error = errorOf(() => validateRegistry(registryOf([extension({ recommended: 'yes' })])));
+    expect(error.issues).toEqual(['extensions[0] (probe): recommended must be a boolean (got "yes")']);
+  });
+
   it('refuses a registry with a newer schemaVersion and asks for an app update', () => {
     const newer = { ...registryOf(), schemaVersion: REGISTRY_SCHEMA_VERSION + 1 };
 

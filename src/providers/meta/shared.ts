@@ -1,4 +1,4 @@
-import { MetaError, type IAnimeEpisode, type ITitle } from '../../models';
+import { MetaError, ProviderError, type IAnimeEpisode, type ITitle } from '../../models';
 import { metaHttp, ENRICHMENT_TIMEOUT_MS } from '../../utils/meta-http';
 import { normalizeTitle } from '../../utils/utils';
 
@@ -37,12 +37,19 @@ export const applyFiller = (episode: IAnimeEpisode, fillers: FillerEpisode[]) =>
   if (filler) episode.isFiller = Boolean(filler['filler-bool']);
 };
 
-/** Runs a call on the wrapped provider, reporting its failure as a provider MetaError. */
+/**
+ * Runs a call on the wrapped provider, reporting its failure as a provider MetaError whose cause is
+ * a ProviderError (its `kind` tells network, blocked, not-found and parse failures apart).
+ */
 export const callProvider = async <T>(provider: { name: string }, what: string, call: () => Promise<T>): Promise<T> => {
   try {
     return await call();
   } catch (err) {
-    throw MetaError.from('provider', err, `Failed to fetch ${what} from ${provider.name}: ${err}`);
+    throw MetaError.from(
+      'provider',
+      ProviderError.from(err, { provider: provider.name }),
+      `Failed to fetch ${what} from ${provider.name}: ${err}`
+    );
   }
 };
 

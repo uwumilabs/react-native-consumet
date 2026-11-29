@@ -11,6 +11,7 @@ import {
 import type { AxiosRequestConfig } from 'axios';
 import { serverName } from '../../common/servers';
 import { PAGE_TTL_MS, ttlCache } from '../../common/ttl-cache';
+import { providerError } from '../../common/errors';
 
 type NetMirrorOtt = 'nf' | 'pv' | 'hs';
 
@@ -412,7 +413,10 @@ function createNetMirror(ctx: ProviderContext, platform: NetMirrorPlatform, cust
       const results = await searchNewTv(query).catch(() => searchViaSession(query));
       return { currentPage: page, hasNextPage: false, results };
     } catch (err) {
-      throw new Error(`${config.name} search failed: ${(err as Error).message}`);
+      throw providerError(`${config.name} search failed: ${(err as Error).message}`, {
+        provider: config.name,
+        cause: err,
+      });
     }
   };
 
@@ -572,14 +576,23 @@ function createNetMirror(ctx: ProviderContext, platform: NetMirrorPlatform, cust
     try {
       return await fetchMediaInfoNewTv(mediaId).catch(() => fetchMediaInfoViaSession(mediaId));
     } catch (err) {
-      throw new Error(`${config.name} fetchMediaInfo failed: ${(err as Error).message}`);
+      throw providerError(`${config.name} fetchMediaInfo failed: ${(err as Error).message}`, {
+        provider: config.name,
+        cause: err,
+      });
     }
   };
 
   const playlistPath = (episodeId: string) => `/mobile/${platform.path}playlist.php?id=${episodeId}&t=x&tm=${now()}`;
 
   const fetchEpisodeServers = async (episodeId: string, _mediaId?: string): Promise<IEpisodeServer[]> => {
-    return [{ name: serverName('netmirror', platform.label), url: `${baseUrl}${playlistPath(episodeId)}` }];
+    return [
+      {
+        name: serverName('netmirror', platform.label),
+        url: `${baseUrl}${playlistPath(episodeId)}`,
+        label: platform.label,
+      },
+    ];
   };
 
   const qualityFromLabel = (label: string): string => {
@@ -644,7 +657,10 @@ function createNetMirror(ctx: ProviderContext, platform: NetMirrorPlatform, cust
         subtitles,
       };
     } catch (err) {
-      throw new Error(`${config.name} fetchEpisodeSources failed: ${(err as Error).message}`);
+      throw providerError(`${config.name} fetchEpisodeSources failed: ${(err as Error).message}`, {
+        provider: config.name,
+        cause: err,
+      });
     }
   };
 
@@ -656,7 +672,10 @@ function createNetMirror(ctx: ProviderContext, platform: NetMirrorPlatform, cust
       const { data } = await axios.get<string>(master.url, { headers, responseType: 'text' });
       return data;
     } catch (err) {
-      throw new Error(`${config.name} fetchHlsPlaylist failed: ${(err as Error).message}`);
+      throw providerError(`${config.name} fetchHlsPlaylist failed: ${(err as Error).message}`, {
+        provider: config.name,
+        cause: err,
+      });
     }
   };
 

@@ -13,16 +13,16 @@ const TRAILER = 'trailer { id site thumbnail }';
 const NAME = 'name { first middle last full native userPreferred }';
 
 /** What mapMediaResult reads. */
-const RESULT_FIELDS = `id idMal status(version: 2) ${TITLE} bannerImage ${COVER} description genres averageScore format seasonYear`;
+const RESULT_FIELDS = `id idMal status(version: 2) ${TITLE} bannerImage ${COVER} description genres averageScore format season seasonYear duration chapters volumes ${NEXT_AIRING}`;
 /** What mapBrowseResult reads. */
-const BROWSE_FIELDS = `${RESULT_FIELDS} ${TRAILER} episodes ${NEXT_AIRING} duration`;
+const BROWSE_FIELDS = `${RESULT_FIELDS} ${TRAILER} episodes`;
 /** What mapMediaNode reads. */
 const NODE_FIELDS = `id idMal ${TITLE} status(version: 2) episodes chapters ${COVER} bannerImage format meanScore`;
 
-export const ADVANCED_SEARCH_QUERY = `query ($page: Int, $id: Int, $type: MediaType, $isAdult: Boolean = false, $search: String, $format: [MediaFormat], $status: MediaStatus, $size: Int, $countryOfOrigin: CountryCode, $source: MediaSource, $season: MediaSeason, $seasonYear: Int, $year: String, $onList: Boolean, $yearLesser: FuzzyDateInt, $yearGreater: FuzzyDateInt, $episodeLesser: Int, $episodeGreater: Int, $durationLesser: Int, $durationGreater: Int, $chapterLesser: Int, $chapterGreater: Int, $volumeLesser: Int, $volumeGreater: Int, $licensedBy: [String], $isLicensed: Boolean, $genres: [String], $excludedGenres: [String], $tags: [String], $excludedTags: [String], $minimumTagRank: Int, $sort: [MediaSort] = [POPULARITY_DESC, SCORE_DESC]) { Page(page: $page, perPage: $size) { ${PAGE_INFO} media(id: $id, type: $type, season: $season, format_in: $format, status: $status, countryOfOrigin: $countryOfOrigin, source: $source, search: $search, onList: $onList, seasonYear: $seasonYear, startDate_like: $year, startDate_lesser: $yearLesser, startDate_greater: $yearGreater, episodes_lesser: $episodeLesser, episodes_greater: $episodeGreater, duration_lesser: $durationLesser, duration_greater: $durationGreater, chapters_lesser: $chapterLesser, chapters_greater: $chapterGreater, volumes_lesser: $volumeLesser, volumes_greater: $volumeGreater, licensedBy_in: $licensedBy, isLicensed: $isLicensed, genre_in: $genres, genre_not_in: $excludedGenres, tag_in: $tags, tag_not_in: $excludedTags, minimumTagRank: $minimumTagRank, sort: $sort, isAdult: $isAdult) { ${RESULT_FIELDS} popularity episodes ${NEXT_AIRING} countryOfOrigin } } }`;
+export const ADVANCED_SEARCH_QUERY = `query ($page: Int, $id: Int, $type: MediaType, $isAdult: Boolean = false, $search: String, $format: [MediaFormat], $status: MediaStatus, $size: Int, $countryOfOrigin: CountryCode, $source: MediaSource, $season: MediaSeason, $seasonYear: Int, $year: String, $onList: Boolean, $yearLesser: FuzzyDateInt, $yearGreater: FuzzyDateInt, $episodeLesser: Int, $episodeGreater: Int, $durationLesser: Int, $durationGreater: Int, $chapterLesser: Int, $chapterGreater: Int, $volumeLesser: Int, $volumeGreater: Int, $licensedBy: [String], $isLicensed: Boolean, $genres: [String], $excludedGenres: [String], $tags: [String], $excludedTags: [String], $minimumTagRank: Int, $sort: [MediaSort] = [POPULARITY_DESC, SCORE_DESC]) { Page(page: $page, perPage: $size) { ${PAGE_INFO} media(id: $id, type: $type, season: $season, format_in: $format, status: $status, countryOfOrigin: $countryOfOrigin, source: $source, search: $search, onList: $onList, seasonYear: $seasonYear, startDate_like: $year, startDate_lesser: $yearLesser, startDate_greater: $yearGreater, episodes_lesser: $episodeLesser, episodes_greater: $episodeGreater, duration_lesser: $durationLesser, duration_greater: $durationGreater, chapters_lesser: $chapterLesser, chapters_greater: $chapterGreater, volumes_lesser: $volumeLesser, volumes_greater: $volumeGreater, licensedBy_in: $licensedBy, isLicensed: $isLicensed, genre_in: $genres, genre_not_in: $excludedGenres, tag_in: $tags, tag_not_in: $excludedTags, minimumTagRank: $minimumTagRank, sort: $sort, isAdult: $isAdult) { ${RESULT_FIELDS} popularity episodes countryOfOrigin } } }`;
 
 /** Variables: `search`, `page`, `perPage`, `type` (`ANIME` or `MANGA`). */
-export const SEARCH_QUERY = `query ($page: Int = 1, $perPage: Int = 15, $type: MediaType = ANIME, $search: String, $isAdult: Boolean = false) { Page(page: $page, perPage: $perPage) { ${PAGE_INFO} media(type: $type, search: $search, isAdult: $isAdult) { ${RESULT_FIELDS} popularity episodes chapters volumes ${NEXT_AIRING} } } }`;
+export const SEARCH_QUERY = `query ($page: Int = 1, $perPage: Int = 15, $type: MediaType = ANIME, $search: String, $isAdult: Boolean = false) { Page(page: $page, perPage: $perPage) { ${PAGE_INFO} media(type: $type, search: $search, isAdult: $isAdult) { ${RESULT_FIELDS} popularity episodes } } }`;
 
 /** One page of anime with `filter` applied; the arguments it declares beyond paging are its variables. */
 const browseQuery = (variables: string, filter: string) =>
@@ -93,7 +93,16 @@ export const episodeCounts = (media: any): { totalEpisodes?: number; currentEpis
   return { totalEpisodes: media.episodes ?? aired, currentEpisode: aired ?? media.episodes ?? undefined };
 };
 
-/** The fields every list result (search, trending, the airing schedule…) shares. */
+/** AniList's `nextAiringEpisode`, with `airingAt` as `airingTime`; undefined when nothing is scheduled. */
+const mapNextAiring = (next: any): IAnimeResult['nextAiringEpisode'] =>
+  next?.airingAt
+    ? { airingTime: next.airingAt, timeUntilAiring: next.timeUntilAiring, episode: next.episode }
+    : undefined;
+
+/**
+ * The fields every list result (search, trending, the airing schedule…) shares, anime or manga:
+ * `totalChapters` and `volumes` are a manga's, `duration` (minutes) and `nextAiringEpisode` an anime's.
+ */
 export const mapMediaResult = (media: any) => ({
   id: String(media.id),
   malId: media.idMal,
@@ -107,6 +116,11 @@ export const mapMediaResult = (media: any) => ({
   rating: media.averageScore,
   type: media.format,
   releaseDate: media.seasonYear,
+  season: media.season ?? undefined,
+  duration: media.duration ?? undefined,
+  nextAiringEpisode: mapNextAiring(media.nextAiringEpisode),
+  totalChapters: media.chapters ?? undefined,
+  volumes: media.volumes ?? undefined,
 });
 
 /** A trending, popular or by-genre result. */
@@ -114,7 +128,6 @@ export const mapBrowseResult = (media: any): IAnimeResult => ({
   ...mapMediaResult(media),
   trailer: { id: media.trailer?.id, site: media.trailer?.site, thumbnail: media.trailer?.thumbnail },
   totalEpisodes: episodeCounts(media).totalEpisodes,
-  duration: media.duration,
 });
 
 /**
@@ -194,15 +207,7 @@ export const mapMediaDetail = (media: any) => ({
 /** mapMediaDetail plus the airing and episode fields of an anime. */
 export const mapAnimeDetail = (media: any) => ({
   ...mapMediaDetail(media),
-  ...(media.nextAiringEpisode?.airingAt
-    ? {
-        nextAiringEpisode: {
-          airingTime: media.nextAiringEpisode.airingAt,
-          timeUntilAiring: media.nextAiringEpisode.timeUntilAiring,
-          episode: media.nextAiringEpisode.episode,
-        },
-      }
-    : {}),
+  ...(media.nextAiringEpisode?.airingAt ? { nextAiringEpisode: mapNextAiring(media.nextAiringEpisode) } : {}),
   ...episodeCounts(media),
   duration: media.duration,
 });

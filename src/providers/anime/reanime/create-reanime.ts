@@ -89,7 +89,12 @@ export function createReanime(ctx: ProviderContext, customBaseURL?: string) {
             seen.add(name);
             // Only the active server ("bg-primary") has its URL on the page, in the iframe.
             const url = $(btn).hasClass('bg-primary') ? iframeSrc : '';
-            servers.push({ name: serverName('flixcloud', name), url });
+            servers.push({
+              name: serverName('flixcloud', name),
+              url,
+              label: name,
+              isDub: subOrDub === SubOrDubEnum.DUB,
+            });
           });
       }
     });
@@ -207,6 +212,8 @@ export function createReanime(ctx: ProviderContext, customBaseURL?: string) {
           name: serverName('flixcloud', l.serverName),
           // The site asks FlixCloud for the dub with &a=1.
           url: isDub ? `${l.dataLink}&a=1` : l.dataLink,
+          label: l.serverName,
+          isDub,
         }));
     }
 

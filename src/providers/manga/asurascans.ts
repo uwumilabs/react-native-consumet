@@ -10,6 +10,7 @@ import {
 import { createProviderContext } from '../../utils/create-provider-context';
 import { toMediaStatus } from '../common/media-status';
 import { absoluteUrl, chapterTitle, finishChapters, plainText, toIsoDate } from './shared';
+import { providerError } from '../common/errors';
 
 /** The JSON API behind asurascans.com (the site's own pages call it). */
 const API_URL = 'https://api.asurascans.com/api';
@@ -88,7 +89,11 @@ export class AsuraScans extends MangaParser {
     ]);
     // A 200 without the JSON the API normally sends (a challenge or error page) has no series.
     const series = detail?.series;
-    if (!series?.slug) throw new Error(`AsuraScans: the API sent no series for "${mangaId}"`);
+    if (!series?.slug)
+      throw providerError(`AsuraScans: the API sent no series for "${mangaId}"`, {
+        kind: 'not-found',
+        provider: 'AsuraScans',
+      });
     const seriesUrl = absoluteUrl(series.public_url, this.baseUrl);
     const genres = (series.genres ?? []).map((genre) => genre.name?.trim()).filter(Boolean);
     const authors = names(series.author);
@@ -122,20 +127,36 @@ export class AsuraScans extends MangaParser {
   /** @param chapterId chapter id from `fetchMangaInfo` (`<slug>/chapter/<number>`) */
   override fetchChapterPages = async (chapterId: string): Promise<IMangaChapterPage[]> => {
     const match = /^\/?(?:(?:series|comics)\/)?([^/]+)\/chapters?\/([^/?#]+)\/?$/.exec(chapterId);
-    if (!match) throw new Error(`AsuraScans: invalid chapter id "${chapterId}"`);
+    if (!match)
+      throw providerError(`AsuraScans: invalid chapter id "${chapterId}"`, {
+        kind: 'not-found',
+        provider: 'AsuraScans',
+      });
     const [, slug, number] = match;
     const read = await this.api<{ data?: ApiChapterRead }>(
       `/series/${encodeURIComponent(slug!)}/chapters/${encodeURIComponent(number!)}`
     );
     const data = read?.data;
-    if (!data) throw new Error(`AsuraScans: the API sent no chapter for "${chapterId}"`);
-    if (data.access_gate) throw new Error(`AsuraScans: chapter needs ${data.access_gate} on the site`);
+    if (!data)
+      throw providerError(`AsuraScans: the API sent no chapter for "${chapterId}"`, {
+        kind: 'not-found',
+        provider: 'AsuraScans',
+      });
+    if (data.access_gate)
+      throw providerError(`AsuraScans: chapter needs ${data.access_gate} on the site`, {
+        kind: 'blocked',
+        provider: 'AsuraScans',
+      });
     if (data.is_locked) {
       const until = data.unlock_time ? ` until ${data.unlock_time}` : '';
-      throw new Error(`AsuraScans: chapter is in early access${until}`);
+      throw providerError(`AsuraScans: chapter is in early access${until}`, {
+        kind: 'blocked',
+        provider: 'AsuraScans',
+      });
     }
     const pages = (data.chapter?.pages ?? []).filter((page) => page?.url);
-    if (pages.length === 0) throw new Error('AsuraScans: chapter has no pages');
+    if (pages.length === 0)
+      throw providerError('AsuraScans: chapter has no pages', { kind: 'not-found', provider: 'AsuraScans' });
     return pages.map(
       (page, index): IMangaChapterPage => ({ page: index + 1, img: absoluteUrl(page.url, this.baseUrl)! })
     );
@@ -149,7 +170,10 @@ export class AsuraScans extends MangaParser {
     } catch (err) {
       const response = (err as { response?: { status?: number; data?: { error?: unknown } } }).response;
       const reason = typeof response?.data?.error === 'string' ? response.data.error : (err as Error).message;
-      throw new Error(`AsuraScans: ${reason}${response?.status ? ` (${response.status})` : ''}`);
+      throw providerError(`AsuraScans: ${reason}${response?.status ? ` (${response.status})` : ''}`, {
+        provider: 'AsuraScans',
+        cause: err,
+      });
     }
   }
 

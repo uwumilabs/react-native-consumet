@@ -275,7 +275,7 @@ export function createAnimePahe(ctx: ProviderContext, customBaseURL?: string) {
       .map((el) => ({
         name: serverName('kwik', `${$(el).attr('data-fansub')}-${$(el).attr('data-resolution')}`),
         url: $(el).attr('data-src')!,
-        label: $(el).text(),
+        label: $(el).text().replace(/\s+/g, ' ').trim(),
         isDub: $(el).attr('data-audio') === 'eng',
       }))
       .filter((player) =>
@@ -328,7 +328,7 @@ export function createAnimePahe(ctx: ProviderContext, customBaseURL?: string) {
     subOrDub: SubOrDub = SubOrDubEnum.SUB
   ): Promise<IEpisodeServer[]> => {
     const { players } = await fetchPlayers(episodeId, subOrDub);
-    return players.map(({ name, url }) => ({ name, url }));
+    return players.map(({ name, url, label, isDub }) => ({ name, url, label, isDub }));
   };
 
   return {

@@ -67,6 +67,12 @@ export interface IAnimeResult {
   type?: MediaFormat;
   releaseDate?: string;
   relationType?: string;
+  /** AniList: `WINTER`, `SPRING`, `SUMMER` or `FALL` */
+  season?: string;
+  /** Text from providers; minutes per episode (a number) from AniList */
+  duration?: string | number;
+  /** AniList: the next episode to air; `airingTime` is in Unix seconds, `timeUntilAiring` in seconds */
+  nextAiringEpisode?: { airingTime: number; timeUntilAiring: number; episode: number };
   [x: string]: any; // other fields
 }
 
@@ -171,6 +177,11 @@ export interface IMetaAnimeEpisode extends IAnimeEpisode {
    * episode number from ani.zip when the episode was matched, otherwise the provider's `number`.
    */
   uniqueId: string;
+  /**
+   * The AniDB episode number ani.zip matched the episode to (the `n` in `uniqueId`), when it matched
+   * one. Per season, like MAL's numbers, so services keyed by MAL id (AniSkip) take this number.
+   */
+  aniDbNumber?: number;
   /** TVDB season-relative episode number, when ani.zip matched the episode. */
   tvdbNumber?: number;
   /** TVDB absolute episode number, when ani.zip matched the episode. */
@@ -203,8 +214,16 @@ export interface AniZipEpisode {
 }
 
 export interface IEpisodeServer {
+  /** `<extractor>-<label>` (`megaplay-hd-1`): what `fetchEpisodeSources` takes to pick the server */
   name: string;
   url: string;
+  /**
+   * The site's own name for the server, as it shows it (`HD-1`, `SubsPlease · 1080p`), when the
+   * provider has one. `serverDisplayName(name, label)` makes a display name from both.
+   */
+  label?: string;
+  /** Whether the server plays the dub (`false`: the sub), when the provider knows. */
+  isDub?: boolean;
   [x: string]: unknown;
 }
 
@@ -293,6 +312,10 @@ export interface IMangaResult {
   releaseDate?: number | string;
   /** Absolute URL of the title's page on the site. */
   url?: string;
+  /** AniList: the number of chapters, once the manga has one */
+  totalChapters?: number;
+  /** AniList: the number of volumes, once the manga has one */
+  volumes?: number;
   [x: string]: unknown; // other fields
 }
 

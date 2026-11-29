@@ -50,6 +50,32 @@ try {
 }
 ```
 
+### Provider errors
+
+When the anime or movie provider fails, the `MetaError` (`source: 'provider'`) has a `ProviderError` as its `cause`. Its `kind` says what went wrong, so an app can word the error and offer the right fix:
+
+| `kind`      | Meaning                                                                               |
+| ----------- | ------------------------------------------------------------------------------------- |
+| `network`   | The site couldn't be reached: offline, DNS, a timeout, or a gateway error (502, 504, 52x) |
+| `blocked`   | The site refused the request: 401, 403, 429, 451, or Cloudflare's 503                 |
+| `not-found` | The site has no such title, episode, chapter or server                                |
+| `parse`     | The site answered, but not with what the provider expects (its page or API changed)    |
+
+`ProviderError` also has `provider` (the provider's name), `status` (the HTTP status, when there was one) and `cause` (the original error). Providers loaded from the registry throw plain `Error`s with the same fields and `name: 'ProviderError'`, so test with `ProviderError.is(error)`, not `instanceof`. `ProviderError.from(error)` turns any error a provider or extractor throws (an axios error, a `MetaError`, a parser's `Error`) into one, reading its `kind` from the status or network error code.
+
+```ts
+import { MetaError, ProviderError } from 'react-native-consumet';
+
+try {
+  await anilist.fetchEpisodesListById('21');
+} catch (error) {
+  const failure = ProviderError.from(error instanceof MetaError ? error.cause : error);
+  if (failure.kind === 'network') {
+    // offline or the site is down: offer Retry
+  }
+}
+```
+
 ## Common Methods
 
 `isNSFW` - bool, `true` if the provider provides NSFW content.

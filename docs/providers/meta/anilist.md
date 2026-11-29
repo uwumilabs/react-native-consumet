@@ -41,7 +41,16 @@ anilist.search('Classroom of the elite').then((data) => {
 });
 ```
 
-returns a promise which resolves into an array of anime. (_[`Promise<ISearch<IAnimeResult[]>>`](../../../src/models/types.ts)_) The query is sent as a GraphQL variable, so it may contain quotes or backslashes. `cover` is the banner, or the cover image when the anime has no banner.\
+returns a promise which resolves into an array of anime. (_[`Promise<ISearch<IAnimeResult[]>>`](../../../src/models/types.ts)_) The query is sent as a GraphQL variable, so it may contain quotes or backslashes. `cover` is the banner, or the cover image when the anime has no banner.
+
+Every list result (`search`, `advancedSearch`, `fetchTrendingAnime`, `fetchPopularAnime`, `fetchAnimeGenres`, `fetchAiringSchedule` and `Anilist.Manga`'s `search`) also has, when AniList has them:
+
+- `season`: `WINTER`, `SPRING`, `SUMMER` or `FALL`
+- `duration`: minutes per episode
+- `nextAiringEpisode`: `{ airingTime, timeUntilAiring, episode }`, as in [fetchAnimeInfo](#fetchanimeinfo) (`airingTime` in Unix seconds, `timeUntilAiring` in seconds)
+- `totalChapters` and `volumes`, for manga
+
+A field AniList has no value for is unset, not `null`.\
 output:
 
 ```js
@@ -121,7 +130,7 @@ output:
       rating: null,
       releaseDate: null,
       totalEpisodes: undefined, // AniList has no count and nothing has aired yet
-      duration: null,
+      duration: undefined, // unset when AniList has none
       type: null
     },
     {
@@ -184,7 +193,7 @@ output:
       rating: null,
       releaseDate: null,
       totalEpisodes: undefined, // AniList has no count and nothing has aired yet
-      duration: null,
+      duration: undefined, // unset when AniList has none
       type: null
     },
     {
@@ -317,6 +326,7 @@ returns a promise which resolves into the provider's episode list, merged with a
   `aniDbKey` is the AniDB episode number of the ani.zip episode the provider's episode was matched to (matched by number first, then air date, then title). Specials never take part. Episodes ani.zip doesn't match, and every episode when ani.zip is unavailable or the provider doesn't use the ani.zip merge (the `aniZipEpisodes` capability), use the provider's `number`.
 
 - **`number`** is always the provider's own episode number.
+- **`aniDbNumber`** is `aniDbKey`, the AniDB episode number, set only on episodes ani.zip matched. It counts from 1 each season, as MAL does, so it is the number to send to services keyed by MAL id, such as AniSkip, when the provider continues the previous season's count.
 - **`tvdbNumber`** and **`absoluteNumber`** are the TVDB season-relative and absolute numbers, set only on episodes ani.zip matched.
 - Titles, images and air dates come from the matched ani.zip episode when there is one.
 - If AniList has the anime but the provider has no match, the promise resolves to `[]`.
@@ -331,6 +341,7 @@ output (Dr. Stone: New World Part 2, from a provider that numbers the cour 1–1
     id: '...', // the provider's episode id
     uniqueId: '162670$ep=1',
     number: 1,
+    aniDbNumber: 1,
     tvdbNumber: 12,
     absoluteNumber: 48,
     title: 'The Kingdom of Science`s Counterattack',

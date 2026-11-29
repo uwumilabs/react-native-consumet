@@ -220,6 +220,7 @@ export function createMultiMovies(ctx: ProviderContext, customBaseURL?: string) 
         return {
           name: serverName(VIDHIDE_HOSTS.includes(host) ? 'vidhide' : 'streamwish', host),
           url: mirrors.siteUrls[site] + paths[site],
+          label: host,
         };
       });
     return { servers, fileId };

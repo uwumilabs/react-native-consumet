@@ -1,4 +1,5 @@
 import type { IEpisodeServer } from '../../models';
+import { providerError } from './errors';
 
 /**
  * The name of an episode server: the name of the extractor (or file host) that reads it, then the
@@ -17,15 +18,18 @@ export function serverName(extractor: string, label: string = ''): string {
 /**
  * The servers `server` names: those whose name starts with it, case-insensitively (server names
  * start with the name of the extractor that reads them, the rule ExtractorManager resolves them
- * by). Every server when `server` is omitted. Throws when there is none, or none matches.
+ * by). Every server when `server` is omitted. Throws a `not-found` ProviderError when there is none,
+ * or none matches.
  */
 export function serversNamed<T extends IEpisodeServer>(servers: readonly T[], server?: string): T[] {
-  if (!servers.length) throw new Error('No servers found for this episode');
+  if (!servers.length) throw providerError('No servers found for this episode', { kind: 'not-found' });
   if (!server) return [...servers];
   const wanted = server.toLowerCase();
   const matches = servers.filter((candidate) => candidate.name.toLowerCase().startsWith(wanted));
   if (!matches.length) {
-    throw new Error(`Server '${server}' not found; available: ${servers.map((s) => s.name).join(', ')}`);
+    throw providerError(`Server '${server}' not found; available: ${servers.map((s) => s.name).join(', ')}`, {
+      kind: 'not-found',
+    });
   }
   return matches;
 }

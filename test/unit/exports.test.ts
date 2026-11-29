@@ -12,6 +12,7 @@ const VALUES = [
   'META',
   'ProviderManager',
   'ExtractorManager',
+  'serverDisplayName',
   'createProviderContext',
   'createExtractorContext',
   'defaultExtractorContext',
@@ -25,6 +26,7 @@ const VALUES = [
   'parseVolumeNumber',
   'sortChaptersForReading',
   'MetaError',
+  'ProviderError',
   'ExtensionRegistry',
   'PolyURL',
   'AnimeParser',
@@ -47,6 +49,8 @@ const TYPES = [
   'ProviderCapabilities',
   'RegistrySignatureErrorCode',
   'RegistrySignatureOptions',
+  'TmdbSearchOptions',
+  'TmdbDiscoverOptions',
 ];
 
 /** Names exported by the entry point that resolve to a type (interface, alias, class or enum). */

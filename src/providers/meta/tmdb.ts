@@ -7,21 +7,25 @@ import {
   type IEpisodeServer,
   MovieParser,
   MetaError,
+  ProviderError,
   TvType,
   type IMovieResult,
   type IMovieInfo,
   type ProxyConfig,
   type IMovieEpisode,
   type IMovieSeason,
+  type MediaStatus,
 } from '../../models';
 import type { IMovieProvider, IPeopleResult } from '../../models/types';
 import type { AxiosAdapter } from 'axios';
 import {
   TMDB_INFO_APPEND,
   TMDB_LOGO,
+  TMDB_SHOW_STATUS_FILTERS,
   mapTmdbInfo,
   mapTmdbResult,
   mapTmdbResults,
+  releaseYear,
   resolveTmdbApiKey,
   tmdbImage,
   tmdbImageSizes,
@@ -41,6 +45,41 @@ type TitleHints = {
   totalSeasons?: number;
   totalEpisodes?: number;
 };
+
+/** Options of META.TMDB.advancedSearch. */
+export interface TmdbSearchOptions {
+  /** Only movies, or only shows; both when omitted */
+  type?: TmdbMediaType;
+  /** The year a movie was released, or a show first aired */
+  year?: number;
+  page?: number;
+}
+
+/** Options of META.TMDB.discover. TMDB's discover has no status for movies, so only shows take `status`. */
+export type TmdbDiscoverOptions = {
+  /**
+   * TMDB's `sort_by`: `popularity.desc` (the default), `vote_average.desc`, `vote_count.desc`, and
+   * `primary_release_date.desc` for movies or `first_air_date.desc` for shows (`.asc` too)
+   */
+  sort?: string;
+  /** The year a movie was released, or a show first aired */
+  year?: number;
+  /** TMDB genre ids (`/genre/movie/list`, `/genre/tv/list`); a title has all of them */
+  genres?: number[];
+  page?: number;
+} & (
+  | { type: 'movie' }
+  | {
+      type: 'tv';
+      /** `ONGOING`, `COMPLETED` or `NOT_YET_AIRED`, as fetchMediaInfo reports a show's status */
+      status?: MediaStatus;
+    }
+);
+
+const isMediaType = (type: unknown): type is TmdbMediaType => type === 'movie' || type === 'tv';
+
+/** The query parameter of TMDB's search and discover that filters by year. */
+const yearParam = (type: TmdbMediaType) => (type === 'movie' ? 'primary_release_year' : 'first_air_date_year');
 
 /** Provider results less similar than this to TMDB's title are not the title. */
 const MIN_TITLE_SIMILARITY = 0.5;
@@ -120,15 +159,80 @@ class TMDB extends MovieParser {
   };
 
   /**
+   * Movies and shows TMDB finds for `query`, of one type and year when asked. Without a type it
+   * searches as `search` does (people left out), and a year keeps only that year's titles, so a page
+   * may hold fewer results than TMDB's.
+   * @throws Error before any request when `type` isn't `movie` or `tv`
+   */
+  advancedSearch = async (query: string, options: TmdbSearchOptions = {}): Promise<ISearch<IMovieResult>> => {
+    const { type, year, page = 1 } = options;
+    if (type !== undefined && !isMediaType(type)) throw new Error(`advancedSearch: type must be 'movie' or 'tv'`);
+    if (!type) {
+      const { data, results } = await tmdbMultiSearch(this.get, query, page);
+      const ofYear = year ? results.filter((result) => releaseYear(result) === String(year)) : results;
+      return tmdbPage(
+        data,
+        page,
+        ofYear.map((result) => mapTmdbResult(result))
+      );
+    }
+    const data = await this.get(
+      `/search/${type}?language=en-US&page=${page}&include_adult=false&query=${encodeURIComponent(query)}` +
+        (year ? `&${yearParam(type)}=${year}` : '')
+    );
+    return tmdbPage(
+      data,
+      page,
+      (data?.results ?? []).map((result: any) => mapTmdbResult(result, type))
+    );
+  };
+
+  /**
+   * Movies or shows without a query, TMDB's discover: by `sort`, of a year, with `genres`, and for
+   * shows of a `status`.
+   * @throws Error before any request when `type` isn't `movie` or `tv`, a genre isn't a TMDB genre
+   * id, or a `status` can't be filtered by
+   */
+  discover = async (options: TmdbDiscoverOptions): Promise<ISearch<IMovieResult>> => {
+    const { type, sort = 'popularity.desc', year, genres, page = 1 } = options;
+    if (!isMediaType(type)) throw new Error(`discover: type must be 'movie' or 'tv'`);
+    const params = [`language=en-US`, `page=${page}`, 'include_adult=false', `sort_by=${encodeURIComponent(sort)}`];
+    if (year) params.push(`${yearParam(type)}=${year}`);
+    if (genres?.length) {
+      if (!genres.every((genre) => Number.isInteger(genre))) throw new Error('discover: genres must be TMDB genre ids');
+      params.push(`with_genres=${genres.join(',')}`);
+    }
+    const status = 'status' in options ? options.status : undefined;
+    if (status !== undefined) {
+      const filter = type === 'tv' ? TMDB_SHOW_STATUS_FILTERS[status] : undefined;
+      if (!filter)
+        throw new Error(`discover: TMDB can't filter ${type === 'tv' ? 'shows' : 'movies'} by status ${status}`);
+      params.push(`with_status=${encodeURIComponent(filter)}`);
+    }
+    const data = await this.get(`/discover/${type}?${params.join('&')}`);
+    return tmdbPage(
+      data,
+      page,
+      (data?.results ?? []).map((result: any) => mapTmdbResult(result, type))
+    );
+  };
+
+  /**
    * TMDB info with every season and episode. `id` is always the TMDB id. When the title is found on
    * the provider, `providerId` is the provider's media id and episodes carry provider episode ids;
    * with no match (or a failing provider) both are unset and the TMDB metadata is still returned.
-   * The same as matchProviderEpisodes(fetchTmdbInfo(...)), for apps that want it in one call.
+   * matchProviderEpisodes(fetchTmdbInfo(...)) in one call, without its provider errors: apps that
+   * need to tell a failing provider from a missing title call those two.
    * @param mediaId TMDB id
    * @param type `movie`, or anything else for a show
    */
-  override fetchMediaInfo = async (mediaId: string, type: string): Promise<IMovieInfo> =>
-    this.matchProviderEpisodes(await this.fetchTmdbInfo(mediaId, type));
+  override fetchMediaInfo = async (mediaId: string, type: string): Promise<IMovieInfo> => {
+    const info = await this.fetchTmdbInfo(mediaId, type);
+    return this.matchProviderEpisodes(info).catch((error: unknown) => {
+      if (error instanceof MetaError && error.source === 'provider') return info;
+      throw error;
+    });
+  };
 
   /**
    * TMDB info with every season and episode, without the provider: no search and no scrape, so an
@@ -205,8 +309,8 @@ class TMDB extends MovieParser {
 
   /**
    * `info` (fetchTmdbInfo's) with the provider's ids: finds the title on the provider, then gives
-   * each episode the provider's id and url for it. With no match, or a failing provider, `info` comes
-   * back as it was, so the TMDB metadata never depends on the provider.
+   * each episode the provider's id and url for it. With no match, `info` comes back as it was. A
+   * failing provider rejects (see matchProvider); fetchTmdbInfo's info doesn't depend on it.
    */
   matchProviderEpisodes = async (info: IMovieInfo): Promise<IMovieInfo> => {
     const isMovie = info.type === TvType.MOVIE;
@@ -282,7 +386,9 @@ class TMDB extends MovieParser {
 
   /**
    * Find the title on the provider and fetch the provider's info for it. Returns nothing when no
-   * search result matches or the provider fails, so the TMDB metadata never depends on the provider.
+   * search result matches. A failing provider rejects with a provider MetaError whose cause is a
+   * ProviderError, so apps can tell "not on this provider" from "offline" or "provider broken"
+   * (and don't cache a failure as a missing title).
    */
   private matchProvider = async (
     title: string,
@@ -292,8 +398,8 @@ class TMDB extends MovieParser {
       const id = await this.findIdFromTitle(title, extraData);
       if (!id) return undefined;
       return { id, info: await this.provider.fetchMediaInfo(id) };
-    } catch {
-      return undefined;
+    } catch (err) {
+      throw MetaError.from('provider', ProviderError.from(err, { provider: this.provider.name }));
     }
   };
 

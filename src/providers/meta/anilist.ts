@@ -22,6 +22,7 @@ import {
   type ProviderCapabilities,
   type IAnimeProvider,
   MetaError,
+  ProviderError,
 } from '../../models';
 import type { IMetaAnimeEpisode } from '../../models/types';
 import { normalizeTitle, searchTerm } from '../../utils/utils';
@@ -464,7 +465,8 @@ class Anilist extends AnimeParser {
 
   /**
    * The provider's episodes for the AniList entry: those of the search result whose title is
-   * closest (see matchScore), the sub entry before the dub. Empty when no result is close enough.
+   * closest (see matchScore), the sub entry before the dub. Empty when no result is close enough; a
+   * failing provider rejects with a provider MetaError whose cause is a ProviderError.
    */
   private findProviderEpisodes = async (title: ITitle, format?: string): Promise<IAnimeEpisode[]> => {
     try {
@@ -485,7 +487,7 @@ class Anilist extends AnimeParser {
       if (!match) return [];
       return (await this.provider.fetchAnimeInfo(match.id)).episodes ?? [];
     } catch (err) {
-      throw MetaError.from('provider', err);
+      throw MetaError.from('provider', ProviderError.from(err, { provider: this.provider.name }));
     }
   };
 
@@ -553,9 +555,9 @@ class Anilist extends AnimeParser {
     Boolean((this.provider as { capabilities?: ProviderCapabilities }).capabilities?.aniZipEpisodes);
 
   /**
-   * Overlay ani.zip titles, descriptions, images and TVDB numbers onto the provider's episodes. Only
-   * numeric ani.zip keys (AniDB regular episodes) take part, so specials (`S1`, `O1`…) never land
-   * on a regular episode. The provider's `number` is kept as is.
+   * Overlay ani.zip titles, descriptions, images, and AniDB and TVDB numbers onto the provider's
+   * episodes. Only numeric ani.zip keys (AniDB regular episodes) take part, so specials (`S1`,
+   * `O1`…) never land on a regular episode. The provider's `number` is kept as is.
    */
   private mergeAniZipEpisodes = (animeMetaData: any, providerEpisodes: IAnimeEpisode[]): MergedEpisode[] => {
     const entries: AniZipEntry[] = (
@@ -655,6 +657,7 @@ class Anilist extends AnimeParser {
           // A provider's hash describes its own image, not ani.zip's.
           imageHash: entry.image ? undefined : providerEp.imageHash,
           releaseDate: entry.releaseDate || providerEp.releaseDate,
+          aniDbNumber: entry.key,
           tvdbNumber: entry.tvdbNumber,
           absoluteNumber: entry.absoluteNumber,
         },
@@ -802,8 +805,6 @@ class Anilist extends AnimeParser {
           (item: any): IMangaResult => ({
             ...mapMediaResult(item),
             popularity: item.popularity,
-            totalChapters: item.chapters,
-            volumes: item.volumes,
           })
         )
       );

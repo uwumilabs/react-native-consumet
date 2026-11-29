@@ -93,6 +93,8 @@ const vegamovies = await providerManager.getProvider('movies', 'vegamovies');
 const mirror = await providerManager.getAnimeProvider('animepahe', { baseUrl: 'https://animepahe.example' });
 ```
 
+An entry with `recommended: true` is the registry's suggestion for its category, e.g. the provider an app installs or picks first when the user hasn't chosen one. The field is optional (most entries leave it out), and libraries older than the field ignore it.
+
 Ids are the registry `id`s (case-insensitive; the provider `name` also works). `AnimeProviderId` and `MovieProviderId` autocomplete the ids in the bundled registry and accept any other string, so providers added to a downloaded registry later still type-check. Loaded providers are typed as `IAnimeProvider` / `IMovieProvider`.
 
 `getProvider(category, id)` loads a provider of any category, including manga and light novels, and refuses an entry of another category before downloading it. The bundled registry only lists anime and movie providers; manga and light-novel entries in a downloaded registry load the same way. Loading checks that the provider has the methods its category needs, listed in `REQUIRED_PROVIDER_METHODS`, and throws with every missing method:
@@ -320,6 +322,8 @@ However, `ExtractorManager` is useful for:
 - Providers that frequently change their source extraction code.
 - When you want to use custom extractor logic for complete control over the extraction process.
 - Directly accessing and testing specific extractors.
+
+To show servers to people, use `serverDisplayName(server.name, server.label)` (`MegaPlay · HD-1`); see [Servers](./guides/anime.md#servers).
 
 Server names map to extractors through the registry. `extractBaseExtractorName(serverName)` returns the longest registry extractor `name` or alias that the server name starts with, lowercased: `megacloud-hd-1` → `megacloud`, and a new extractor's `newhost-hd-1` → `newhost` as soon as its registry entry exists. An alias maps other server-name prefixes to the same extractor. Declare aliases in the extractor's registry entry:
 
@@ -775,6 +779,7 @@ import {
   RegistrySignatureError, // a downloaded registry whose signature doesn't verify
   REQUIRED_PROVIDER_METHODS, // the methods each category's providers must have
   MetaError, // failures from META.Anilist, META.TMDB and META.Myanimelist
+  serverDisplayName, // a server's name for people: serverDisplayName(server.name, server.label)
   type AnimeProviderId, // registry ids of anime providers
   type MovieProviderId, // registry ids of movie providers
   type IAnimeProvider, // what getAnimeProvider resolves

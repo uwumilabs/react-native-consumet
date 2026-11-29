@@ -332,7 +332,10 @@ export function createAniKoto(ctx: ProviderContext, customBaseURL?: string) {
     };
   };
 
-  /** The servers the episode's list has in `subOrDub`, in list order: each one's link id and name. */
+  /**
+   * The servers the episode's list has in `subOrDub`, in list order: each one's link id, name and
+   * label, and whether it is the dub (unknown when the list has no language groups).
+   */
   const listServers = async (episodeId: string, subOrDub: SubOrDub) => {
     const dataIds = siteEpisodeId(episodeId) ?? episodeId;
     const targetSubDub = subOrDub === SubOrDubEnum.DUB ? 'dub' : 'sub';
@@ -350,9 +353,11 @@ export function createAniKoto(ctx: ProviderContext, customBaseURL?: string) {
       ? groups.filter(`[data-type="${targetSubDub}"]`).find('li[data-link-id]')
       : $('.servers li[data-link-id]');
 
-    return serverList
-      .toArray()
-      .map((el) => ({ linkId: $(el).attr('data-link-id'), name: serverName('megaplay', $(el).text()) }));
+    const isDub = groups.length ? targetSubDub === 'dub' : undefined;
+    return serverList.toArray().map((el) => {
+      const label = $(el).text().replace(/\s+/g, ' ').trim();
+      return { linkId: $(el).attr('data-link-id'), name: serverName('megaplay', label), label, isDub };
+    });
   };
 
   /** The embed URL of a server's link; falsy when the site gives none. */
@@ -366,16 +371,21 @@ export function createAniKoto(ctx: ProviderContext, customBaseURL?: string) {
     episodeId: string,
     subOrDub: SubOrDub = SubOrDubEnum.SUB
   ): Promise<IEpisodeServer[]> => {
-    const resolved = await mapLimit(await listServers(episodeId, subOrDub), 4, async ({ linkId, name }) => {
-      if (!linkId) return undefined;
-      try {
-        const embedUrl = await embedUrlOf(linkId);
-        return embedUrl ? { name, url: embedUrl } : undefined;
-      } catch {
-        // A server whose link doesn't resolve is left out; the others still play.
-        return undefined;
+    const servers = await listServers(episodeId, subOrDub);
+    const resolved = await mapLimit(
+      servers,
+      4,
+      async ({ linkId, name, label, isDub }): Promise<IEpisodeServer | undefined> => {
+        if (!linkId) return undefined;
+        try {
+          const embedUrl = await embedUrlOf(linkId);
+          return embedUrl ? { name, url: embedUrl, label, isDub } : undefined;
+        } catch {
+          // A server whose link doesn't resolve is left out; the others still play.
+          return undefined;
+        }
       }
-    });
+    );
     return resolved.filter((server): server is IEpisodeServer => !!server);
   };
 
