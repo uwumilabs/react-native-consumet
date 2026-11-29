@@ -88,6 +88,13 @@ function kotlinConst(file: string, name: string): string | number {
   return value.startsWith('"') ? JSON.parse(value) : product(value);
 }
 
+/** The text of a Kotlin raw string `val name = """...""".trimIndent()` in `file`, trimmed. */
+function kotlinRawString(file: string, name: string): string {
+  const value = new RegExp(`val ${name} = """([^]*?)"""\\.trimIndent\\(\\)`).exec(kotlin[file] ?? '')?.[1];
+  if (value === undefined) throw new Error(`raw string ${name} not found in ${file}`);
+  return value.trim();
+}
+
 /** The value of an Objective-C `static ... const` in the iOS sources: a string or a number. */
 function objcConst(name: string): string | number {
   const decl = new RegExp(`static (?:const \\w+|NSString \\*const) ${name} =((?:\\s*@"[^"]*")+|[\\s\\d.*]+);`).exec(allObjc);
@@ -169,7 +176,7 @@ describe('native implementations follow the contract (NAT-1)', () => {
   it.each([
     ['WebView request timeout (ms)', kotlinConst('WebViewTask.kt', 'TIMEOUT_MS'), Number(objcConst('kWebViewTimeout')) * 1000, 30_000],
     ['time a loaded page gets to settle (ms)', kotlinConst('HttpRequestModule.kt', 'CAPTURE_DELAY_MS'), Number(objcConst('kCaptureDelay')) * 1000, 1500],
-    ['challenge page poll interval (ms)', kotlinConst('HttpRequestModule.kt', 'POLL_MS'), Number(objcConst('kPollInterval')) * 1000, 1000],
+    ['challenge page poll interval (ms)', kotlinConst('HttpRequestModule.kt', 'POLL_MS'), Number(objcConst('kPollInterval')) * 1000, 250],
     ['Synchrony thread stack (bytes)', kotlinConst('Synchrony.kt', 'THREAD_STACK_BYTES'), objcConst('kSynchronyThreadStackBytes'), 8 * 1024 * 1024],
     ['message of a failed page capture', kotlinConst('HttpRequestModule.kt', 'CAPTURE_FAILED'), objcConst('kCaptureFailedMessage'), 'Could not read the loaded page'],
     ['Synchrony cache directory', kotlinConst('DeobfuscatorModule.kt', 'CACHE_DIR'), objcConst('kSynchronyDirectory'), 'consumet'],
@@ -284,6 +291,67 @@ describe('native implementations follow the contract (NAT-1)', () => {
       const method = objc.slice(objc.indexOf(`- (void)${name}:`));
       expect(method.slice(0, method.indexOf('\n#pragma mark'))).toMatch(/RCConsumetCaptureUnlessChallenge\(/);
     }
+  });
+
+  describe('the page state both platforms decide on', () => {
+    // The script each platform runs on the page, as JavaScript (iOS's has Objective-C escapes).
+    const scripts = {
+      android: kotlinRawString('HttpRequestModule.kt', 'PAGE_STATE_SCRIPT'),
+      ios: String(objcConst('kPageStateScript')).replace(/\\\\/g, '\\'),
+    };
+    const DATA_TYPES = /^(application\/([\w.+-]*\+)?json|text\/plain)$/;
+
+    /** The state a script gives for a page with these document properties (a getter that throws, if `throws`). */
+    const stateOf = (script: string, page: { title?: string; readyState?: string; contentType?: string; throws?: boolean }) => {
+      const document: any = {
+        title: page.title ?? 'Page',
+        readyState: page.readyState ?? 'complete',
+        contentType: page.contentType,
+        getElementById: () => null,
+      };
+      if (page.throws) {
+        Object.defineProperty(document, 'contentType', {
+          get() {
+            throw new Error('unreadable');
+          },
+        });
+      }
+      return new Function('window', 'document', `return ${script}`)({}, document);
+    };
+
+    it('carries the same content-type allowlist on both platforms', () => {
+      for (const script of Object.values(scripts)) expect(script).toContain(`return ${DATA_TYPES}.test(document.contentType)`);
+    });
+
+    it.each([
+      ['a challenge page', { title: 'Just a moment...', contentType: 'application/json' }, 'challenge'],
+      ['a page still loading', { readyState: 'interactive', contentType: 'application/json' }, 'loading'],
+      ['a JSON document', { contentType: 'application/json' }, 'data'],
+      ['a JSON-based document', { contentType: 'application/ld+json' }, 'data'],
+      ['a plain-text document', { contentType: 'text/plain' }, 'data'],
+      ['an HTML page', { contentType: 'text/html' }, 'ready'],
+      ['an XHTML page', { contentType: 'application/xhtml+xml' }, 'ready'],
+      ['a lookalike type', { contentType: 'application/jsonp' }, 'ready'],
+      ['a page without contentType', {}, 'ready'],
+      ['a page that throws', { throws: true }, 'ready'],
+    ] as const)('%s is the same on Android and iOS', (_label, page, state) => {
+      expect(stateOf(scripts.android, page)).toBe(state);
+      expect(stateOf(scripts.ios, page)).toBe(state);
+    });
+
+    it('reads a JSON or plain-text document as soon as it has loaded, and waits 1.5 s for any other page', () => {
+      const unlessChallenge = kotlinFunction(kotlin['HttpRequestModule.kt']!, 'captureUnlessChallenge');
+      expect(unlessChallenge).toMatch(/evaluateJavascript\(PAGE_STATE_SCRIPT\)[^]*if \(decodeJsString\(result\) == "data"\) \{\s*capture\(\)\s*\} else \{\s*handler\.postDelayed\(\{ captureWhenReady\(task, view, false, capture\) \}, CAPTURE_DELAY_MS\)/);
+      const ios = objc.slice(objc.indexOf('static void RCConsumetCaptureUnlessChallenge('));
+      expect(ios.slice(0, ios.indexOf('\n}\n'))).toMatch(/evaluateJavaScript:kPageStateScript[^]*if \(\[result isEqual:@"data"\]\) \{\s*capture\(\);\s*return;\s*\}\s*dispatch_after\(RCConsumetAfter\(kCaptureDelay\)/);
+    });
+
+    it('keeps polling after a challenge while a check gives no state', () => {
+      expect(kotlinFunction(kotlin['HttpRequestModule.kt']!, 'captureWhenReady')).toMatch(
+        /val loaded = state == "ready" \|\| state == "data"\s+if \(state == "challenge" \|\| state == "loading" \|\| \(afterChallenge && !loaded\)\)/
+      );
+      expect(objc).toMatch(/BOOL loaded = ready \|\| \[result isEqual:@"data"\];\s+if \(challenge \|\| \[result isEqual:@"loading"\] \|\|\s+\(afterChallenge && !loaded\)\)/);
+    });
   });
 
   it("WebView requests keep the engine's own user agent unless one is passed", () => {

@@ -47,7 +47,7 @@ try {
 - **Missing hash:** an entry without `sha256` is rejected. Construct the manager with `{ allowUnhashed: true }` (third constructor argument) only for registries you control.
 - **Opting out:** `executeProviderCode(code, metadata, { skipIntegrity: true })` (and the same for `executeExtractorCode`) runs code without the check. Use it only for code you already trust, such as files bundled with your app.
 - **Checking at install time:** apps that download and cache code should verify it when they store it, with `verifyExtensionCode(code, entry)`.
-- **Compiled once:** a manager compiles verified code once per id and `sha256`. Running the same code again compares it with the verified copy instead of hashing it again, so different code that claims the same hash is still rejected. Code run with `skipIntegrity` is never reused.
+- **Compiled once:** a manager runs verified code once per `sha256`, and entries with that `sha256` share the run. Running the same code again compares it with the verified copy instead of hashing it again, so different code that claims the same hash is still rejected. A load (`loadExtension`, `loadExtractor`) doesn't download code the manager has already verified against the entry's `sha256`. Code run with `skipIntegrity` is never reused, and code without a hash (`allowUnhashed`) is never shared or reused by a load.
 
 ### 2. Identifier validation
 

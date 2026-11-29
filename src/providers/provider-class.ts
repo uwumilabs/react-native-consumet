@@ -19,7 +19,7 @@ export interface ProviderClass<F extends ProviderFactory, B extends ParserClass>
 }
 
 /**
- * The class form of a provider factory, e.g. `providerClass(AnimeParser, createZoro)` for `new ANIME.Zoro()`.
+ * The class form of a provider factory, e.g. `providerClass(AnimeParser, createAniKoto)` for `new ANIME.AniKoto()`.
  * Registry code only has the factory; the class exists so bundled providers keep `new` and `instanceof`.
  */
 export function providerClass<F extends ProviderFactory, B extends ParserClass>(

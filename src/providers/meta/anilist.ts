@@ -25,7 +25,7 @@ import {
 } from '../../models';
 import type { IMetaAnimeEpisode } from '../../models/types';
 import { normalizeTitle, searchTerm } from '../../utils/utils';
-import { Zoro } from '../anime/zoro/zoro';
+import { AniKoto } from '../anime/anikoto/anikoto';
 import { MangaDex } from '../manga/mangadex';
 import {
   ADVANCED_SEARCH_QUERY,
@@ -284,10 +284,10 @@ class Anilist extends AnimeParser {
   /**
    * Maps AniList anime to an anime provider's episodes, with ani.zip episode metadata for providers
    * that declare `capabilities.aniZipEpisodes`.
-   * @param provider anime provider to find the episodes on (default: Zoro, HiAnime)
+   * @param provider anime provider to find the episodes on (default: AniKoto)
    * @param _proxyConfig ignored: requests go through the library's own client. Kept so existing calls compile.
    * @param _adapter ignored, for the same reason
-   * @param customBaseURL site URL for the default Zoro provider; ignored when `provider` is given
+   * @param customBaseURL site URL for the default AniKoto provider; ignored when `provider` is given
    */
   constructor(
     provider?: AnimeParser | IAnimeProvider,
@@ -296,7 +296,7 @@ class Anilist extends AnimeParser {
     customBaseURL?: string
   ) {
     super();
-    this.provider = provider || new Zoro(customBaseURL);
+    this.provider = provider || new AniKoto(customBaseURL);
   }
 
   /**

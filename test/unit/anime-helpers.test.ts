@@ -2,7 +2,7 @@ import { load } from 'cheerio';
 import { hlsVariants } from '../../src/extractors/hls';
 import { unpackScripts } from '../../src/extractors/packer';
 import { serverName } from '../../src/providers/common/servers';
-import { cardPage, pageUrl, siteEpisodeId, toEpisodeId } from '../../src/providers/anime/hianime';
+import { cardPage, pageUrl, siteEpisodeId, toEpisodeId } from '../../src/providers/anime/anikoto/hianime';
 
 describe('hlsVariants', () => {
   const MASTER = 'https://cdn.test/hls/abc/master.m3u8?t=1';

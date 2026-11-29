@@ -1,0 +1,66 @@
+{
+  "request": "GET https://vegamovies.lease/search.php?q=avatar&page=1",
+  "recordedAt": "2026-11-27",
+  "note": "redirected to vegamovies.latino; trimmed to the first two hits and the paging fields",
+  "status": 200,
+  "body": {
+    "found": 6,
+    "hits": [
+      {
+        "document": {
+          "category": [
+            "Dual Audio Movies",
+            "1080p",
+            "2026",
+            "480p",
+            "720p",
+            "Action",
+            "Adventure",
+            "Animation",
+            "Fantasy",
+            "WEB-DL"
+          ],
+          "id": "259278",
+          "imdb_id": "tt18259538",
+          "permalink": "/download-avatar-aang-the-last-airbender-2026-hindi-dubbed-full-movie-480p-720p-1080p-web-dl/",
+          "post_date": "July 26, 2026",
+          "post_thumbnail": "https://image.tmdb.org/t/p/w500/fyFOzo65OrdsiAGW012J9l0yCFa.jpg",
+          "post_title": "Download Avatar Aang: The Last Airbender (2026) WEB-DL Dual Audio {Hindi-English} 480p [330MB] | 720p [970MB] | 1080p [2.1GB]",
+          "post_type": "post",
+          "sort_by_date": 1785031183
+        }
+      },
+      {
+        "document": {
+          "category": [
+            "1080p",
+            "2024",
+            "2026",
+            "480p",
+            "720p",
+            "Action",
+            "Adventure",
+            "Comedy",
+            "Dual Audio Series",
+            "Netflix"
+          ],
+          "id": "193736",
+          "imdb_id": "tt9018736",
+          "permalink": "/netflix-avatar-the-last-airbender-season-1-2-hindi-dd5-1/",
+          "post_date": "June 25, 2026",
+          "post_thumbnail": "https://vegamovies.latino/wp-content/uploads/2024/02/Avatar-2-The-Last-Airbender.jpg",
+          "post_title": "Download Avatar: The Last Airbender (Season 1 - 2) Dual Audio {Hindi-English} NetFlix Original-Series 480p | 720p | 1080p WEB-DL x264",
+          "post_type": "post",
+          "sort_by_date": 1782390448
+        }
+      }
+    ],
+    "page": 1,
+    "request_params": {
+      "collection_name": "moviesdrive_post",
+      "first_q": "avatar",
+      "per_page": 15,
+      "q": "avatar"
+    }
+  }
+}

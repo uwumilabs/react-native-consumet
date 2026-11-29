@@ -34,7 +34,7 @@ export class RegistryError extends Error {
   readonly code: RegistryErrorCode;
   /** Extension id or extractor name, when the error is about one entry */
   readonly id?: string;
-  /** Every problem found, e.g. `extensions[2] (anineko): factoryName must be a JavaScript identifier` */
+  /** Every problem found, e.g. `extensions[1] (anikoto): factoryName must be a JavaScript identifier` */
   readonly issues: string[];
   /** Version the registry or entry needs: its `schemaVersion` or `minContextVersion` */
   readonly required?: number;

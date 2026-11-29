@@ -1,0 +1,50 @@
+{
+  "value": {
+    "sources": [
+      {
+        "url": "https://vault-01.uwucdn.test/stream/01/k360sp/uwu.m3u8",
+        "isM3U8": true,
+        "quality": "360p"
+      },
+      {
+        "url": "https://vault-01.uwucdn.test/stream/01/k720sp/uwu.m3u8",
+        "isM3U8": true,
+        "quality": "720p"
+      },
+      {
+        "url": "https://vault-01.uwucdn.test/stream/01/k1080sp/uwu.m3u8",
+        "isM3U8": true,
+        "quality": "1080p"
+      }
+    ],
+    "download": [
+      {
+        "url": "https://pahe.win/k360sp",
+        "quality": "SubsPlease · 360p (jpn)"
+      },
+      {
+        "url": "https://pahe.win/k720sp",
+        "quality": "SubsPlease · 720p (jpn)"
+      },
+      {
+        "url": "https://pahe.win/k1080sp",
+        "quality": "SubsPlease · 1080p (jpn)"
+      },
+      {
+        "url": "https://pahe.win/k1080er",
+        "quality": "Erai-raws · 1080p (jpn)"
+      },
+      {
+        "url": "https://pahe.win/k720ym",
+        "quality": "Yameii · 720p (eng)"
+      },
+      {
+        "url": "https://pahe.win/k1080ym",
+        "quality": "Yameii · 1080p (eng)"
+      }
+    ],
+    "headers": {
+      "Referer": "https://kwik.si/"
+    }
+  }
+}

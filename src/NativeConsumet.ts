@@ -23,7 +23,11 @@ import { TurboModuleRegistry } from 'react-native';
  *   are ignored, and HTTP error statuses (403, 503, ...) still resolve with the page.
  * - The first page that finishes loading settles the request; later navigations and load errors
  *   are ignored. The exception is a Cloudflare challenge page ("Just a moment..."): the request
- *   waits for the page the challenge reloads into once its script has run, within the same 30 s.
+ *   checks the page every 250 ms and waits for the page the challenge reloads into once its script
+ *   has run, within the same 30 s.
+ * - A loaded page is read 1.5 s after it finishes loading, so scripts on it can settle. A JSON or
+ *   plain-text document (`document.contentType` `application/json`, `application/*+json` or
+ *   `text/plain`) has no scripts and is read at once.
  * - The 30 s run from the call until the request settles, whatever it is waiting for: a page that
  *   is still loading, or still being read, when they pass rejects with `TIMEOUT`.
  * - `url` is the URL of the page that finished loading last (after a challenge, the page it
@@ -37,13 +41,14 @@ import { TurboModuleRegistry } from 'react-native';
  */
 export interface Spec extends TurboModule {
   /**
-   * Loads `url` in a hidden WebView and resolves 1.5 s after the main document finishes loading
-   * (the page a Cloudflare challenge reloads into, when the first page is one), with its
-   * `outerHTML`, the final URL and its cookies. User-Agent and Cookie headers are applied
-   * to the WebView; other headers are sent with the request. Without a User-Agent header the
-   * WebView keeps the engine's own (on iOS with Mobile Safari's tokens), which Cloudflare checks
-   * against what the engine reports. `status` is always `'success'`:
-   * failures and timeouts reject (`WEBVIEW_ERROR`, `TIMEOUT`).
+   * Loads `url` in a hidden WebView and resolves once the main document has finished loading (the
+   * page a Cloudflare challenge reloads into, when the first page is one) and settled: 1.5 s later,
+   * or at once for a JSON or plain-text document. It resolves with the page's `outerHTML`, the
+   * final URL and its cookies. User-Agent and Cookie headers are applied to the WebView; other
+   * headers are sent with the request. Without a User-Agent header the WebView keeps the engine's
+   * own (on iOS with Mobile Safari's tokens), which Cloudflare checks against what the engine
+   * reports. `status` is always `'success'`: failures and timeouts reject (`WEBVIEW_ERROR`,
+   * `TIMEOUT`).
    */
   makeGetRequestWithWebView(
     url: string,

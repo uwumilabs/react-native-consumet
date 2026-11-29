@@ -1,0 +1,13 @@
+{
+  "value": {
+    "GET https://anikototv.to/watch/frieren-beyond-journeys-end-18542": {
+      "error": "network error: GET https://anikototv.to/watch/frieren-beyond-journeys-end-18542"
+    },
+    "GET https://anikototv.to/ajax/episode/list/18542": {
+      "error": "network error: GET https://anikototv.to/ajax/episode/list/18542"
+    },
+    "*": {
+      "error": "network error: GET https://anikototv.to/watch/frieren-beyond-journeys-end-18542"
+    }
+  }
+}

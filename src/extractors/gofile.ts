@@ -13,9 +13,12 @@ type GofileContent = {
 };
 
 // Shared by every call, so one guest account and one copy of the site's token script serve them all.
+// Calls made while one is loading wait for that load instead of starting another.
 let cachedAccountToken: string | null = null;
 let cachedGenerateWT: ((token: string) => string) | null = null;
 let cachedWTTime = 0;
+let accountTokenLoad: Promise<string> | null = null;
+let generateWTLoad: Promise<(token: string) => string> | null = null;
 
 /**
  * Globals of the app the site's script must not reach. `new Function` code sees the real global
@@ -45,12 +48,30 @@ const HIDDEN_GLOBALS = [
  * The site's `generateWT`, which makes the X-Website-Token its API wants from the account token.
  * It comes from gofile.io/js/wt.obf.js, run against a stand-in browser; kept for three hours.
  */
-async function getOrFetchGenerateWT(axiosClient: any, userAgent: string): Promise<(token: string) => string> {
+function getOrFetchGenerateWT(axiosClient: any, userAgent: string): Promise<(token: string) => string> {
   const now = Date.now();
   if (cachedGenerateWT && now - cachedWTTime < 3 * 60 * 60 * 1000) {
-    return cachedGenerateWT;
+    return Promise.resolve(cachedGenerateWT);
   }
+  if (!generateWTLoad) {
+    const load: Promise<(token: string) => string> = fetchGenerateWT(axiosClient, userAgent).then(
+      (generateWT) => {
+        if (generateWTLoad === load) generateWTLoad = null;
+        cachedGenerateWT = generateWT;
+        cachedWTTime = now;
+        return generateWT;
+      },
+      (error) => {
+        if (generateWTLoad === load) generateWTLoad = null;
+        throw error;
+      }
+    );
+    generateWTLoad = load;
+  }
+  return generateWTLoad;
+}
 
+async function fetchGenerateWT(axiosClient: any, userAgent: string): Promise<(token: string) => string> {
   const res = await axiosClient.get('https://gofile.io/js/wt.obf.js', {
     headers: { 'User-Agent': userAgent, 'Referer': 'https://gofile.io/' },
   });
@@ -68,14 +89,29 @@ async function getOrFetchGenerateWT(axiosClient: any, userAgent: string): Promis
   // would be the app's global object.
   const generateWT = runner.call(fakeWin, fakeNav, fakeWin, {}, fakeWin.location, fakeWin, fakeWin);
   if (typeof generateWT !== 'function') throw new Error('[Gofile] wt.obf.js no longer defines generateWT');
-  cachedGenerateWT = generateWT;
-  cachedWTTime = now;
   return generateWT;
 }
 
-async function getOrFetchToken(axiosClient: any, userAgent: string): Promise<string> {
-  if (cachedAccountToken) return cachedAccountToken;
+function getOrFetchToken(axiosClient: any, userAgent: string): Promise<string> {
+  if (cachedAccountToken) return Promise.resolve(cachedAccountToken);
+  if (!accountTokenLoad) {
+    const load: Promise<string> = fetchToken(axiosClient, userAgent).then(
+      (token) => {
+        if (accountTokenLoad === load) accountTokenLoad = null;
+        cachedAccountToken = token;
+        return token;
+      },
+      (error) => {
+        if (accountTokenLoad === load) accountTokenLoad = null;
+        throw error;
+      }
+    );
+    accountTokenLoad = load;
+  }
+  return accountTokenLoad;
+}
 
+async function fetchToken(axiosClient: any, userAgent: string): Promise<string> {
   const accountResponse = await axiosClient.post(
     `${GOFILE_API}/accounts`,
     {},
@@ -83,8 +119,6 @@ async function getOrFetchToken(axiosClient: any, userAgent: string): Promise<str
   );
   const token = accountResponse.data?.data?.token;
   if (!token) throw new Error('[Gofile] Did not return an account token');
-
-  cachedAccountToken = token;
   return token;
 }
 
@@ -106,8 +140,12 @@ export function Gofile(ctx: ExtractorContext) {
     const url = toUrl(PolyURL, videoUrl);
     const id = url.searchParams.get('c') || url.pathname.split('/').filter(Boolean).pop() || url.href;
 
-    const token = await getOrFetchToken(axios, USER_AGENT);
-    const generateWT = await getOrFetchGenerateWT(axios, USER_AGENT);
+    // Both load at once; the token is awaited first, so its error is the one thrown when both fail.
+    const tokenLoading = getOrFetchToken(axios, USER_AGENT);
+    const generateWTLoading = getOrFetchGenerateWT(axios, USER_AGENT);
+    generateWTLoading.catch(() => undefined);
+    const token = await tokenLoading;
+    const generateWT = await generateWTLoading;
 
     const response = await axios.get(`${GOFILE_API}/contents/${id}`, {
       params: { contentFilter: '', page: 1, pageSize: 1000, sortField: 'name', sortDirection: 1 },
@@ -126,7 +164,10 @@ export function Gofile(ctx: ExtractorContext) {
     });
 
     if (response.data?.status !== 'ok') {
-      if (response.data?.status === 'error-auth' || response.status === 401) cachedAccountToken = null;
+      // Only the token this call used: another call may already have replaced it.
+      if ((response.data?.status === 'error-auth' || response.status === 401) && cachedAccountToken === token) {
+        cachedAccountToken = null;
+      }
       throw new Error(`[Gofile] API returned ${response.data?.status ?? `HTTP ${response.status}`}`);
     }
 

@@ -17,7 +17,6 @@ afterEach(() => jest.restoreAllMocks());
 
 describe('registry ids and prototypes (EXT-2)', () => {
   it.each([
-    ['anime', 'anineko', AnimeParser],
     ['anime', 'anikoto', AnimeParser],
     ['movies', 'netflixmirror', MovieParser],
   ] as const)('loads the %s provider %s by its registry id with its base parser prototype', async (category, id, Base) => {
@@ -39,7 +38,7 @@ describe('registry ids and prototypes (EXT-2)', () => {
 
   it('autocompletes exactly the anime and movie ids of the bundled registry', () => {
     // Each Record must name every member of its union, so these lists follow the types.
-    const anime: Record<KnownAnimeProviderId, true> = { animepahe: true, anikoto: true, anineko: true };
+    const anime: Record<KnownAnimeProviderId, true> = { animepahe: true, anikoto: true };
     const movies: Record<KnownMovieProviderId, true> = {
       vegamovies: true,
       netflixmirror: true,

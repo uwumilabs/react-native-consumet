@@ -1,0 +1,13 @@
+{
+  "value": {
+    "WEBVIEW_GET https://animepahe.pw": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw"
+    },
+    "WEBVIEW_GET https://animepahe.pw/api?m=search&q=frieren": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw/api?m=search&q=frieren"
+    },
+    "*": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw"
+    }
+  }
+}

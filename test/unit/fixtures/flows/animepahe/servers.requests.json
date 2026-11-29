@@ -1,0 +1,18 @@
+{
+  "headers": {
+    "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b": {
+      "referer": "https://animepahe.pw"
+    }
+  },
+  "clean": [
+    "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b"
+  ],
+  "failures": {
+    "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b": [
+      "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b"
+    ],
+    "*": [
+      "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b"
+    ]
+  }
+}

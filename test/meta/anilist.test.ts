@@ -3,7 +3,7 @@ import { expectMediaInfo, expectMediaSearch, expectServers, expectSources } from
 
 jest.setTimeout(120000);
 
-// Episodes, servers and sources come from the default provider (Zoro).
+// Episodes, servers and sources come from the default provider (AniKoto).
 const anilist = new META.Anilist();
 const SPY_X_FAMILY = '140960';
 

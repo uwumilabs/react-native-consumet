@@ -2,6 +2,12 @@
 
 Every breaking or behaviour change since 1.6.0 that an app may need to handle, with a link to the details. Items marked **Breaking** need a code or data change in most apps. The others change what an app sees but need no change unless it relied on the old behaviour.
 
+## Since 4.0.0
+
+| Change |
+| ------ |
+| **Breaking.** `ANIME.AniNeko`, `ANIME.Zoro` and `MOVIES.HiMovies` are removed, with their factories (`createAniNeko`, `createZoro`, `createHiMovies`) and the `anineko` registry entry (`KnownAnimeProviderId` loses `'anineko'`). `META.Anilist` and `META.Myanimelist` default to `ANIME.AniKoto` when no provider is passed (Anilist's `customBaseURL` now sets AniKoto's site), and `META.TMDB` to `MOVIES.NetflixMirror`. |
+
 ## Since 3.0.1
 
 | Change |

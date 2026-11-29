@@ -1,0 +1,36 @@
+{
+  "request": "GET https://tv.imgcdn.kim/newtv/episodes.php?id=80077209&series=80057281&page=1 (Ott: nf)",
+  "recordedAt": "2026-11-27",
+  "note": "trimmed to the first two episodes",
+  "status": 200,
+  "body": {
+    "ott": "nf",
+    "episodes": [
+      {
+        "id": "80077368",
+        "t": "Chapter One: The Vanishing of Will Byers",
+        "ep": "1",
+        "ep_desc": "On his way home from a friend's house, young Will sees something terrifying. Nearby, a sinister secret lurks in the depths of a government lab.",
+        "info": [
+          "E1",
+          "S1",
+          "49m"
+        ]
+      },
+      {
+        "id": "80077369",
+        "t": "Chapter Two: The Weirdo on Maple Street",
+        "ep": "2",
+        "ep_desc": "Lucas, Mike and Dustin try to talk to the girl they found in the woods. Hopper questions an anxious Joyce about an unsettling phone call.",
+        "info": [
+          "E2",
+          "S1",
+          "56m"
+        ]
+      }
+    ],
+    "nextPageShow": 0,
+    "nextPage": 2,
+    "nextPageSeason": "80077209"
+  }
+}

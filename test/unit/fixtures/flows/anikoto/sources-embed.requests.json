@@ -1,0 +1,60 @@
+{
+  "headers": {
+    "GET https://megaplay.buzz/stream/s-3/1191/sub": {
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+      "referer": "https://anikototv.to",
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+    },
+    "GET https://megaplay.buzz/stream/getSources?id=9002": {
+      "x-requested-with": "XMLHttpRequest",
+      "referer": "https://megaplay.buzz/",
+      "origin": "https://megaplay.buzz",
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+      "accept": "application/json, text/javascript, */*; q=0.01",
+      "cookie": "mp_session=f00d"
+    },
+    "GET https://megaplay.buzz/stream/getSourcesNew?id=9002": {
+      "x-requested-with": "XMLHttpRequest",
+      "referer": "https://megaplay.buzz/",
+      "origin": "https://megaplay.buzz",
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+      "accept": "application/json, text/javascript, */*; q=0.01",
+      "cookie": "mp_session=f00d"
+    },
+    "GET https://cdn.megap.test/anime/9002/master.m3u8": {
+      "referer": "https://megaplay.buzz/",
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+    }
+  },
+  "clean": [
+    "GET https://megaplay.buzz/stream/s-3/1191/sub",
+    "GET https://megaplay.buzz/stream/getSources?id=9002",
+    "GET https://megaplay.buzz/stream/getSourcesNew?id=9002",
+    "GET https://cdn.megap.test/anime/9002/master.m3u8"
+  ],
+  "failures": {
+    "GET https://megaplay.buzz/stream/s-3/1191/sub": [
+      "GET https://megaplay.buzz/stream/s-3/1191/sub"
+    ],
+    "GET https://megaplay.buzz/stream/getSources?id=9002": [
+      "GET https://megaplay.buzz/stream/s-3/1191/sub",
+      "GET https://megaplay.buzz/stream/getSources?id=9002",
+      "GET https://megaplay.buzz/stream/getSourcesNew?id=9002"
+    ],
+    "GET https://megaplay.buzz/stream/getSourcesNew?id=9002": [
+      "GET https://megaplay.buzz/stream/s-3/1191/sub",
+      "GET https://megaplay.buzz/stream/getSources?id=9002",
+      "GET https://megaplay.buzz/stream/getSourcesNew?id=9002",
+      "GET https://cdn.megap.test/anime/9002/master.m3u8"
+    ],
+    "GET https://cdn.megap.test/anime/9002/master.m3u8": [
+      "GET https://megaplay.buzz/stream/s-3/1191/sub",
+      "GET https://megaplay.buzz/stream/getSources?id=9002",
+      "GET https://megaplay.buzz/stream/getSourcesNew?id=9002",
+      "GET https://cdn.megap.test/anime/9002/master.m3u8"
+    ],
+    "*": [
+      "GET https://megaplay.buzz/stream/s-3/1191/sub"
+    ]
+  }
+}

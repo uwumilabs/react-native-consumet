@@ -29,6 +29,8 @@ const HOSTS = [
   'GDrive (download only)',
 ] as const;
 type Host = (typeof HOSTS)[number];
+/** A source a button links to: its URL and host. */
+type Found = [link: string, server: Host] | undefined;
 
 /**
  * HubCloud, which also reads V-Cloud pages: the file's hosts, as one source each, fastest first.
@@ -82,7 +84,7 @@ export function HubCloud(ctx: ExtractorContext) {
     if (isGofilePage(vcloudLink)) gofilePages.push(vcloudLink);
     else if (vcloudLink !== url.href) vcloudPage = (await axios.get(vcloudLink, { headers: pageHeaders })).data;
 
-    const $ = load(vcloudPage || firstPage);
+    const $ = vcloudPage ? load(vcloudPage) : $first;
     if (pageQuality === 'auto') {
       pageQuality =
         qualityIn($('title').text()) || qualityIn($('.card-header').text()) || qualityIn(vcloudLink) || 'auto';
@@ -95,57 +97,68 @@ export function HubCloud(ctx: ExtractorContext) {
       sources.push({ url: link, server, quality: pageQuality, isM3U8: link.includes('.m3u8'), size: fileSize });
     };
 
-    for (const element of $('.btn-success.btn-lg.h6, .btn-danger, .btn-secondary').toArray()) {
-      let btnUrl = $(element).attr('href') || '';
-      try {
-        switch (true) {
-          case btnUrl.includes('pixeld'):
-            if (!btnUrl.includes('api')) {
-              btnUrl = pixelDrainRedirect(firstPage, vcloudPage) || btnUrl;
-              const token = btnUrl.split('/').pop()?.split('?')[0];
-              btnUrl = `${btnUrl.split('/').slice(0, -2).join('/')}/api/file/${token}?download`;
-            }
-            add(btnUrl, 'Pixeldrain');
-            break;
-
-          case btnUrl.includes('.dev') && !btnUrl.includes('/?id='):
-            add(btnUrl, 'CF Worker');
-            break;
-
-          case btnUrl.includes('hubcloud') || btnUrl.includes('/?id='): {
-            // The button redirects to the Google Drive file, sometimes through a `?link=<url>` page.
-            const res = await axios.get(btnUrl, { headers: pageHeaders, validateStatus: () => true });
-            const redirected = finalUrl(res, btnUrl);
-            add(
-              redirected.includes('?link=') ? redirected.split('?link=')[1] || redirected : redirected,
-              'GDrive (download only)'
-            );
-            break;
+    /** A button's source, if it has one; for a button that redirects, its request, which never rejects. */
+    const buttonSource = (btnUrl: string): Found | Promise<Found> => {
+      switch (true) {
+        case btnUrl.includes('pixeld'):
+          if (!btnUrl.includes('api')) {
+            btnUrl = pixelDrainRedirect(firstPage, vcloudPage) || btnUrl;
+            const token = btnUrl.split('/').pop()?.split('?')[0];
+            btnUrl = `${btnUrl.split('/').slice(0, -2).join('/')}/api/file/${token}?download`;
           }
+          return [btnUrl, 'Pixeldrain'];
 
-          case isGofilePage(btnUrl):
-            gofilePages.push(btnUrl);
-            break;
+        case btnUrl.includes('.dev') && !btnUrl.includes('/?id='):
+          return [btnUrl, 'CF Worker'];
 
-          case btnUrl.includes('cloudflarestorage'):
-            add(btnUrl, 'CF Storage');
-            break;
+        case btnUrl.includes('hubcloud') || btnUrl.includes('/?id='):
+          // The button redirects to the Google Drive file, sometimes through a `?link=<url>` page.
+          return axios
+            .get(btnUrl, { headers: pageHeaders, validateStatus: () => true })
+            .then((res): Found => {
+              const redirected = finalUrl(res, btnUrl);
+              return [
+                redirected.includes('?link=') ? redirected.split('?link=')[1] || redirected : redirected,
+                'GDrive (download only)',
+              ];
+            })
+            .catch(() => undefined);
 
-          case isFastDl(btnUrl):
-            add(unwrapFastDlUrl(btnUrl), 'FastDl');
-            break;
+        case isGofilePage(btnUrl):
+          gofilePages.push(btnUrl);
+          return undefined;
 
-          case btnUrl.includes('hubcdn') && !btnUrl.includes('/?id='):
-            add(btnUrl, 'HubCdn');
-            break;
+        case btnUrl.includes('cloudflarestorage'):
+          return [btnUrl, 'CF Storage'];
 
-          default:
-            if (['.m3u8', '.mp4', '.mkv', '?token='].some((part) => btnUrl.includes(part))) add(btnUrl, 'CF Worker');
-            break;
-        }
-      } catch {
-        // Each button is a different host; one that fails leaves the others' sources.
+        case isFastDl(btnUrl):
+          return [unwrapFastDlUrl(btnUrl), 'FastDl'];
+
+        case btnUrl.includes('hubcdn') && !btnUrl.includes('/?id='):
+          return [btnUrl, 'HubCdn'];
+
+        default:
+          return ['.m3u8', '.mp4', '.mkv', '?token='].some((part) => btnUrl.includes(part))
+            ? [btnUrl, 'CF Worker']
+            : undefined;
       }
+    };
+
+    // Every button's request starts at once; their sources are added in button order, so the first
+    // button keeps a link two buttons share.
+    const found = $('.btn-success.btn-lg.h6, .btn-danger, .btn-secondary')
+      .toArray()
+      .map((element) => {
+        try {
+          return buttonSource($(element).attr('href') || '');
+        } catch {
+          // Each button is a different host; one that fails leaves the others' sources.
+          return undefined;
+        }
+      });
+    for (const source of found) {
+      const value = await source;
+      if (value) add(value[0], value[1]);
     }
 
     for (const page of gofilePages) add(page, 'Gofile');

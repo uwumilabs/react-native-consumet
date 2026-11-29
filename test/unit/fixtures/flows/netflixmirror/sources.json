@@ -1,0 +1,35 @@
+{
+  "value": {
+    "headers": {
+      "Referer": "https://net52.cc/",
+      "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 5 Build/TQ3A.230901.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/144.0.7559.132 Safari/537.36 /OS.Gatu v3.0"
+    },
+    "sources": [
+      {
+        "url": "https://net52.cc/hls/81599029.m3u8?in=f1b2c3::nf",
+        "quality": "auto",
+        "isM3U8": true
+      },
+      {
+        "url": "https://net52.cc/hls/81599029/1080p.m3u8?in=f1b2c3::nf",
+        "quality": "1080p",
+        "isM3U8": true
+      },
+      {
+        "url": "https://net52.cc/hls/81599029/720p.m3u8?in=f1b2c3::nf",
+        "quality": "720p",
+        "isM3U8": true
+      }
+    ],
+    "subtitles": [
+      {
+        "url": "https://subs.nm-cdn.test/files/81599029/en.vtt",
+        "lang": "English"
+      },
+      {
+        "url": "https://subs.nm-cdn.test/files/81599029/hi.vtt",
+        "lang": "Hindi"
+      }
+    ]
+  }
+}

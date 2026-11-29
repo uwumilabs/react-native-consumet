@@ -18,7 +18,7 @@ import {
 } from '../../models';
 import { MONTHS, searchTerm, substringAfter, substringBefore } from '../../utils/utils';
 import { toMediaStatus } from '../common/media-status';
-import { Zoro } from '../anime/zoro/zoro';
+import { AniKoto } from '../anime/anikoto/anikoto';
 import { applyFiller, bestTitleMatch, callProvider, fetchFillerEpisodes, MIN_ANIME_TITLE_SIMILARITY } from './shared';
 
 const KITSU_GRAPHQL_URL = 'https://kitsu.app/api/graphql';
@@ -89,11 +89,11 @@ class Myanimelist extends AnimeParser {
   /**
    * Maps MyAnimeList anime to an anime provider's episodes, filling missing episode titles, images
    * and descriptions from Kitsu.
-   * @param provider anime provider to find the episodes on (default: Zoro, HiAnime)
+   * @param provider anime provider to find the episodes on (default: AniKoto)
    */
   constructor(provider?: AnimeParser | IAnimeProvider) {
     super();
-    this.provider = provider || new Zoro();
+    this.provider = provider || new AniKoto();
   }
 
   override search = async (query: string, page: number = 1): Promise<ISearch<IAnimeResult>> => {

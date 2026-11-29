@@ -4,7 +4,7 @@ import { expectMediaSearch, expectServers, expectSources } from '../unit/helpers
 
 jest.setTimeout(120000);
 
-// Without a provider, TMDB maps titles to HiMovies.
+// Without a provider, TMDB maps titles to NetflixMirror.
 const tmdb = new META.TMDB();
 
 test('search finds movies and series', async () => {

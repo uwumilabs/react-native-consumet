@@ -1,0 +1,58 @@
+{
+  "headers": {
+    "GET https://nexdrive.beer/genxfm784776498153/": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+      "accept-language": "en-US,en;q=0.9",
+      "cookie": "xla=s4t",
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+      "referer": "https://vegamovies.lease"
+    },
+    "GET https://fastdl.beer/embed.php?download=Q720": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
+      "accept-language": "en-US,en;q=0.9",
+      "cookie": "xla=s4t",
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+      "referer": "https://nexdrive.beer/genxfm784776498153/"
+    },
+    "POST https://filebee.xyz/api/file/downlaod/": {
+      "content-type": "application/json",
+      "referer": "https://filebee.xyz"
+    },
+    "GET https://vcloud.my/v720page": {
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+      "referer": "https://vcloud.my"
+    }
+  },
+  "clean": [
+    "GET https://nexdrive.beer/genxfm784776498153/",
+    "GET https://fastdl.beer/embed.php?download=Q720",
+    "POST https://filebee.xyz/api/file/downlaod/",
+    "GET https://vcloud.my/v720page"
+  ],
+  "failures": {
+    "GET https://nexdrive.beer/genxfm784776498153/": [
+      "GET https://nexdrive.beer/genxfm784776498153/"
+    ],
+    "GET https://fastdl.beer/embed.php?download=Q720": [
+      "GET https://nexdrive.beer/genxfm784776498153/",
+      "GET https://fastdl.beer/embed.php?download=Q720",
+      "POST https://filebee.xyz/api/file/downlaod/",
+      "GET https://vcloud.my/v720page"
+    ],
+    "POST https://filebee.xyz/api/file/downlaod/": [
+      "GET https://nexdrive.beer/genxfm784776498153/",
+      "GET https://fastdl.beer/embed.php?download=Q720",
+      "POST https://filebee.xyz/api/file/downlaod/",
+      "GET https://vcloud.my/v720page"
+    ],
+    "GET https://vcloud.my/v720page": [
+      "GET https://nexdrive.beer/genxfm784776498153/",
+      "GET https://fastdl.beer/embed.php?download=Q720",
+      "POST https://filebee.xyz/api/file/downlaod/",
+      "GET https://vcloud.my/v720page"
+    ],
+    "*": [
+      "GET https://nexdrive.beer/genxfm784776498153/"
+    ]
+  }
+}

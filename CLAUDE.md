@@ -68,8 +68,13 @@ or installed before signing.
   and rewrites `apps/src/registry/local-dist-map.ts`; commit both. A version published only in your
   working tree (never committed) can be deleted and published again.
 - Run `npx lint-staged` before building and bumping, because lint-staged rewrites staged sources.
+- Removing a provider removes its entry from `src/extension-registry.json` but keeps its files under
+  `registry/`, which supported release tags still load. `yarn registry:prune` deletes them once no
+  supported release references them.
 - After a registry change, `yarn registry:check` reports the signature as stale until the Sign
   registry workflow re-signs on `main`. That is expected.
+- A manager runs a bundle once per sha256: entries that share one (the NetMirror catalogs) share its
+  top-level state, and `invalidate` on one forgets them all.
 
 ## Why it works in jest but not on the device
 
@@ -82,7 +87,8 @@ or installed before signing.
   its own cookies sends `withCredentials: false`.
 - **WebView requests and Cloudflare.**
   - `makeGetRequestWithWebView` and `makePostRequestWithWebView` wait past a Cloudflare challenge:
-    they poll the page until it is no longer "Just a moment...", within 30 s.
+    they poll the page until it is no longer "Just a moment...", within 30 s. They read a JSON or
+    `text/plain` document as soon as it loads, any other page 1.5 s later.
   - Don't pass a `User-Agent` to them unless a site needs one. Cloudflare fails a challenge whose
     user agent claims another browser than the engine's client hints, and the `cf_clearance` cookie
     only holds for the user agent that earned it.
@@ -107,17 +113,40 @@ or installed before signing.
 
 ## Testing on devices
 
+- **Argent does all device work, unasked:** running, driving, checking and profiling the example
+  app on the emulator and the simulator. Before the first argent step of a kind in a session, load
+  its skill yourself:
+
+  | Task | Skill |
+  |---|---|
+  | Start, reload or debug the app; Metro; build failures | `argent-react-native-app-workflow` |
+  | Boot or connect a device | `argent-android-emulator-setup`, `argent-ios-simulator-setup` |
+  | Tap, type, scroll or screenshot | `argent-device-interact` |
+  | Check a change on screen | `argent-test-ui-flow` |
+  | Before/after visual check | `argent-screenshot-diff` |
+  | Record a replayable flow or e2e test | `argent-create-e2e` |
+  | JS logs, evaluate JS, component tree, network requests | `argent-metro-debugger` |
+  | Perf | `argent-react-native-optimization` first (it measures with `argent-react-native-profiler`) |
+  | Native CPU, hangs, memory, iOS launch time | `argent-native-profiler` |
+  | Screen video | `argent-screen-recording` |
+
+  - When the `mcp__argent__*` tools aren't loaded, call the same tools through the CLI:
+    `argent run <tool> --udid <id> --x 0.5 --y 0.5` or `--args '<json>'`.
+    `argent tools describe <tool>` lists a tool's flags. The skills' steps apply unchanged.
+  - Use argent rather than raw `adb input`, `simctl` or osascript for taps and gestures. adb stays
+    for what argent has no tool for: logcat, `reverse`, `forward`, installs.
 - **Android (emulator):**
   - The example app (`consumet.example`) loads its JS from Metro. If the emulator can't reach
     `10.0.2.2:8081`, run `adb reverse tcp:8081 tcp:8081` and set the app's debug host to
     `localhost:8081` (dev menu, or `debug_http_host` in its shared preferences).
-  - Drive it with `adb shell uiautomator dump` and `adb shell input tap`. With 3-button navigation
-    the system bar covers the bottom 126 px, so taps there hit Home. Check you are still in the app
-    with `adb shell dumpsys activity activities | grep topResumedActivity`.
+  - Drive it with argent (`describe`, `gesture-tap`). With 3-button navigation the system bar
+    covers the bottom 126 px, so taps there hit Home. Check you are still in the app with
+    `adb shell dumpsys activity activities | grep topResumedActivity`.
   - Inspect a hidden WebView over DevTools:
     `adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>`, then `http://localhost:9222/json`.
-- **The app's JS runtime:** reach it through Metro's inspector (`http://localhost:8081/json/list`).
-  It rejects WebSocket clients that don't send `Origin: http://localhost:8081`. Native modules are at
+- **The app's JS runtime:** use `argent-metro-debugger` (`debugger-evaluate`). Without argent,
+  reach it through Metro's inspector (`http://localhost:8081/json/list`), which rejects WebSocket
+  clients that don't send `Origin: http://localhost:8081`. Native modules are at
   `globalThis.nativeModuleProxy.Consumet`.
 - **Debugging a registry bundle on the device:** put an instrumented copy into
   `apps/src/registry/local-dist-map.ts`, load it in the Registry tab with Local dist and Run
@@ -149,11 +178,19 @@ or installed before signing.
 - **Anime and movie live suites** check results with `test/unit/helpers/media-contract.ts` (search
   page, info with episodes, servers, sources).
 - **Fixtures:** trimmed real responses, each noting the request URL and when it was recorded.
+- **Flow tests** (`test/unit/flows-<provider>.test.ts`) run a registry provider on a scripted site
+  (`test/unit/helpers/fake-site.ts`) and compare its output, requests and errors with golden files
+  recorded from the *published* bundle (`yarn build && RECORD_FLOWS=1 npx jest test/unit/flows-<provider>`),
+  and pin its round trips. Record them before changing a provider, never after.
 - **Tests:** `test/` is outside ESLint (it reads `.prettierignore`); rules about the source, such as
   providers importing axios only for types, are ESLint rules, not tests. TypeScript 6 adds no
   `@types` globals, so helpers outside `*.test.ts` (checked by `yarn typecheck`) import `jest` and
   `expect` from `@jest/globals`. Shared helpers: `test/unit/helpers/` (registry entries and a
-  `fetch` that serves them, fake providers for the meta tests, `rejectionOf`).
+  `fetch` that serves them, fake providers for the meta tests, `rejectionOf`). A loaded provider
+  prefetches its registry extractors with `fetch`, so a unit test that loads an entry listing
+  `extractors` stubs `fetch` (`serveFiles`), or it reaches the network.
+  Provider files keep page caches at module level (they outlive an instance, as apps need), so
+  unit tests whose cases reuse a URL load the module fresh per case (`jest.isolateModules`).
 - **Site etiquette:**
   - Fetch only the pages a fix and its tests need. Don't bulk-download a site to study it.
   - If a site's robots.txt blocks AI agents, don't disguise the requests: report it to the user.
@@ -161,6 +198,41 @@ or installed before signing.
     robots.txt, so don't raise those again.
 - **Live tests** hit real sites: run them once, not in loops. Cloudflare escalates after repeated
   challenges from one IP.
+
+## Writing fast providers
+
+Scrapers spend their time waiting on the network, so new provider and extractor code is written to
+wait for as few round trips as possible, with the output a one-at-a-time version would give.
+
+- **Requests that don't depend on each other go out together**, with `mapLimit(items, limit, fn)`
+  (`src/providers/common/concurrency.ts`, limit 3 or 4): results come back in input order, and a
+  failure rejects with the lowest failing index, the error a sequential loop would throw. Collect
+  results, then add them in the original order, so dedupe winners, sort input and the last value
+  written (headers) don't change. Start independent steps at once (`Promise.allSettled`) and assemble
+  them in the order the code always used.
+- **Pages a later call reads again are cached** with `ttlCache` (`src/providers/common/ttl-cache.ts`,
+  `PAGE_TTL_MS`, 5 minutes), created at the **module top level**: apps build a provider instance per
+  query, so a cache in the factory closure is never reused. Key by the full URL plus anything else
+  that changes the answer (catalog, sub/dub); store plain HTML or URLs and parse per call; cap entries
+  (8–32); use `keep` so error pages and empty answers aren't kept. Never cache stream or file URLs (they
+  expire and are IP-bound) or links apps retry to get a fresh one (HubCloud's `token=` URL).
+- **Shared tokens and scripts** (Gofile's account token and `generateWT`) share one in-flight load,
+  forgotten when it fails, and an auth error drops the token only if it is the one that request used.
+  Before reading several pages in parallel with a kept token, read one alone until the token is known
+  to work (VegaMovies' `resolveGofiles`), or an expired token fails all of them.
+- **WebView sites behind Cloudflare** (AnimePahe): one load to an origin goes alone until a load from
+  it has come back, then loads go in parallel (`mapCleared`), and the cleared state expires
+  (`CLEARANCE_MS`), so Cloudflare never gets several challenges at once.
+- **Timing on the WebView:** it reads JSON and `text/plain` pages at once and HTML pages 1.5 s after
+  they load, so an HTML page in the critical path costs more than several JSON ones.
+- **Prove it with flow tests** (see Providers): record goldens from the published bundle *before*
+  the change, write each flow with `describeFlows` and `pinned([published, build])` round and request
+  counts (`test/unit/helpers/flow-cases.ts`), and keep output, error messages and request headers
+  identical. A request that ran alone and now shares a load fails with the others on a transient
+  error; say so when that matters. Flows whose URLs carry the time or `Math.random` fix both
+  (`jest.setSystemTime`, a `Math.random` spy), as `flows-netflixmirror.test.ts` does.
+- **Measure on the device** with the published bundle and the new build in alternating order: the
+  WebView and OkHttp caches make whichever runs second look faster.
 
 ## Larger changes in parallel
 

@@ -10,6 +10,7 @@ import {
 } from '../../../models';
 import type { AxiosRequestConfig } from 'axios';
 import { serverName } from '../../common/servers';
+import { PAGE_TTL_MS, ttlCache } from '../../common/ttl-cache';
 
 type NetMirrorOtt = 'nf' | 'pv' | 'hs';
 
@@ -80,10 +81,18 @@ const NEWTV_API = 'https://tv.imgcdn.kim';
 const NEWTV_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:136.0) Gecko/20100101 Firefox/136.0 /OS.GatuNewTV v1.0';
 
 // One verified session works for every catalog, so every instance made from this module shares it:
-// in the library that's all three catalogs. A registry load compiles each entry's bundle on its own,
-// so there each catalog unlocks its own session.
+// all three catalogs, in the library and in a registry load alike (a manager runs a bundle once per
+// sha256, and the three entries share this one).
 const sessions = new Map<string, { token: string; ts: number }>();
 const pendingUnlocks = new Map<string, Promise<string>>();
+
+// A title's NewTV post (post.php), kept when its status is ok, so a search, then that title's info,
+// load it once. The answer depends on the catalog (the Ott header), so it is part of the key.
+const newTvPosts = ttlCache<NewTvPost>({
+  ttlMs: PAGE_TTL_MS,
+  maxEntries: 32,
+  keep: (post) => post?.status === 'ok',
+});
 
 interface NetMirrorSearchResult {
   status?: string;
@@ -228,7 +237,7 @@ function createNetMirror(ctx: ProviderContext, platform: NetMirrorPlatform, cust
       .join('; ');
     const host = baseUrl.replace(/^https?:\/\//, '').replace(/\/.*$/, '');
 
-    await axios
+    const adVisit = axios
       .get(`https://userver.${host}/?hee5=${addhash}&a=y&t=${Math.random()}`, {
         headers: { 'User-Agent': APP_UA, 'Referer': `${baseUrl}/mobile/home?app=1`, 'Cookie': initialCookie },
         maxRedirects: 0,
@@ -236,6 +245,9 @@ function createNetMirror(ctx: ProviderContext, platform: NetMirrorPlatform, cust
         timeout: 10000,
       })
       .catch(() => undefined);
+    // The 2 s before the first poll run while the ad visit loads, not after it.
+    let firstWait: Promise<unknown> | undefined = sleep(2000);
+    await adVisit;
 
     // As the app does: ext_name is the id of the site's browser extension, which the poll reports.
     const pollCookie = [
@@ -248,7 +260,8 @@ function createNetMirror(ctx: ProviderContext, platform: NetMirrorPlatform, cust
 
     const deadline = Date.now() + UNLOCK_TIMEOUT_MS;
     while (Date.now() < deadline) {
-      await sleep(2000);
+      await (firstWait || sleep(2000));
+      firstWait = undefined;
       const res = await axios
         .post(`${baseUrl}/mobile/verify2.php`, `verify=${encodeURIComponent(addhash)}`, {
           headers: {
@@ -335,6 +348,12 @@ function createNetMirror(ctx: ProviderContext, platform: NetMirrorPlatform, cust
     return data;
   };
 
+  /** A title's NewTV post, which search and info share (see newTvPosts). */
+  const getNewTvPost = (id: string): Promise<NewTvPost> => {
+    const path = `post.php?id=${id}`;
+    return newTvPosts.get(`${platform.ott}|${NEWTV_API}/newtv/${path}`, () => getNewTv<NewTvPost>(path));
+  };
+
   const postUrl = (id: string) => `${baseUrl}/mobile/${platform.path}post.php?id=${id}`;
   const playlistUrl = (id: string) => `${baseUrl}/mobile/${platform.path}playlist.php?id=${id}`;
 
@@ -342,7 +361,7 @@ function createNetMirror(ctx: ProviderContext, platform: NetMirrorPlatform, cust
   // season count, so fill those in from each title's (session-free) post data.
   const withPostDetails = async (result: IMovieResult): Promise<IMovieResult> => {
     try {
-      const post = await getNewTv<NewTvPost>(`post.php?id=${result.id}`);
+      const post = await getNewTvPost(result.id);
       if (post?.status !== 'ok') return result;
       const isSeries = post.type === 't';
       return {
@@ -472,7 +491,7 @@ function createNetMirror(ctx: ProviderContext, platform: NetMirrorPlatform, cust
   };
 
   const fetchMediaInfoNewTv = async (mediaId: string): Promise<IMovieInfo> => {
-    const post = await getNewTv<NewTvPost>(`post.php?id=${mediaId}`);
+    const post = await getNewTvPost(mediaId);
     if (post?.status !== 'ok') throw new Error('NewTV title unavailable');
 
     const detail = (key: string) => post.moredetails?.find((d) => d.k === key)?.v;

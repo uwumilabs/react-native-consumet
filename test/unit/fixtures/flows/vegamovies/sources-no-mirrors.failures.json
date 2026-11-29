@@ -1,0 +1,15 @@
+{
+  "value": {
+    "GET https://nexdrive.beer/genxfm784776498153/": {
+      "error": "network error: GET https://nexdrive.beer/genxfm784776498153/"
+    },
+    "GET https://fastdl.beer/embed.php?download=Q720": "the output of the clean run",
+    "POST https://filebee.xyz/api/file/downlaod/": "the output of the clean run",
+    "GET https://vcloud.my/v720page": {
+      "error": "network error: GET https://vcloud.my/v720page"
+    },
+    "*": {
+      "error": "network error: GET https://nexdrive.beer/genxfm784776498153/"
+    }
+  }
+}

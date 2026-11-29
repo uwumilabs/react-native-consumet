@@ -1,0 +1,17 @@
+{
+  "value": {
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+      "Referer": "https://vcloud.my"
+    },
+    "sources": [
+      {
+        "url": "https://avatar.8f2e.r2.cloudflarestorage.com/Avatar.Aang.720p.mkv?X-Amz-Signature=7a",
+        "server": "hubcloud-cf-storage",
+        "quality": "720p",
+        "isM3U8": false
+      }
+    ],
+    "download": "https://avatar.8f2e.r2.cloudflarestorage.com/Avatar.Aang.720p.mkv?X-Amz-Signature=7a"
+  }
+}

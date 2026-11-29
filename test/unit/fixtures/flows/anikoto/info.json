@@ -1,0 +1,57 @@
+{
+  "value": {
+    "id": "frieren-beyond-journeys-end-18542",
+    "title": "Frieren: Beyond Journey's End",
+    "japaneseTitle": "Sousou no Frieren",
+    "image": "https://img.anikoto.test/frieren-beyond-journeys-end-18542.jpg",
+    "description": "After the party of heroes defeated the Demon King, the elf mage Frieren lives on. After the party of heroes defeated the Demon King, the elf mage Frieren lives on.",
+    "type": "TV",
+    "status": "Completed",
+    "genres": [
+      "Adventure",
+      "Drama",
+      "Fantasy"
+    ],
+    "studios": [
+      "Madhouse"
+    ],
+    "producers": [
+      "Aniplex",
+      "Dentsu"
+    ],
+    "duration": "24 min",
+    "rating": 9.3,
+    "aired": "Sep 29, 2023 to Mar 22, 2024",
+    "season": "Fall 2023",
+    "totalEpisodes": 3,
+    "episodes": [
+      {
+        "id": "frieren-beyond-journeys-end-18542$episode$1191",
+        "number": 1,
+        "title": "The Journey's End",
+        "url": "https://anikototv.to/watch/frieren-beyond-journeys-end-18542/ep-1",
+        "isFiller": false,
+        "isSubbed": true,
+        "isDubbed": true
+      },
+      {
+        "id": "frieren-beyond-journeys-end-18542$episode$1192",
+        "number": 2,
+        "title": "It Didn't Have to Be Magic...",
+        "url": "https://anikototv.to/watch/frieren-beyond-journeys-end-18542/ep-2",
+        "isFiller": false,
+        "isSubbed": true,
+        "isDubbed": true
+      },
+      {
+        "id": "frieren-beyond-journeys-end-18542$episode$1193",
+        "number": 3,
+        "title": "Episode 3",
+        "url": "https://anikototv.to/watch/frieren-beyond-journeys-end-18542/ep-3",
+        "isFiller": true,
+        "isSubbed": true,
+        "isDubbed": false
+      }
+    ]
+  }
+}

@@ -3,17 +3,11 @@ import { AniKoto } from '../../src/providers/anime/anikoto/anikoto';
 import { createAniKoto } from '../../src/providers/anime/anikoto/create-anikoto';
 import { AnimePahe } from '../../src/providers/anime/animepahe/animepahe';
 import { createAnimePahe } from '../../src/providers/anime/animepahe/create-animepahe';
-import { AniNeko } from '../../src/providers/anime/anineko/anineko';
 import { ReAnime } from '../../src/providers/anime/reanime/reanime';
-import { Zoro } from '../../src/providers/anime/zoro/zoro';
-import { createZoro } from '../../src/providers/anime/zoro/create-zoro';
-import { HiMovies } from '../../src/providers/movies/himovies/himovies';
-import { createHiMovies } from '../../src/providers/movies/himovies/create-himovies';
 import { MultiMovies } from '../../src/providers/movies/multimovies/multimovies';
 import { createMultiMovies } from '../../src/providers/movies/multimovies/create-multimovies';
 import { createVegaMovies } from '../../src/providers/movies/vegamovies/create-vegamovies';
 import { createReanime } from '../../src/providers/anime/reanime/create-reanime';
-import { createAniNeko } from '../../src/providers/anime/anineko/create-anineko';
 import { MultiStream } from '../../src/providers/movies/multistream/multistream';
 import { DisneyMirror, NetflixMirror, PrimeMirror } from '../../src/providers/movies/netflixmirror/netflixmirror';
 import {
@@ -82,9 +76,7 @@ function stubProviderContext(...extractorNames: string[]) {
 
 describe('factories hand their context to their extractors (PROV-2)', () => {
   it.each([
-    ['createZoro', createZoro, 'MegaCloud', 'https://megacloud.test/embed-2/e-1/abc?k=1'],
     ['createAniKoto', createAniKoto, 'MegaPlay', 'https://megaplay.test/stream/s-2/abc/sub'],
-    ['createHiMovies', createHiMovies, 'MegaCloud', 'https://megacloud.test/embed-1/e-1/abc?z='],
     ['createMultiMovies', createMultiMovies, 'StreamWish', 'https://streamwish.test/e/abc'],
   ] as const)('%s calls %s with its context', async (_name, factory, extractor, embed) => {
     const { ctx, extractors } = stubProviderContext(extractor);
@@ -118,12 +110,9 @@ describe('factories hand their context to their extractors (PROV-2)', () => {
 
 describe('provider classes are their factories (PROV-2)', () => {
   const CLASSES = [
-    { name: 'Zoro', Provider: Zoro, factory: createZoro },
     { name: 'AnimePahe', Provider: AnimePahe, factory: createAnimePahe },
     { name: 'AniKoto', Provider: AniKoto, factory: createAniKoto },
     { name: 'ReAnime', Provider: ReAnime, factory: createReanime },
-    { name: 'AniNeko', Provider: AniNeko, factory: createAniNeko },
-    { name: 'HiMovies', Provider: HiMovies, factory: createHiMovies },
     { name: 'MultiMovies', Provider: MultiMovies, factory: createMultiMovies },
     { name: 'VegaMovies', Provider: VegaMovies, factory: createVegaMovies },
     { name: 'NetflixMirror', Provider: NetflixMirror, factory: createNetflixMirror },
@@ -147,12 +136,12 @@ describe('provider classes are their factories (PROV-2)', () => {
     expect(new Provider().toString.baseUrl).toMatch(/^https:\/\/(?!mirror\.test)/);
   });
 
-  it('Zoro sends its extractor calls through the given context', async () => {
-    const { ctx, extractors } = stubProviderContext('MegaCloud');
+  it('AniKoto sends its extractor calls through the given context', async () => {
+    const { ctx, extractors } = stubProviderContext('MegaPlay');
 
-    await new Zoro(ctx).fetchEpisodeSources('https://megacloud.test/embed-2/e-1/abc');
+    await new AniKoto(ctx).fetchEpisodeSources('https://megaplay.test/stream/s-2/abc/sub');
 
-    expect(extractors.MegaCloud).toHaveBeenCalledWith(ctx);
+    expect(extractors.MegaPlay).toHaveBeenCalledWith(ctx);
   });
 });
 

@@ -31,7 +31,7 @@ import {
   type TmdbMediaType,
 } from '../../utils/tmdb';
 import { searchTerm } from '../../utils/utils';
-import { HiMovies } from '../movies/himovies/himovies';
+import { NetflixMirror } from '../movies/netflixmirror/netflixmirror';
 import { bestTitleMatch, callProvider } from './shared';
 
 /** What TMDB knows about a title, used to pick the matching provider result. */
@@ -65,7 +65,7 @@ class TMDB extends MovieParser {
   /**
    * @param apiKey your TMDB API key. Without one, a key shared by every app that passes none is
    * used, and a warning is logged once; TMDB can rate-limit or revoke that key at any time.
-   * @param provider movie provider to find the title on (default HiMovies)
+   * @param provider movie provider to find the title on (default NetflixMirror)
    * @param _proxyConfig ignored: requests go through the library's own client. Kept so existing calls compile.
    * @param _adapter ignored, for the same reason
    */
@@ -77,7 +77,7 @@ class TMDB extends MovieParser {
   ) {
     super();
     this.apiKey = resolveTmdbApiKey(apiKey, 'META.TMDB');
-    this.provider = provider || new HiMovies();
+    this.provider = provider || new NetflixMirror();
   }
 
   /**

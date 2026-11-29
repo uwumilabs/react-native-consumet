@@ -1,0 +1,30 @@
+{
+  "headers": {
+    "WEBVIEW_GET https://animepahe.pw": {},
+    "WEBVIEW_GET https://animepahe.pw/api?m=search&q=frieren": {
+      "accept": "application/json, text/javascript, */*; q=0.01",
+      "x-requested-with": "XMLHttpRequest",
+      "referer": "https://animepahe.pw"
+    }
+  },
+  "clean": [
+    "WEBVIEW_GET https://animepahe.pw",
+    "WEBVIEW_GET https://animepahe.pw",
+    "WEBVIEW_GET https://animepahe.pw/api?m=search&q=frieren"
+  ],
+  "failures": {
+    "WEBVIEW_GET https://animepahe.pw": [
+      "WEBVIEW_GET https://animepahe.pw",
+      "WEBVIEW_GET https://animepahe.pw"
+    ],
+    "WEBVIEW_GET https://animepahe.pw/api?m=search&q=frieren": [
+      "WEBVIEW_GET https://animepahe.pw",
+      "WEBVIEW_GET https://animepahe.pw",
+      "WEBVIEW_GET https://animepahe.pw/api?m=search&q=frieren"
+    ],
+    "*": [
+      "WEBVIEW_GET https://animepahe.pw",
+      "WEBVIEW_GET https://animepahe.pw"
+    ]
+  }
+}

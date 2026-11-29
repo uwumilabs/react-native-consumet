@@ -1,0 +1,82 @@
+{
+  "value": {
+    "GET https://net52.cc/mobile/home?app=1": "the output of the clean run",
+    "GET https://tv.imgcdn.kim/newtv/search.php?s=stranger%20things": {
+      "value": [
+        {
+          "currentPage": 1,
+          "hasNextPage": false,
+          "results": [
+            {
+              "id": "80057281",
+              "title": "Stranger Things",
+              "url": "https://net52.cc/mobile/post.php?id=80057281",
+              "image": "https://imgcdn.kim/poster/v/80057281.jpg",
+              "releaseDate": "2016",
+              "type": "TV Series"
+            }
+          ]
+        },
+        {
+          "currentPage": 1,
+          "hasNextPage": false,
+          "results": [
+            {
+              "id": "80057281",
+              "title": "Stranger Things",
+              "url": "https://net52.cc/mobile/post.php?id=80057281",
+              "image": "https://imgcdn.kim/poster/v/80057281.jpg",
+              "releaseDate": "2016",
+              "type": "TV Series"
+            }
+          ]
+        }
+      ]
+    },
+    "GET https://userver.net52.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42": "the output of the clean run",
+    "GET https://tv.imgcdn.kim/newtv/post.php?id=80057281": {
+      "value": [
+        {
+          "currentPage": 1,
+          "hasNextPage": false,
+          "results": [
+            {
+              "id": "80057281",
+              "title": "Stranger Things",
+              "url": "https://net52.cc/mobile/post.php?id=80057281",
+              "image": "https://imgcdn.kim/poster/v/80057281.jpg"
+            },
+            {
+              "id": "81398721",
+              "title": "Stranger Things: Tales From '85",
+              "url": "https://net52.cc/mobile/post.php?id=81398721",
+              "image": "https://imgcdn.kim/poster/v/81398721.jpg"
+            }
+          ]
+        },
+        {
+          "currentPage": 1,
+          "hasNextPage": false,
+          "results": [
+            {
+              "id": "80057281",
+              "title": "Stranger Things",
+              "url": "https://net52.cc/mobile/post.php?id=80057281",
+              "image": "https://imgcdn.kim/poster/v/80057281.jpg"
+            },
+            {
+              "id": "81398721",
+              "title": "Stranger Things: Tales From '85",
+              "url": "https://net52.cc/mobile/post.php?id=81398721",
+              "image": "https://imgcdn.kim/poster/v/81398721.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    "GET https://tv.imgcdn.kim/newtv/post.php?id=81398721": "the output of the clean run",
+    "*": {
+      "error": "NetflixMirror search failed: network error: GET https://net52.cc/mobile/home?app=1"
+    }
+  }
+}

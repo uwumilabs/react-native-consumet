@@ -4,7 +4,7 @@ This is a custom provider that maps a movie provider to TMDB. Titles, images, se
 `TMDB` takes your TMDB API key and a movie provider: a registry provider from `ProviderManager.getMovieProvider` (an `IMovieProvider`) or a `MovieParser` instance. Both are optional, but pass both:
 
 - **API key:** get one at [themoviedb.org](https://www.themoviedb.org/settings/api). Without one (or with a blank one), TMDB uses a key shared by every app that passes none, which TMDB can rate-limit or revoke at any time, and logs a `console.warn` the first time.
-- **Provider:** without one, TMDB uses the bundled `HiMovies` class, which isn't in the extension registry.
+- **Provider:** without one, TMDB uses the bundled `MOVIES.NetflixMirror` class, which only gets fixes with an npm release; the registry's `netflixmirror` gets them without one.
 
 ```ts
 import { META, ProviderManager, ExtensionRegistry } from 'react-native-consumet';

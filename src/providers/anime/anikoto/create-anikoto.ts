@@ -13,9 +13,21 @@ import {
   type ProviderConfig,
   type ProviderCapabilities,
 } from '../../../models';
+import { mapLimit } from '../../common/concurrency';
 import { toMediaStatus } from '../../common/media-status';
 import { pickServer, serverName } from '../../common/servers';
-import { IST_TZ_OFFSET, cardPage, linkedGenres, pageUrl, siteEpisodeId, toEpisodeId } from '../hianime';
+import { PAGE_TTL_MS, ttlCache } from '../../common/ttl-cache';
+import { IST_TZ_OFFSET, cardPage, linkedGenres, pageUrl, siteEpisodeId, toEpisodeId } from './hianime';
+
+// Kept at the top level, so they outlive one provider instance (apps build one per query), by
+// request URL: an episode's server list (`/ajax/server/list`) when it lists servers, and the embed
+// URL of a server's link (`/ajax/server?get=`) when it gives one. Servers, then sources, ask once.
+const serverLists = ttlCache<any>({
+  ttlMs: PAGE_TTL_MS,
+  maxEntries: 16,
+  keep: (html) => typeof html === 'string' && html.includes('data-link-id'),
+});
+const embedUrls = ttlCache<any>({ ttlMs: PAGE_TTL_MS, maxEntries: 32, keep: (url) => !!url });
 
 export function createAniKoto(ctx: ProviderContext, customBaseURL?: string) {
   const { axios, load, extractors, enums, createCustomBaseUrl, PolyURL, PolyURLSearchParams, USER_AGENT } = ctx;
@@ -83,7 +95,7 @@ export function createAniKoto(ctx: ProviderContext, customBaseURL?: string) {
 
   /**
    * Search with filters; each is optional. The site has no date filters: `_startDate` and
-   * `_endDate` are only there so the parameters line up with Zoro's.
+   * `_endDate` are accepted and ignored.
    */
   const fetchAdvancedSearch = async (
     page: number = 1,
@@ -320,18 +332,17 @@ export function createAniKoto(ctx: ProviderContext, customBaseURL?: string) {
     };
   };
 
-  /** @param episodeId an episode id from fetchAnimeInfo, or the site's own episode id */
-  const fetchEpisodeServers = async (
-    episodeId: string,
-    subOrDub: SubOrDub = SubOrDubEnum.SUB
-  ): Promise<IEpisodeServer[]> => {
+  /** The servers the episode's list has in `subOrDub`, in list order: each one's link id and name. */
+  const listServers = async (episodeId: string, subOrDub: SubOrDub) => {
     const dataIds = siteEpisodeId(episodeId) ?? episodeId;
     const targetSubDub = subOrDub === SubOrDubEnum.DUB ? 'dub' : 'sub';
 
-    const res = await axios.get(`${config.baseUrl}/ajax/server/list?servers=${encodeURIComponent(dataIds)}`, {
-      headers: ajaxHeaders(),
+    const url = `${config.baseUrl}/ajax/server/list?servers=${encodeURIComponent(dataIds)}`;
+    const html = await serverLists.get(url, async () => {
+      const res = await axios.get(url, { headers: ajaxHeaders() });
+      return res.data?.result || res.data;
     });
-    const $ = load(res.data?.result || res.data);
+    const $ = load(html);
 
     // The list is grouped by language; a page without groups lists every server in one.
     const groups = $('.servers .type[data-type]');
@@ -339,22 +350,33 @@ export function createAniKoto(ctx: ProviderContext, customBaseURL?: string) {
       ? groups.filter(`[data-type="${targetSubDub}"]`).find('li[data-link-id]')
       : $('.servers li[data-link-id]');
 
-    const servers: IEpisodeServer[] = [];
-    for (const el of serverList.toArray()) {
-      const linkId = $(el).attr('data-link-id');
-      if (!linkId) continue;
+    return serverList
+      .toArray()
+      .map((el) => ({ linkId: $(el).attr('data-link-id'), name: serverName('megaplay', $(el).text()) }));
+  };
+
+  /** The embed URL of a server's link; falsy when the site gives none. */
+  const embedUrlOf = (linkId: string): Promise<any> => {
+    const url = `${config.baseUrl}/ajax/server?get=${encodeURIComponent(linkId)}`;
+    return embedUrls.get(url, async () => (await axios.get(url, { headers: ajaxHeaders() })).data?.result?.url);
+  };
+
+  /** @param episodeId an episode id from fetchAnimeInfo, or the site's own episode id */
+  const fetchEpisodeServers = async (
+    episodeId: string,
+    subOrDub: SubOrDub = SubOrDubEnum.SUB
+  ): Promise<IEpisodeServer[]> => {
+    const resolved = await mapLimit(await listServers(episodeId, subOrDub), 4, async ({ linkId, name }) => {
+      if (!linkId) return undefined;
       try {
-        const { data: linkData } = await axios.get(`${config.baseUrl}/ajax/server?get=${encodeURIComponent(linkId)}`, {
-          headers: ajaxHeaders(),
-        });
-        const embedUrl = linkData?.result?.url;
-        if (embedUrl) servers.push({ name: serverName('megaplay', $(el).text()), url: embedUrl });
+        const embedUrl = await embedUrlOf(linkId);
+        return embedUrl ? { name, url: embedUrl } : undefined;
       } catch {
         // A server whose link doesn't resolve is left out; the others still play.
+        return undefined;
       }
-    }
-
-    return servers;
+    });
+    return resolved.filter((server): server is IEpisodeServer => !!server);
   };
 
   const extractFrom = (embedUrl: string): Promise<ISource> =>
@@ -371,6 +393,22 @@ export function createAniKoto(ctx: ProviderContext, customBaseURL?: string) {
     subOrDub: SubOrDub = SubOrDubEnum.SUB
   ): Promise<ISource> => {
     if (episodeId.startsWith('http')) return extractFrom(episodeId);
+
+    // The server pickServer would pick from fetchEpisodeServers: the first, in list order, whose
+    // name `server` starts (every server without one) and whose link gives an embed URL. Only the
+    // links up to it are resolved.
+    const wanted = server?.toLowerCase();
+    for (const { linkId, name } of await listServers(episodeId, subOrDub)) {
+      if (!linkId || (wanted && !name.toLowerCase().startsWith(wanted))) continue;
+      let embedUrl: any;
+      try {
+        embedUrl = await embedUrlOf(linkId);
+      } catch {
+        continue;
+      }
+      if (embedUrl) return extractFrom(embedUrl);
+    }
+    // None does: pickServer throws its error, naming the servers there are.
     return extractFrom(pickServer(await fetchEpisodeServers(episodeId, subOrDub), server).url);
   };
 

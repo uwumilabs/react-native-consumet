@@ -199,7 +199,8 @@ describe('invalidate (UTIL-2)', () => {
     const remirrored = await manager.loadExtension('probe', { baseUrl: 'https://mirror.test' });
     expect(reloaded).not.toBe(first);
     expect(remirrored).not.toBe(mirrored);
-    expect(fetchesOf(fetch, PROVIDER_URL)).toBe(4);
+    // Each mirror load reuses the code the load before it verified, instead of downloading it.
+    expect(fetchesOf(fetch, PROVIDER_URL)).toBe(2);
     expect(runsOf('probe')).toBe(2);
   });
 

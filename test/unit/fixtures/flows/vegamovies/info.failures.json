@@ -1,0 +1,10 @@
+{
+  "value": {
+    "GET https://vegamovies.lease/download-avatar-aang-the-last-airbender-2026-hindi-dubbed-full-movie-480p-720p-1080p-web-dl": {
+      "error": "network error: GET https://vegamovies.lease/download-avatar-aang-the-last-airbender-2026-hindi-dubbed-full-movie-480p-720p-1080p-web-dl"
+    },
+    "*": {
+      "error": "network error: GET https://vegamovies.lease/download-avatar-aang-the-last-airbender-2026-hindi-dubbed-full-movie-480p-720p-1080p-web-dl"
+    }
+  }
+}

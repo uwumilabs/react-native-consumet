@@ -1,5 +1,5 @@
 import { SubOrDub } from '../../src/models';
-import { createAniKoto } from '../../src/providers/anime/anikoto/create-anikoto';
+import type { createAniKoto as CreateAniKoto } from '../../src/providers/anime/anikoto/create-anikoto';
 import { createMultiMovies } from '../../src/providers/movies/multimovies/create-multimovies';
 import { createVegaMovies } from '../../src/providers/movies/vegamovies/create-vegamovies';
 import { createProviderContext } from '../../src/utils/create-provider-context';
@@ -11,6 +11,12 @@ describe('AniKoto servers', () => {
       const linkId = /get=([^&]+)/.exec(url)?.[1];
       if (linkId) return { data: { result: { url: `https://megaplay.example/stream/${linkId}` } } };
       throw new Error(`unexpected request ${url}`);
+    });
+    // A fresh module for each case: AniKoto keeps server lists in module-level caches, keyed by
+    // URL, and these cases ask for the same episode with different lists.
+    let createAniKoto!: typeof CreateAniKoto;
+    jest.isolateModules(() => {
+      ({ createAniKoto } = require('../../src/providers/anime/anikoto/create-anikoto'));
     });
     return createAniKoto({ ...createProviderContext(), axios: { get } as any });
   };

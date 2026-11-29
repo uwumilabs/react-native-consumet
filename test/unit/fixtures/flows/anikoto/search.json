@@ -1,0 +1,41 @@
+{
+  "value": {
+    "currentPage": 1,
+    "hasNextPage": true,
+    "totalPages": 3,
+    "results": [
+      {
+        "id": "frieren-beyond-journeys-end-18542",
+        "title": "Frieren: Beyond Journey's End",
+        "japaneseTitle": "Sousou no Frieren",
+        "image": "https://img.anikoto.test/frieren-beyond-journeys-end-18542.jpg",
+        "url": "https://anikototv.to/watch/frieren-beyond-journeys-end-18542",
+        "type": "TV",
+        "sub": 28,
+        "dub": 28,
+        "rating": 9.1
+      },
+      {
+        "id": "frieren-mini-anime-18999",
+        "title": "Frieren Mini Anime",
+        "japaneseTitle": "Sousou no Frieren: Mini Anime",
+        "image": "https://img.anikoto.test/frieren-mini-anime-18999.jpg",
+        "url": "https://anikototv.to/watch/frieren-mini-anime-18999",
+        "type": "TV",
+        "sub": 10,
+        "dub": 0,
+        "rating": 7.2
+      },
+      {
+        "id": "frieren-season-2-20011",
+        "title": "Frieren: Beyond Journey's End Season 2",
+        "japaneseTitle": "Sousou no Frieren 2nd Season",
+        "image": "https://img.anikoto.test/frieren-season-2-20011.jpg",
+        "url": "https://anikototv.to/watch/frieren-season-2-20011",
+        "type": "TV",
+        "sub": 4,
+        "dub": 2
+      }
+    ]
+  }
+}

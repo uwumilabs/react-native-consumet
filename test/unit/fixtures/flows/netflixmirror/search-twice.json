@@ -1,0 +1,46 @@
+{
+  "value": [
+    {
+      "currentPage": 1,
+      "hasNextPage": false,
+      "results": [
+        {
+          "id": "80057281",
+          "title": "Stranger Things",
+          "url": "https://net52.cc/mobile/post.php?id=80057281",
+          "image": "https://imgcdn.kim/poster/v/80057281.jpg",
+          "type": "TV Series",
+          "seasons": 2,
+          "releaseDate": "2016"
+        },
+        {
+          "id": "81398721",
+          "title": "Stranger Things: Tales From '85",
+          "url": "https://net52.cc/mobile/post.php?id=81398721",
+          "image": "https://imgcdn.kim/poster/v/81398721.jpg"
+        }
+      ]
+    },
+    {
+      "currentPage": 1,
+      "hasNextPage": false,
+      "results": [
+        {
+          "id": "80057281",
+          "title": "Stranger Things",
+          "url": "https://net52.cc/mobile/post.php?id=80057281",
+          "image": "https://imgcdn.kim/poster/v/80057281.jpg",
+          "type": "TV Series",
+          "seasons": 2,
+          "releaseDate": "2016"
+        },
+        {
+          "id": "81398721",
+          "title": "Stranger Things: Tales From '85",
+          "url": "https://net52.cc/mobile/post.php?id=81398721",
+          "image": "https://imgcdn.kim/poster/v/81398721.jpg"
+        }
+      ]
+    }
+  ]
+}

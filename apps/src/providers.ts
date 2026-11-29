@@ -82,16 +82,13 @@ const subclassOf =
     typeof value === 'function' && value.prototype instanceof Base;
 
 export const ANIME_PROVIDERS = providerDefs(ANIME, subclassOf<IAnimeProvider>(AnimeParser), {
-  AniNeko: '🐱',
   AniKoto: '🌸',
-  Zoro: '⚔️',
   AnimePahe: '🦋',
   ReAnime: '🔁',
 });
 
 export const MOVIE_PROVIDERS = providerDefs(MOVIES, subclassOf<IMovieProvider>(MovieParser), {
   VegaMovies: '🎬',
-  HiMovies: '🍿',
   NetflixMirror: '🎭',
   PrimeMirror: '📦',
   DisneyMirror: '🏰',

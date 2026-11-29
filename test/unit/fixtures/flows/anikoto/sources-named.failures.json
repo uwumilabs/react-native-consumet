@@ -1,0 +1,26 @@
+{
+  "value": {
+    "GET https://anikototv.to/ajax/server/list?servers=1191": {
+      "error": "network error: GET https://anikototv.to/ajax/server/list?servers=1191"
+    },
+    "GET https://anikototv.to/ajax/server?get=sub-hd1": "the output of the clean run",
+    "GET https://anikototv.to/ajax/server?get=sub-hd2": "the output of the clean run",
+    "GET https://anikototv.to/ajax/server?get=sub-vid": "the output of the clean run",
+    "GET https://anikototv.to/ajax/server?get=sub-hd3": {
+      "error": "Server 'megaplay-hd-3' not found; available: megaplay-hd-1, megaplay-vidstreaming"
+    },
+    "GET https://megaplay.buzz/stream/s-4/1191/sub": {
+      "error": "network error: GET https://megaplay.buzz/stream/s-4/1191/sub"
+    },
+    "GET https://megaplay.buzz/stream/getSources?id=9003": {
+      "error": "[MegaPlay] No video stream URL found from /getSources or /getSourcesNew"
+    },
+    "GET https://megaplay.buzz/stream/getSourcesNew?id=9003": "the output of the clean run",
+    "GET https://cdn.megap.test/anime/9003/master.m3u8": {
+      "error": "network error: GET https://cdn.megap.test/anime/9003/master.m3u8"
+    },
+    "*": {
+      "error": "network error: GET https://anikototv.to/ajax/server/list?servers=1191"
+    }
+  }
+}

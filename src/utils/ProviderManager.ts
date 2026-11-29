@@ -19,7 +19,14 @@ import type {
   ProviderType,
 } from '../models/extension-manifest';
 import { IntegrityError, type ExecuteCodeOptions, type IntegrityOptions } from './extension-integrity';
-import { CompiledCodeCache, deleteEntriesOf, extensionGlobals, fetchEntryCode, memoiseLoad } from './extension-modules';
+import {
+  CompiledCodeCache,
+  deleteEntriesOf,
+  extensionGlobals,
+  fetchEntryCode,
+  memoiseLoad,
+  type ExtensionFactory,
+} from './extension-modules';
 import { assertCompatibleEntry, validateRegistry } from './registry-schema';
 
 export interface ProviderLoadOptions {
@@ -65,7 +72,7 @@ const CATEGORIES: Record<ProviderType, { article: string; base?: abstract new ()
 };
 
 /** Registry ids of the providers in the bundled registry (test/unit/provider-manager.test.ts checks the lists). */
-export type KnownAnimeProviderId = 'animepahe' | 'anikoto' | 'anineko';
+export type KnownAnimeProviderId = 'animepahe' | 'anikoto';
 export type KnownMovieProviderId = 'vegamovies' | 'netflixmirror' | 'primemirror' | 'disneymirror';
 
 /** Any registry id; known ids autocomplete, and providers added to a registry later still type-check. */
@@ -87,6 +94,10 @@ export type ProviderOfCategory<C extends ProviderType> = C extends 'anime'
     : { readonly name: string } & {
         [M in (typeof REQUIRED_PROVIDER_METHODS)[C][number]]: (...args: any[]) => Promise<any>;
       };
+
+/** The compiled-code key of an entry: its lowercased id and its factory name. */
+const compileKeyOf = (metadata: { id?: unknown; factoryName?: unknown }) =>
+  `${String(metadata?.id ?? metadata?.factoryName).toLowerCase()}|${metadata?.factoryName}`;
 
 export class ProviderManager {
   private providerContext: ProviderContext;
@@ -133,7 +144,7 @@ export class ProviderManager {
     return this.extensions.filter((ext) => ext.category === category);
   }
 
-  /** The registry entry for an id or name, case-insensitive ('zoro' or 'Zoro'). */
+  /** The registry entry for an id or name, case-insensitive ('anikoto' or 'AniKoto'). */
   getExtensionMetadata(extensionId: string): ExtensionManifest {
     if (!extensionId) throw new Error('Extension id/name is required');
     const manifest = this.byKey.get(extensionId.toLowerCase());
@@ -143,7 +154,9 @@ export class ProviderManager {
 
   /**
    * Load an extension by id or name. Concurrent and later calls for the same extension and base URL
-   * share one load; a failed load is retried on the next call.
+   * share one load; a failed load is retried on the next call. Code this manager already verified
+   * against the entry's sha256 (run by executeProviderCode, or by an entry with the same code) isn't
+   * downloaded again. The entry's extractors start loading at the same time (ExtractorManager.prefetch).
    */
   async loadExtension<T extends string>(
     extensionId: T,
@@ -156,25 +169,40 @@ export class ProviderManager {
     // Keyed on the hash, so a new version is loaded again, and on the base URL override, which
     // builds a different instance.
     const key = `${metadata.id.toLowerCase()}|${metadata.sha256 ?? ''}|${options.baseUrl ?? ''}`;
-    return memoiseLoad(this.loads, key, async () =>
-      this.executeProviderCode(await fetchEntryCode('provider', metadata.main), metadata, options)
-    );
+    return memoiseLoad(this.loads, key, async () => {
+      const compiled = this.compiled.lookup(compileKeyOf(metadata), metadata.sha256, metadata.factoryName);
+      // The provider's own download goes out first, its extractors' right after it.
+      const code = compiled ? undefined : fetchEntryCode('provider', metadata.main);
+      this.extractorManager.prefetch(metadata.extractors);
+      if (compiled) return this.instantiate(() => compiled, metadata, options);
+      return this.executeProviderCode(await code!, metadata, options);
+    });
   }
 
   /**
    * Forget a loaded extension (for every base URL) and its compiled code, so the next load
-   * fetches and runs it again. Extractors have their own: `getExtractorManager().invalidate(name)`.
+   * fetches and runs it again. Entries whose code has the same sha256 (the three NetMirror
+   * catalogs) share one compiled copy and its top-level state, so forgetting one forgets that copy
+   * and the other entries' loads and compiled code too. Extractors have their own:
+   * `getExtractorManager().invalidate(name)`.
    */
   invalidate(extensionId: string): void {
-    const id = (this.byKey.get(extensionId.toLowerCase())?.id ?? extensionId).toLowerCase();
-    deleteEntriesOf(this.loads, id);
-    this.compiled.forget(id);
+    const metadata = this.byKey.get(extensionId.toLowerCase());
+    const id = (metadata?.id ?? extensionId).toLowerCase();
+    const forgotten = new Set([id, ...this.compiled.forget(id)]);
+    for (const sibling of this.siblingsOf(metadata?.sha256)) forgotten.add(sibling.id.toLowerCase());
+    for (const other of forgotten) {
+      deleteEntriesOf(this.loads, other);
+      this.compiled.forget(other);
+    }
   }
 
   /**
    * Run an entry's provider code and build the provider with this manager's context. The code must
    * match `metadata.sha256` unless `options.skipIntegrity` is set. Verified code is compiled once per
-   * id and sha256; each call returns a new instance, an instance of its category's base parser.
+   * sha256, shared by every entry with that sha256 (so they share its top-level state); each call
+   * returns a new instance, an instance of its category's base parser. Once the provider is built,
+   * the entry's extractors start loading (ExtractorManager.prefetch).
    *
    * @throws RegistryError before running anything if the entry needs a newer extension context
    * @throws IntegrityError before running anything if the hash or factory name is invalid
@@ -186,17 +214,36 @@ export class ProviderManager {
   ): Promise<ProviderInstanceOf<T>> {
     const id = String(metadata?.id ?? metadata?.factoryName);
     assertCompatibleEntry(metadata);
+    const provider = this.instantiate(
+      () =>
+        this.compiled.compile(compileKeyOf(metadata), {
+          kind: 'provider',
+          id,
+          name: metadata.factoryName,
+          code,
+          entry: metadata,
+          globals: () => extensionGlobals('provider', id, this.providerContext),
+          siblings: () => this.siblingsOf(metadata.sha256).map((extension) => extension.factoryName),
+          skipIntegrity: options.skipIntegrity,
+        }),
+      metadata,
+      options
+    );
+    this.extractorManager.prefetch(metadata.extractors);
+    return provider;
+  }
+
+  /**
+   * Build the provider of an entry with the factory `factoryOf` gives (compiling it, say) and check
+   * it has its category's methods. Errors other than IntegrityError become provider code errors.
+   */
+  private instantiate(
+    factoryOf: () => ExtensionFactory,
+    metadata: ExtensionManifest,
+    options: ProviderLoadOptions
+  ): any {
     try {
-      const factory = this.compiled.compile(`${id.toLowerCase()}|${metadata.factoryName}`, {
-        kind: 'provider',
-        id,
-        name: metadata.factoryName,
-        code,
-        entry: metadata,
-        globals: () => extensionGlobals('provider', id, this.providerContext),
-        skipIntegrity: options.skipIntegrity,
-      });
-      const instance = factory(this.providerContext, options.baseUrl ?? metadata.baseUrl);
+      const instance = factoryOf()(this.providerContext, options.baseUrl ?? metadata.baseUrl);
       this.assertProviderOf(instance, metadata.category);
       const base = CATEGORIES[metadata.category].base;
       if (base && !(instance instanceof base)) Object.setPrototypeOf(instance, base.prototype);
@@ -206,6 +253,11 @@ export class ProviderManager {
       const message = error instanceof Error ? error.message : String(error);
       throw new Error(`Failed to execute provider code: ${message}`, { cause: error });
     }
+  }
+
+  /** The registry entries whose code has this sha256 (none without one). */
+  private siblingsOf(sha256: string | undefined): ExtensionManifest[] {
+    return sha256 ? this.extensions.filter((extension) => extension.sha256 === sha256) : [];
   }
 
   /** Throws unless the instance has the methods its category requires (REQUIRED_PROVIDER_METHODS). */

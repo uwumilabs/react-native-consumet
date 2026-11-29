@@ -1,7 +1,7 @@
 <h1>Anilist</h1>
 This is a custom provider that maps an anime provider to AniList. Titles, images and the episode list come from AniList and ani.zip; episode servers and sources come from the anime provider.
 
-`Anilist` takes an anime provider as its first parameter **(optional)**: a registry provider from `ProviderManager.getAnimeProvider` (an `IAnimeProvider`) or an `AnimeParser` instance. The provider's episodes are matched to AniList. Without one, it uses the bundled `Zoro` class, which isn't in the extension registry, so pass one.
+`Anilist` takes an anime provider as its first parameter **(optional)**: a registry provider from `ProviderManager.getAnimeProvider` (an `IAnimeProvider`) or an `AnimeParser` instance. The provider's episodes are matched to AniList. Without one, it uses the bundled `ANIME.AniKoto` class, which only gets fixes with an npm release, so pass one.
 
 ```ts
 import { META, ProviderManager, ExtensionRegistry } from 'react-native-consumet';

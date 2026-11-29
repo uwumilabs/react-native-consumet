@@ -25,15 +25,16 @@ internal class HttpRequestModule(private val context: Context) {
     private val handler = Handler(Looper.getMainLooper())
 
     companion object {
-        // Time for scripts on the page to settle after it finishes loading (same as iOS).
+        // Time for scripts on the page to settle after it finishes loading (same as iOS). A JSON or
+        // plain-text document has none, so it is read at once.
         private const val CAPTURE_DELAY_MS = 1500L
 
         // How often a page that isn't ready yet is checked again.
-        private const val POLL_MS = 1000L
+        private const val POLL_MS = 250L
 
         // "challenge" on a Cloudflare challenge page ("Just a moment..."), which turns into the real
-        // page once its script has run; otherwise "ready" once the document has loaded, else
-        // "loading" (same as iOS).
+        // page once its script has run; "loading" until the document has loaded; then "data" for a
+        // JSON or plain-text document, else "ready" (same as iOS).
         private val PAGE_STATE_SCRIPT = """
             (function() {
                 try {
@@ -41,7 +42,8 @@ internal class HttpRequestModule(private val context: Context) {
                         document.getElementById('challenge-form') ||
                         document.getElementById('challenge-running') ||
                         document.title === 'Just a moment...') return 'challenge';
-                    return document.readyState === 'complete' ? 'ready' : 'loading';
+                    if (document.readyState !== 'complete') return 'loading';
+                    return /^(application\/([\w.+-]*\+)?json|text\/plain)$/.test(document.contentType) ? 'data' : 'ready';
                 } catch(e) {
                     return 'ready';
                 }
@@ -194,14 +196,23 @@ internal class HttpRequestModule(private val context: Context) {
     }
 
     /**
-     * Runs [capture] [CAPTURE_DELAY_MS] after the page finished loading, unless the page is a
-     * Cloudflare challenge: then the page is checked every [POLL_MS] until the challenge has turned
-     * into a loaded page, which is captured [CAPTURE_DELAY_MS] later, or the task times out.
-     * Polling the page, not waiting for navigation events, can't miss a reload that finished
-     * while a check was running.
+     * Runs [capture] at once when the page that finished loading is a loaded JSON or plain-text
+     * document, which has no scripts to wait for. Any other page is checked [CAPTURE_DELAY_MS]
+     * later and captured then, unless it is a Cloudflare challenge: then the page is checked every
+     * [POLL_MS] until the challenge has turned into a loaded page, which is captured
+     * [CAPTURE_DELAY_MS] later (a JSON or plain-text one at once), or the task times out. Polling
+     * the page, not waiting for navigation events, can't miss a reload that finished while a check
+     * was running.
      */
     private fun captureUnlessChallenge(task: WebViewTask, view: WebView, capture: () -> Unit) {
-        handler.postDelayed({ captureWhenReady(task, view, false, capture) }, CAPTURE_DELAY_MS)
+        view.evaluateJavascript(PAGE_STATE_SCRIPT) { result: String? ->
+            if (task.isSettled) return@evaluateJavascript
+            if (decodeJsString(result) == "data") {
+                capture()
+            } else {
+                handler.postDelayed({ captureWhenReady(task, view, false, capture) }, CAPTURE_DELAY_MS)
+            }
+        }
     }
 
     private fun captureWhenReady(
@@ -214,13 +225,16 @@ internal class HttpRequestModule(private val context: Context) {
         view.evaluateJavascript(PAGE_STATE_SCRIPT) { result: String? ->
             if (task.isSettled) return@evaluateJavascript
             val state = decodeJsString(result)
-            if (state == "challenge" || state == "loading") {
+            // After a challenge, a check that gives no state (the page is between documents, say)
+            // counts as loading.
+            val loaded = state == "ready" || state == "data"
+            if (state == "challenge" || state == "loading" || (afterChallenge && !loaded)) {
                 if (state == "challenge" && !afterChallenge) {
                     Log.d(TAG, "Cloudflare challenge page; waiting for the page it turns into")
                 }
                 val sawChallenge = afterChallenge || state == "challenge"
                 handler.postDelayed({ captureWhenReady(task, view, sawChallenge, capture) }, POLL_MS)
-            } else if (afterChallenge) {
+            } else if (afterChallenge && state == "ready") {
                 // The page the challenge turned into gets the same time to settle as a first page.
                 handler.postDelayed({ if (!task.isSettled) capture() }, CAPTURE_DELAY_MS)
             } else {

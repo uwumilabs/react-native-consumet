@@ -24,11 +24,12 @@ static NSString *const kTimeoutCode = @"TIMEOUT";
 
 // Timings shared with Android (WebViewTask.TIMEOUT_MS, HttpRequestModule's
 // CAPTURE_DELAY_MS and POLL_MS), in seconds: a WebView request times out 30 s
-// after it starts, a loaded page gets 1.5 s for its scripts to settle, and a
-// page that isn't ready yet is checked again every second.
+// after it starts, a loaded page gets 1.5 s for its scripts to settle (a JSON
+// or plain-text document, which has none, is read at once), and a page that
+// isn't ready yet is checked again every 250 ms.
 static const NSTimeInterval kWebViewTimeout = 30;
 static const NSTimeInterval kCaptureDelay = 1.5;
-static const NSTimeInterval kPollInterval = 1;
+static const NSTimeInterval kPollInterval = 0.25;
 
 // The messages of the WEBVIEW_ERROR rejections that come once the page has
 // loaded: it can't be read (the same message as on Android), or its web
@@ -396,20 +397,25 @@ static NSMutableSet<RCConsumetWebTask *> *RCConsumetRunningTasks(void) {
 #pragma mark - Consumet Module
 
 // "challenge" on a Cloudflare challenge page ("Just a moment..."), which turns
-// into the real page once its script has run; otherwise "ready" once the
-// document has loaded, else "loading" (as on Android).
+// into the real page once its script has run; "loading" until the document
+// has loaded; then "data" for a JSON or plain-text document, else "ready" (as
+// on Android).
 static NSString *const kPageStateScript =
     @"(function(){try{if(window._cf_chl_opt||"
     @"document.getElementById('challenge-form')||"
     @"document.getElementById('challenge-running')||"
     @"document.title==='Just a moment...')return 'challenge';"
-    @"return document.readyState==='complete'?'ready':'loading';"
+    @"if(document.readyState!=='complete')return 'loading';"
+    @"return /^(application\\/([\\w.+-]*\\+)?json|text\\/plain)$/"
+    @".test(document.contentType)?'data':'ready';"
     @"}catch(e){return 'ready';}})()";
 
 /// Checks the page every kPollInterval until a challenge has turned into a
 /// loaded page, then runs capture kCaptureDelay later (or at once when there
-/// was none). Polling the page, not waiting for navigation events, can't miss
-/// a reload that finished while a check was running.
+/// was none, or the page is a JSON or plain-text document). After a challenge,
+/// a check that gives no state (the page is between documents, say) counts as
+/// loading. Polling the page, not waiting for navigation events, can't miss a
+/// reload that finished while a check was running.
 static void RCConsumetCaptureWhenReady(RCConsumetWebTask *task,
                                        WKWebView *webView,
                                        BOOL afterChallenge,
@@ -422,7 +428,10 @@ static void RCConsumetCaptureWhenReady(RCConsumetWebTask *task,
               if (!t || t.isSettled)
                 return;
               BOOL challenge = [result isEqual:@"challenge"];
-              if (challenge || [result isEqual:@"loading"]) {
+              BOOL ready = [result isEqual:@"ready"];
+              BOOL loaded = ready || [result isEqual:@"data"];
+              if (challenge || [result isEqual:@"loading"] ||
+                  (afterChallenge && !loaded)) {
                 dispatch_after(RCConsumetAfter(kPollInterval),
                                dispatch_get_main_queue(), ^{
                                  WKWebView *view = wv;
@@ -431,7 +440,7 @@ static void RCConsumetCaptureWhenReady(RCConsumetWebTask *task,
                                        wt, view, afterChallenge || challenge,
                                        capture);
                                });
-              } else if (afterChallenge) {
+              } else if (afterChallenge && ready) {
                 // The page the challenge turned into gets the same time to
                 // settle as a first page.
                 dispatch_after(RCConsumetAfter(kCaptureDelay),
@@ -465,20 +474,34 @@ static void RCConsumetReadPage(RCConsumetWebTask *task, WKWebView *webView,
             }];
 }
 
-/// Runs capture kCaptureDelay after a navigation finished (so scripts on the
-/// page can settle), unless the page is a Cloudflare challenge: then capture
-/// waits for the page the challenge turns into, and the task times out as
-/// usual if it never does.
+/// Runs capture at once when the page that finished loading is a loaded JSON
+/// or plain-text document, which has no scripts to wait for. Any other page
+/// is checked kCaptureDelay after the navigation finished (so scripts on it
+/// can settle) and captured then, unless it is a Cloudflare challenge: then
+/// capture waits for the page the challenge turns into, and the task times
+/// out as usual if it never does.
 static void RCConsumetCaptureUnlessChallenge(RCConsumetWebTask *task,
                                              WKWebView *webView,
                                              dispatch_block_t capture) {
   __weak RCConsumetWebTask *wt = task;
   __weak WKWebView *wv = webView;
-  dispatch_after(RCConsumetAfter(kCaptureDelay), dispatch_get_main_queue(), ^{
-    WKWebView *view = wv;
-    if (view && !wt.isSettled)
-      RCConsumetCaptureWhenReady(wt, view, NO, capture);
-  });
+  [webView
+      evaluateJavaScript:kPageStateScript
+       completionHandler:^(id result, NSError *error) {
+         RCConsumetWebTask *t = wt;
+         if (!t || t.isSettled)
+           return;
+         if ([result isEqual:@"data"]) {
+           capture();
+           return;
+         }
+         dispatch_after(RCConsumetAfter(kCaptureDelay),
+                        dispatch_get_main_queue(), ^{
+                          WKWebView *view = wv;
+                          if (view && !wt.isSettled)
+                            RCConsumetCaptureWhenReady(wt, view, NO, capture);
+                        });
+       }];
 }
 
 @implementation Consumet

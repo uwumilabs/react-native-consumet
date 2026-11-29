@@ -1,0 +1,13 @@
+{
+  "value": {
+    "GET https://anikototv.to/ajax/server/list?servers=1191": {
+      "error": "network error: GET https://anikototv.to/ajax/server/list?servers=1191"
+    },
+    "GET https://anikototv.to/ajax/server?get=dub-hd1": {
+      "value": []
+    },
+    "*": {
+      "error": "network error: GET https://anikototv.to/ajax/server/list?servers=1191"
+    }
+  }
+}

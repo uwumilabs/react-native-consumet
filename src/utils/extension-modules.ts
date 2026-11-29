@@ -2,6 +2,7 @@ import { extensionEnums } from '../models/types';
 import type { ExtractorContext, ProviderContext } from '../models';
 import { MODELS_MODULE, UTILS_MODULE } from './runtime-modules';
 import { assertValidIdentifier, verifyExtensionCode, type IntegrityOptions } from './extension-integrity';
+import { IDENTIFIER_RE } from './registry-schema';
 import { createExtensionFetch, fetchTextWithTimeout } from './fetch-with-timeout';
 
 export type ExtensionKind = 'provider' | 'extractor';
@@ -22,6 +23,8 @@ export function createExtensionRequire(extensionId: string, modules: Record<stri
 }
 
 export type ExtensionFactory = (...args: any[]) => any;
+
+const isIdentifier = (value: unknown): value is string => typeof value === 'string' && IDENTIFIER_RE.test(value);
 
 /** The globals extension code runs with; each key becomes a local constant of that name. */
 export type ExtensionGlobals = { exports: Record<string, any>; module: { exports: any } } & Record<string, unknown>;
@@ -73,34 +76,58 @@ export function extensionGlobals(
   return globals;
 }
 
-/**
- * Run single-file extension code and return the function it provides as `name`: `exports[name]`,
- * `module.exports[name]`, a top-level `function name` (code without exports), or its default
- * export. Undefined when it provides none. `name` must be a valid identifier (assertValidIdentifier).
- */
-export function evaluateExtensionCode(
+/** The functions an evaluation of extension code provides, by the name they were asked for. */
+export type ExtensionFactories = Map<string, ExtensionFactory | undefined>;
+
+/** Extension code wrapped in a function that runs it and returns its top-level `names`, in order. */
+function parseExtensionCode(
   code: string,
-  name: string,
-  globals: ExtensionGlobals,
-  kind: ExtensionKind
-): ExtensionFactory | undefined {
-  const label = kind === 'provider' ? 'Provider' : 'Extractor';
-  let run: (context: ExtensionGlobals) => unknown;
-  try {
-    run = new Function(
-      'context',
-      `
+  names: readonly string[],
+  globals: ExtensionGlobals
+): (context: ExtensionGlobals) => unknown[] {
+  return new Function(
+    'context',
+    `
       ${Object.keys(globals)
         .map((key) => `const ${key} = context.${key};`)
         .join('\n      ')}
 
       ${code}
 
-      return typeof ${name} !== 'undefined' ? ${name} : undefined;
+      return [${names.map((name) => `typeof ${name} !== 'undefined' ? ${name} : undefined`).join(', ')}];
       `
-    ) as typeof run;
+  ) as (context: ExtensionGlobals) => unknown[];
+}
+
+/**
+ * Run single-file extension code once and return the functions it provides for `names`. For each
+ * name: a top-level `function name`, `exports[name]`, `module.exports[name]`, or its default export;
+ * undefined when it provides none. `names[0]` is the one the caller needs; the others are looked up
+ * when the code also parses with them, and are missing from the result otherwise. Every name must
+ * be a valid identifier (assertValidIdentifier).
+ */
+export function evaluateExtensionCode(
+  code: string,
+  names: readonly string[],
+  globals: ExtensionGlobals,
+  kind: ExtensionKind
+): ExtensionFactories {
+  const label = kind === 'provider' ? 'Provider' : 'Extractor';
+  const parseError = (syntaxError: any) =>
+    new Error(`Failed to parse ${kind} code: ${syntaxError.message}`, { cause: syntaxError });
+  let captured = names;
+  let run: (context: ExtensionGlobals) => unknown[];
+  try {
+    run = parseExtensionCode(code, captured, globals);
   } catch (syntaxError: any) {
-    throw new Error(`Failed to parse ${kind} code: ${syntaxError.message}`, { cause: syntaxError });
+    if (names.length <= 1) throw parseError(syntaxError);
+    // A name that can't be referenced (a reserved word, say) must not fail the one asked for.
+    captured = names.slice(0, 1);
+    try {
+      run = parseExtensionCode(code, captured, globals);
+    } catch (singleError: any) {
+      throw parseError(singleError);
+    }
   }
 
   // The top-level declaration comes first: it always binds its own name, while bundle export
@@ -113,9 +140,16 @@ export function evaluateExtensionCode(
   } catch (execError: any) {
     throw new Error(`${label} code execution failed: ${execError?.message ?? execError}`, { cause: execError });
   }
+  // Not the list when the code returns early on its own (a top-level `return`).
+  const declaredAt = (index: number) => (Array.isArray(declared) ? declared[index] : undefined);
   const { exports, module } = globals;
-  return [declared, exports[name], module.exports?.[name], exports.default, module.exports?.default].find(
-    (candidate): candidate is ExtensionFactory => typeof candidate === 'function'
+  return new Map(
+    captured.map((name, index): [string, ExtensionFactory | undefined] => [
+      name,
+      [declaredAt(index), exports[name], module.exports?.[name], exports.default, module.exports?.default].find(
+        (candidate): candidate is ExtensionFactory => typeof candidate === 'function'
+      ),
+    ])
   );
 }
 
@@ -158,8 +192,14 @@ export async function fetchEntryCode(kind: ExtensionKind, main: string): Promise
   return response.text;
 }
 
+/**
+ * One evaluation of verified code with a sha256: the functions it provides by name, and the keys
+ * compiled from it. Every key whose entry has that sha256 shares it, and so its top-level state.
+ */
+type SharedModule = { sha256: string; code: string; factories: ExtensionFactories; keys: Set<string> };
+
 /** Compiled extension code, reused only for the same code and sha256 (one entry per key). */
-type CompiledCode = { sha256: string; code: string; factory: ExtensionFactory };
+type CompiledCode = { sha256: string; code: string; factory: ExtensionFactory; module?: SharedModule };
 
 export interface CompileRequest {
   kind: ExtensionKind;
@@ -170,40 +210,113 @@ export interface CompileRequest {
   code: string;
   entry: { id?: string; name?: string; sha256?: string };
   globals: () => ExtensionGlobals;
-  /** Run the code without checking it against `entry.sha256`; such code is never cached. */
+  /**
+   * The function names of other entries whose code has the same sha256, also looked up when the
+   * code runs, so those entries get their function from the same run. Names that aren't plain
+   * identifiers are skipped.
+   */
+  siblings?: () => readonly unknown[];
+  /** Run the code without checking it against `entry.sha256`; such code is never cached or shared. */
   skipIntegrity?: boolean;
 }
 
+/** Whether a cache key belongs to the extension or extractor `id`: keys are `${id}` and `${id}|…`. */
+const isKeyOf = (key: string, id: string) => key === id || key.startsWith(`${id}|`);
+/** The id a cache key belongs to. */
+const idOfKey = (key: string) => key.split('|')[0]!;
+
 /**
  * Turns verified registry code into the function it provides. The same code verified against the
- * same hash runs from its compiled copy; unverified code is checked again on every call.
+ * same hash runs from its compiled copy; unverified code is checked again on every call. Verified
+ * code with a sha256 runs once per sha256: entries that share a bundle (same code, same hash) get
+ * their functions from one run, so they share its top-level state.
  */
 export class CompiledCodeCache {
   private compiled = new Map<string, CompiledCode>();
+  // By sha256
+  private modules = new Map<string, SharedModule>();
 
   constructor(private integrityOptions: IntegrityOptions = {}) {}
+
+  /**
+   * The function `name` for `key`, when this cache has it from code verified against `sha256` (not
+   * empty): compiled for `key`, or provided by a run of code with that sha256 for another key.
+   * Undefined otherwise, without running anything.
+   */
+  lookup(key: string, sha256: string | undefined, name: unknown): ExtensionFactory | undefined {
+    if (!sha256) return undefined;
+    const cached = this.compiled.get(key);
+    if (cached?.sha256 === sha256) return cached.factory;
+    const module = this.modules.get(sha256);
+    const factory = typeof name === 'string' ? module?.factories.get(name) : undefined;
+    if (!module || !factory) return undefined;
+    this.remember(key, { sha256, code: module.code, factory, module });
+    return factory;
+  }
 
   compile(key: string, request: CompileRequest): ExtensionFactory {
     const { kind, id, name, code, entry, skipIntegrity } = request;
     assertValidIdentifier(name, kind === 'provider' ? 'factoryName' : 'extractor name', id);
     const label = kind === 'provider' ? 'extension' : 'extractor code';
+    const notFound = () => new Error(`Factory function '${name}' not found in ${label}`);
 
     const sha256 = entry.sha256 ?? '';
     const cached = this.compiled.get(key);
     if (cached?.sha256 === sha256 && cached.code === code) return cached.factory;
     if (!skipIntegrity) verifyExtensionCode(code, entry, this.integrityOptions);
 
-    const factory = evaluateExtensionCode(code, name, request.globals(), kind);
-    if (!factory) {
-      throw new Error(`Factory function '${name}' not found in ${label}`);
+    // Only verified code with a hash is shared.
+    const shareable = !skipIntegrity && sha256 !== '';
+    const shared = shareable ? this.modules.get(sha256) : undefined;
+    if (shared && shared.code === code && shared.factories.has(name)) {
+      const factory = shared.factories.get(name);
+      if (!factory) throw notFound();
+      this.remember(key, { sha256, code, factory, module: shared });
+      return factory;
     }
-    if (!skipIntegrity) this.compiled.set(key, { sha256, code, factory });
+
+    const siblings = shareable ? (request.siblings?.() ?? []) : [];
+    const names = [name, ...siblings.filter((sibling): sibling is string => isIdentifier(sibling) && sibling !== name)];
+    const factories = evaluateExtensionCode(code, Array.from(new Set(names)), request.globals(), kind);
+    const factory = factories.get(name);
+    if (!factory) throw notFound();
+    if (skipIntegrity) return factory;
+    // When a shared run exists (one that lacks this name), this run stays this key's own.
+    const module = shareable && !shared ? { sha256, code, factories, keys: new Set<string>() } : undefined;
+    if (module) this.modules.set(sha256, module);
+    this.remember(key, { sha256, code, factory, module });
     return factory;
   }
 
-  /** Forget the compiled code of one extension or extractor: keys `${id}` and `${id}|…`. */
-  forget(id: string): void {
-    deleteEntriesOf(this.compiled, id);
+  /**
+   * Forget the compiled code of one extension or extractor (keys `${id}` and `${id}|…`), the shared
+   * runs it came from, and the compiled code of every other key that came from those runs. Returns
+   * the ids of those other keys.
+   */
+  forget(id: string): string[] {
+    const siblings = new Set<string>();
+    for (const [key, { module }] of Array.from(this.compiled.entries())) {
+      if (!isKeyOf(key, id) || !this.compiled.has(key)) continue;
+      this.compiled.delete(key);
+      if (!module) continue;
+      if (this.modules.get(module.sha256) === module) this.modules.delete(module.sha256);
+      for (const other of module.keys) {
+        this.compiled.delete(other);
+        if (!isKeyOf(other, id)) siblings.add(idOfKey(other));
+      }
+    }
+    return Array.from(siblings);
+  }
+
+  /** Store the compiled code of `key`, moving it off the shared run it had before. */
+  private remember(key: string, compiled: CompiledCode): void {
+    const previous = this.compiled.get(key)?.module;
+    if (previous && previous !== compiled.module) {
+      previous.keys.delete(key);
+      if (!previous.keys.size && this.modules.get(previous.sha256) === previous) this.modules.delete(previous.sha256);
+    }
+    this.compiled.set(key, compiled);
+    compiled.module?.keys.add(key);
   }
 }
 
@@ -225,6 +338,6 @@ export function memoiseLoad<T>(cache: Map<string, Promise<T>>, key: string, load
 /** Delete the entries of one extension or extractor: keys `${id}` and `${id}|…`. */
 export function deleteEntriesOf(cache: Map<string, unknown>, id: string): void {
   for (const key of Array.from(cache.keys())) {
-    if (key === id || key.startsWith(`${id}|`)) cache.delete(key);
+    if (isKeyOf(key, id)) cache.delete(key);
   }
 }

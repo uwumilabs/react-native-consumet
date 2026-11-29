@@ -1,0 +1,83 @@
+{
+  "request": "GET https://tv.imgcdn.kim/newtv/post.php?id=80057281 (Ott: nf)",
+  "recordedAt": "2026-11-27",
+  "note": "trimmed to the fields the provider reads, the first two seasons and two episodes",
+  "status": 200,
+  "body": {
+    "status": "ok",
+    "ott": "nf",
+    "title": "Stranger Things",
+    "main_id": "80057281",
+    "year": "2016",
+    "runtime": "5 Seasons",
+    "type": "t",
+    "desc": "When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces and one strange little girl.",
+    "moredetails": [
+      {
+        "k": "Creator",
+        "v": "The Duffer Brothers"
+      },
+      {
+        "k": "Cast",
+        "v": "Winona Ryder, David Harbour, Millie Bobby Brown, Finn Wolfhard, Gaten Matarazzo, Caleb McLaughlin, Noah Schnapp, Sadie Sink, Natalia Dyer, Charlie Heaton, Joe Keery, Maya Hawke, Brett Gelman, Priah Ferguson, Dacre Montgomery, Cara Buono, Matthew Modine, Paul Reiser, Sean Astin, Shannon Purser"
+      },
+      {
+        "k": "Genre",
+        "v": "Sci-Fi TV, Teen TV Shows, US TV Shows, Horror TV Serials"
+      },
+      {
+        "k": "This Movie Is",
+        "v": "Ominous, Scary"
+      },
+      {
+        "k": "Maturity Desc",
+        "v": "Suitable for persons aged 16 and above and under parental guidance for people under age of 16"
+      },
+      {
+        "k": "Maturity Reason",
+        "v": "violence, gore"
+      }
+    ],
+    "season": [
+      {
+        "s": "Season 1 (8 EP)",
+        "id": "80077209",
+        "selected": false
+      },
+      {
+        "s": "Season 2 (9 EP)",
+        "id": "80117715",
+        "selected": false
+      }
+    ],
+    "episodes": [
+      {
+        "complate": "0",
+        "id": "81599029",
+        "t": "Chapter One: The Crawl",
+        "ep": "1",
+        "ep_desc": "November, 1987. The gang evades the military to scour the Upside Down for Vecna — but fails to notice a threat lurking closer to home.",
+        "info": [
+          "E1",
+          "S5",
+          "71m"
+        ]
+      },
+      {
+        "complate": "0",
+        "id": "81599030",
+        "t": "Chapter Two: The Vanishing of...",
+        "ep": "2",
+        "ep_desc": "After a vicious attack at the Wheeler home, Mike and Nancy confront the cost of secrecy, while El and Hopper embark on a rescue mission.",
+        "info": [
+          "E2",
+          "S5",
+          "57m"
+        ]
+      }
+    ],
+    "nextPageShow": 0,
+    "nextPage": 2,
+    "nextPageSeason": "81297917"
+  }
+}

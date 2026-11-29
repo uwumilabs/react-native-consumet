@@ -1,0 +1,84 @@
+{
+  "headers": {
+    "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b": {
+      "referer": "https://animepahe.pw"
+    },
+    "WEBVIEW_GET https://kwik.si/e/k360sp": {
+      "referer": "https://animepahe.pw/"
+    },
+    "WEBVIEW_GET https://kwik.si/e/k720sp": {
+      "referer": "https://animepahe.pw/"
+    },
+    "WEBVIEW_GET https://kwik.si/e/k1080sp": {
+      "referer": "https://animepahe.pw/"
+    },
+    "WEBVIEW_GET https://kwik.cx/e/k1080er": {
+      "referer": "https://animepahe.pw/"
+    },
+    "WEBVIEW_GET https://kwik.si/e/k720ym": {
+      "referer": "https://animepahe.pw/"
+    },
+    "WEBVIEW_GET https://kwik.si/e/k1080ym": {
+      "referer": "https://animepahe.pw/"
+    }
+  },
+  "clean": [
+    "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b",
+    "WEBVIEW_GET https://kwik.si/e/k360sp",
+    "WEBVIEW_GET https://kwik.si/e/k720sp",
+    "WEBVIEW_GET https://kwik.si/e/k1080sp",
+    "WEBVIEW_GET https://kwik.cx/e/k1080er",
+    "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b",
+    "WEBVIEW_GET https://kwik.si/e/k720ym",
+    "WEBVIEW_GET https://kwik.si/e/k1080ym"
+  ],
+  "failures": {
+    "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b": [
+      "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b"
+    ],
+    "WEBVIEW_GET https://kwik.si/e/k360sp": [
+      "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b",
+      "WEBVIEW_GET https://kwik.si/e/k360sp"
+    ],
+    "WEBVIEW_GET https://kwik.si/e/k720sp": [
+      "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b",
+      "WEBVIEW_GET https://kwik.si/e/k360sp",
+      "WEBVIEW_GET https://kwik.si/e/k720sp"
+    ],
+    "WEBVIEW_GET https://kwik.si/e/k1080sp": [
+      "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b",
+      "WEBVIEW_GET https://kwik.si/e/k360sp",
+      "WEBVIEW_GET https://kwik.si/e/k720sp",
+      "WEBVIEW_GET https://kwik.si/e/k1080sp"
+    ],
+    "WEBVIEW_GET https://kwik.cx/e/k1080er": [
+      "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b",
+      "WEBVIEW_GET https://kwik.si/e/k360sp",
+      "WEBVIEW_GET https://kwik.si/e/k720sp",
+      "WEBVIEW_GET https://kwik.si/e/k1080sp",
+      "WEBVIEW_GET https://kwik.cx/e/k1080er"
+    ],
+    "WEBVIEW_GET https://kwik.si/e/k720ym": [
+      "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b",
+      "WEBVIEW_GET https://kwik.si/e/k360sp",
+      "WEBVIEW_GET https://kwik.si/e/k720sp",
+      "WEBVIEW_GET https://kwik.si/e/k1080sp",
+      "WEBVIEW_GET https://kwik.cx/e/k1080er",
+      "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b",
+      "WEBVIEW_GET https://kwik.si/e/k720ym"
+    ],
+    "WEBVIEW_GET https://kwik.si/e/k1080ym": [
+      "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b",
+      "WEBVIEW_GET https://kwik.si/e/k360sp",
+      "WEBVIEW_GET https://kwik.si/e/k720sp",
+      "WEBVIEW_GET https://kwik.si/e/k1080sp",
+      "WEBVIEW_GET https://kwik.cx/e/k1080er",
+      "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b",
+      "WEBVIEW_GET https://kwik.si/e/k720ym",
+      "WEBVIEW_GET https://kwik.si/e/k1080ym"
+    ],
+    "*": [
+      "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b"
+    ]
+  }
+}

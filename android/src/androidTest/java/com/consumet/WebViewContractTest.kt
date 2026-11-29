@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Runs the Android WebView requests against a local HTTP server and checks the contract in
  * src/NativeConsumet.ts (NAT-1): ignored sub-resource failures, the final URL after a challenge
- * page, and WEBVIEW_ERROR and TIMEOUT rejections.
+ * page, JSON read without the settle delay, and WEBVIEW_ERROR and TIMEOUT rejections.
  */
 @RunWith(AndroidJUnit4::class)
 class WebViewContractTest {
@@ -33,6 +33,10 @@ class WebViewContractTest {
         // Nothing listens on port 1: connections are refused straight away.
         private const val REFUSED = "http://127.0.0.1:1/"
         private const val FAILING_IMAGE = "<img src=\"${REFUSED}missing.png\">"
+        private const val JSON = "{\"marker\":\"json document\"}"
+
+        // HttpRequestModule.CAPTURE_DELAY_MS, which HTML pages wait and JSON documents don't.
+        private const val CAPTURE_DELAY_MS = 1500L
 
         @BeforeClass
         @JvmStatic
@@ -55,7 +59,8 @@ class WebViewContractTest {
                     "setTimeout(function() { location.replace('/plain'); }, 2500);</script>",
                 "/unreadable" to "<script>Object.defineProperty(Element.prototype, 'outerHTML', " +
                     "{ get: function() { throw new Error('unreadable'); } });</script>",
-            )
+            ),
+            mapOf("/data" to ("application/json" to JSON)),
         )
         clearCookies()
     }
@@ -104,6 +109,20 @@ class WebViewContractTest {
     }
 
     @Test
+    fun getRequestReadsAJsonDocumentWithoutTheSettleDelay() {
+        // An HTML page first, which also warms the WebView up: it is read CAPTURE_DELAY_MS after
+        // it finished loading.
+        val htmlMs = timedGet(server.url("/plain")).second
+        val (json, jsonMs) = timedGet(server.url("/data"))
+
+        assertNull(json.message, json.code)
+        val result = json.value as ReadableMap
+        assertEquals(server.url("/data"), result.getString("url"))
+        assertTrue(result.getString("html")!!.contains("json document"))
+        assertTrue("JSON took ${jsonMs} ms, HTML ${htmlMs} ms", jsonMs < htmlMs - CAPTURE_DELAY_MS / 2)
+    }
+
+    @Test
     fun unreadablePageRejectsWithWebViewError() {
         val promise = TestPromise()
         HttpRequestModule(context).makeGetRequestWithWebView(server.url("/unreadable"), null, promise)
@@ -133,6 +152,15 @@ class WebViewContractTest {
         promise.await(WebViewTask.TIMEOUT_MS / 1000 + 15)
         assertEquals("TIMEOUT", promise.code)
         assertNull(promise.value)
+    }
+
+    /** A GET of [url] that has settled, and the milliseconds it took. */
+    private fun timedGet(url: String): Pair<TestPromise, Long> {
+        val promise = TestPromise()
+        val start = System.nanoTime()
+        HttpRequestModule(context).makeGetRequestWithWebView(url, null, promise)
+        promise.await(20)
+        return promise to (System.nanoTime() - start) / 1_000_000
     }
 
     private fun clearCookies() {

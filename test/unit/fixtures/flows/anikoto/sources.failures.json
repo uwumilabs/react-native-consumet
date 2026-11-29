@@ -1,0 +1,65 @@
+{
+  "value": {
+    "GET https://anikototv.to/ajax/server/list?servers=1191": {
+      "error": "network error: GET https://anikototv.to/ajax/server/list?servers=1191"
+    },
+    "GET https://anikototv.to/ajax/server?get=sub-hd1": {
+      "value": {
+        "sources": [
+          {
+            "url": "https://cdn.megap.test/anime/9002/index-f1-v1-a1.m3u8",
+            "isM3U8": true,
+            "quality": "1080p"
+          },
+          {
+            "url": "https://cdn.megap.test/anime/9002/index-f2-v1-a1.m3u8",
+            "isM3U8": true,
+            "quality": "720p"
+          },
+          {
+            "url": "https://cdn.megap.test/anime/9002/master.m3u8",
+            "isM3U8": true,
+            "quality": "auto"
+          }
+        ],
+        "subtitles": [
+          {
+            "url": "https://cdn.megap.test/subs/9002/eng.vtt",
+            "lang": "English"
+          }
+        ],
+        "headers": {
+          "Referer": "https://megaplay.buzz/",
+          "Origin": "https://megaplay.buzz",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
+          "Cookie": "mp_session=f00d"
+        },
+        "intro": {
+          "start": 0,
+          "end": 89
+        },
+        "outro": {
+          "start": 1325,
+          "end": 1414
+        },
+        "embedURL": "https://megaplay.buzz/stream/s-3/1191/sub"
+      }
+    },
+    "GET https://anikototv.to/ajax/server?get=sub-hd2": "the output of the clean run",
+    "GET https://anikototv.to/ajax/server?get=sub-vid": "the output of the clean run",
+    "GET https://anikototv.to/ajax/server?get=sub-hd3": "the output of the clean run",
+    "GET https://megaplay.buzz/stream/s-2/1191/sub": {
+      "error": "network error: GET https://megaplay.buzz/stream/s-2/1191/sub"
+    },
+    "GET https://megaplay.buzz/stream/getSources?id=9001": {
+      "error": "[MegaPlay] No video stream URL found from /getSources or /getSourcesNew"
+    },
+    "GET https://megaplay.buzz/stream/getSourcesNew?id=9001": "the output of the clean run",
+    "GET https://cdn.megap.test/anime/9001/master.m3u8": {
+      "error": "network error: GET https://cdn.megap.test/anime/9001/master.m3u8"
+    },
+    "*": {
+      "error": "network error: GET https://anikototv.to/ajax/server/list?servers=1191"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "value": {
+    "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b"
+    },
+    "WEBVIEW_GET https://kwik.si/e/k360sp": {
+      "error": "network error: WEBVIEW_GET https://kwik.si/e/k360sp"
+    },
+    "WEBVIEW_GET https://kwik.si/e/k720sp": {
+      "error": "network error: WEBVIEW_GET https://kwik.si/e/k720sp"
+    },
+    "WEBVIEW_GET https://kwik.si/e/k1080sp": {
+      "error": "network error: WEBVIEW_GET https://kwik.si/e/k1080sp"
+    },
+    "WEBVIEW_GET https://kwik.cx/e/k1080er": {
+      "error": "network error: WEBVIEW_GET https://kwik.cx/e/k1080er"
+    },
+    "*": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b"
+    }
+  }
+}

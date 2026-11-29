@@ -15,14 +15,14 @@ const netflixMirror = await manager.getMovieProvider('netflixmirror');
 const multimovies = new MOVIES.MultiMovies();
 
 // With a context, its requests and extractors use that context's axios, proxy and user agent
-const himovies = new MOVIES.HiMovies(manager.getProviderContext());
+const vegamovies = new MOVIES.VegaMovies(manager.getProviderContext());
 
 // MultiStream also takes your TMDB API key, as the third argument
 const TMDB_API_KEY = '<your TMDB API key>';
 const multistream = new MOVIES.MultiStream(manager.getProviderContext(), undefined, TMDB_API_KEY);
 ```
 
-Bundled classes take an optional provider context and base URL, `new MOVIES.HiMovies(ctx?, customBaseURL?)`, in the order of the factories they wrap. The older `new MOVIES.HiMovies(customBaseURL?)` still works.
+Bundled classes take an optional provider context and base URL, `new MOVIES.VegaMovies(ctx?, customBaseURL?)`, in the order of the factories they wrap. The older `new MOVIES.VegaMovies(customBaseURL?)` still works.
 
 ## Common Methods
 
@@ -53,7 +53,6 @@ On bundled classes, `languages`, `baseUrl`, `logo` and `classPath` may be protec
 | DisneyMirror  | `MOVIES.DisneyMirror`  | `disneymirror` (beta)      | same API as NetflixMirror                             |
 | VegaMovies    | `MOVIES.VegaMovies`    | `vegamovies` (alpha)       |                                                       |
 | MultiMovies   | `MOVIES.MultiMovies`   | not in the registry        | [MultiMovies](../providers/movies/multimovies.md)     |
-| HiMovies      | `MOVIES.HiMovies`      | not in the registry        | [HiMovies](../providers/movies/himovies.md)           |
 | MultiStream   | `MOVIES.MultiStream`   | not in the registry        |                                                       |
 
 `MOVIES.MultiStream` gets its titles from TMDB: pass your own TMDB API key as its third argument, `new MOVIES.MultiStream(ctx?, customBaseURL?, apiKey?)`. Without one it uses a shared key and logs a warning (see [Meta](./meta.md)). The older `new MOVIES.MultiStream(customBaseURL?)` still works, with the shared key. `customBaseURL` is ignored: MultiStream has no site of its own, its streams come from several embed sites (111movies, vidsrc, videasy, hexa). Its server names start with the site's (`111movies-…`, `vidsrc-…`, `videasy-neon-org`, `hexa-…`), and `fetchEpisodeSources(episodeId, mediaId, server)` asks only the sites `server` can name; without a server it asks every site and plays the first server.

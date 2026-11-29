@@ -220,7 +220,6 @@ The bundled registry lists these providers (registry id, then status). `manager.
 
 - **AnimePahe** (`animepahe`, stable)
 - **AniKoto** (`anikoto`, stable)
-- **AniNeko** (`anineko`, stable)
 
 ### 🎥 Movie Providers
 

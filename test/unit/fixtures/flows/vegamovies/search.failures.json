@@ -1,0 +1,10 @@
+{
+  "value": {
+    "GET https://vegamovies.lease/search.php?q=avatar&page=1": {
+      "error": "Request failed with status code 404"
+    },
+    "*": {
+      "error": "network error: GET https://vegamovies.lease/?s=avatar"
+    }
+  }
+}

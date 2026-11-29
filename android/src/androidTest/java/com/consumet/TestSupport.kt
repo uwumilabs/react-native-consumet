@@ -57,10 +57,14 @@ class TestPromise : Promise {
 }
 
 /**
- * Plain-HTTP server on 127.0.0.1 for WebView tests. Serves [pages] (path to HTML body), never
- * answers `/hang` and returns 404 for anything else.
+ * Plain-HTTP server on 127.0.0.1 for WebView tests. Serves [pages] (path to HTML body) and
+ * [documents] (path to content type and body, sent as they are), never answers `/hang` and returns
+ * 404 for anything else.
  */
-class LocalHttpServer(private val pages: Map<String, String>) : Closeable {
+class LocalHttpServer(
+    private val pages: Map<String, String>,
+    private val documents: Map<String, Pair<String, String>> = emptyMap(),
+) : Closeable {
     private val socket = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
     private val hanging = Collections.synchronizedList(mutableListOf<Socket>())
 
@@ -90,13 +94,15 @@ class LocalHttpServer(private val pages: Map<String, String>) : Closeable {
                 hanging.add(client)
                 return
             }
+            val document = documents[path]
             val body = pages[path]
             val html = "<!DOCTYPE html><html><head><title>t</title></head><body>${body ?: "not found"}</body></html>"
-            val bytes = html.toByteArray(Charsets.UTF_8)
-            val status = if (body != null) "200 OK" else "404 Not Found"
+            val bytes = (document?.second ?: html).toByteArray(Charsets.UTF_8)
+            val status = if (document != null || body != null) "200 OK" else "404 Not Found"
+            val contentType = document?.first ?: "text/html"
             client.getOutputStream().apply {
                 write(
-                    ("HTTP/1.1 $status\r\nContent-Type: text/html; charset=utf-8\r\n" +
+                    ("HTTP/1.1 $status\r\nContent-Type: $contentType; charset=utf-8\r\n" +
                         "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray()
                 )
                 write(bytes)

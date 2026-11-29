@@ -1,0 +1,31 @@
+{
+  "value": {
+    "WEBVIEW_GET https://animepahe.pw": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw"
+    },
+    "WEBVIEW_GET https://animepahe.pw/api?m=search&q=frieren": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw/api?m=search&q=frieren"
+    },
+    "WEBVIEW_GET https://animepahe.pw/anime/6a3f1c2e": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw/anime/6a3f1c2e"
+    },
+    "WEBVIEW_GET https://animepahe.pw/api?m=release&id=6a3f1c2e&sort=episode_asc&page=1": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw/api?m=release&id=6a3f1c2e&sort=episode_asc&page=1"
+    },
+    "WEBVIEW_GET https://animepahe.pw/api?m=release&id=6a3f1c2e&sort=episode_asc&page=2": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw/api?m=release&id=6a3f1c2e&sort=episode_asc&page=2"
+    },
+    "WEBVIEW_GET https://animepahe.pw/api?m=release&id=6a3f1c2e&sort=episode_asc&page=3": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw/api?m=release&id=6a3f1c2e&sort=episode_asc&page=3"
+    },
+    "WEBVIEW_GET https://animepahe.pw/api?m=release&id=6a3f1c2e&sort=episode_asc&page=4": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw/api?m=release&id=6a3f1c2e&sort=episode_asc&page=4"
+    },
+    "WEBVIEW_GET https://animepahe.pw/api?m=release&id=6a3f1c2e&sort=episode_asc&page=5": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw/api?m=release&id=6a3f1c2e&sort=episode_asc&page=5"
+    },
+    "*": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw"
+    }
+  }
+}

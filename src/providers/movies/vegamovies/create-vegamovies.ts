@@ -12,6 +12,7 @@ import {
 } from '../../../models';
 import { isFastDl, isGofilePage, isHubCloudPage, qualityIn, unwrapFastDlUrl } from '../../../extractors/file-hosts';
 import { serverName } from '../../common/servers';
+import { PAGE_TTL_MS, ttlCache } from '../../common/ttl-cache';
 import { pageId, pageUrl } from '../site-paths';
 
 const cleanTitle = (raw: string): string => {
@@ -56,6 +57,14 @@ const hostRank = (href: string) => DOWNLOAD_HOSTS.findIndex((host) => href.inclu
 
 // FastDL links come from the site's nexdrive pages, and FastDL wants a Referer from there.
 const NEXDRIVE_URL = 'https://nexdrive.fit/';
+
+// Kept at the top level, so they outlive one provider instance (apps build one per query): a link
+// page's (nexdrive) HTML by URL, when it links to a host, so servers, then sources, load it once.
+const linkPages = ttlCache<any>({
+  ttlMs: PAGE_TTL_MS,
+  maxEntries: 16,
+  keep: (html) => typeof html === 'string' && /vcloud|hubcloud|fastdl|fsl\.|filebee|filepress|G-Direct/i.test(html),
+});
 
 const qualityRank = (text: string): number => {
   if (/1080p|2160p|4k/i.test(text)) return 3;
@@ -436,15 +445,63 @@ export function createVegaMovies(ctx: ProviderContext, customBaseURL?: string) {
     };
   };
 
-  /** `source`, or when it is a Gofile page, the files on it (none when Gofile can't read it). */
-  const resolveGofile = async (source: IVideo): Promise<IVideo[]> => {
-    if (!isGofilePage(source.url)) return [source];
+  /**
+   * The files on a Gofile page (none when Gofile can't read it), and whether Gofile's API took or
+   * rejected the account token it keeps: a file (or an empty folder) says the token works, and
+   * `error-auth` that Gofile dropped it, so the next read gets a new one.
+   */
+  const readGofile = async (source: IVideo): Promise<{ files: IVideo[]; tokenChecked: boolean }> => {
     try {
       const { sources } = await Gofile(ctx).extract(new PolyURL(source.url));
-      return sources.map((file) => ({ ...file, server: source.server, quality: source.quality, size: source.size }));
-    } catch {
-      return [];
+      const files = sources.map((file) => ({
+        ...file,
+        server: source.server,
+        quality: source.quality,
+        size: source.size,
+      }));
+      return { files, tokenChecked: true };
+    } catch (err) {
+      const message = String((err as Error | undefined)?.message);
+      return {
+        files: [],
+        tokenChecked: /^\[Gofile\] (API returned (error-auth|HTTP 401)$|No downloadable file)/.test(message),
+      };
     }
+  };
+
+  /**
+   * Each source, or when it is a Gofile page, the files on it, in order. Gofile pages are read one
+   * at a time until one checks Gofile's account token, then the others all at once. The token is
+   * kept from earlier calls and may have expired: the first page read with it drops it and the
+   * others get a new one, as when every page was read one after another.
+   */
+  const resolveGofiles = async (sources: IVideo[]): Promise<IVideo[][]> => {
+    const resolved: (IVideo[] | Promise<IVideo[]>)[] = [];
+    let tokenChecked = false;
+    for (const source of sources) {
+      if (!isGofilePage(source.url)) {
+        resolved.push([source]);
+      } else if (tokenChecked) {
+        resolved.push(readGofile(source).then((read) => read.files));
+      } else {
+        const read = await readGofile(source);
+        tokenChecked = read.tokenChecked;
+        resolved.push(read.files);
+      }
+    }
+    return Promise.all(resolved);
+  };
+
+  /** The files a HubCloud page lists (its Gofile pages read), as sources of an episode of `quality`. */
+  const hubCloudFiles = async (url: string, quality: string) => {
+    const res = await readHubCloud(url);
+    const sources: IVideo[] = [];
+    for (const files of await resolveGofiles(res.sources)) {
+      for (const file of files) {
+        sources.push({ ...file, quality: file.quality && file.quality !== 'auto' ? file.quality : quality });
+      }
+    }
+    return { sources, headers: res.headers };
   };
 
   /** The servers a HubCloud page lists, then the page itself (`hubcloud`), which fetchEpisodeSources reads again. */
@@ -460,6 +517,9 @@ export function createVegaMovies(ctx: ProviderContext, customBaseURL?: string) {
     servers.push({ name: serverName('hubcloud'), url });
     return servers;
   };
+
+  /** A link page's (nexdrive) HTML, which servers, then sources, read (see linkPages). */
+  const linkPage = (url: string) => linkPages.get(url, async () => (await request(url)).data);
 
   /** Where a link page (nexdrive) sends the file: its HubCloud page and its FastDL and FilePress mirrors. */
   const linkPageHosts = (html: string) => {
@@ -484,7 +544,7 @@ export function createVegaMovies(ctx: ProviderContext, customBaseURL?: string) {
     if (isHubCloudPage(episodeUrl)) return hubCloudServers(episodeUrl);
     if (isFastDl(episodeUrl)) return [{ name: serverName('fastdl'), url: episodeUrl }];
 
-    const hosts = linkPageHosts((await request(episodeUrl)).data);
+    const hosts = linkPageHosts(await linkPage(episodeUrl));
     const servers = hosts.hubCloud ? await hubCloudServers(hosts.hubCloud) : [];
     if (hosts.fastDl) servers.push({ name: serverName('fastdl'), url: hosts.fastDl });
     if (hosts.filePress) servers.push({ name: serverName('filepress'), url: hosts.filePress });
@@ -538,44 +598,31 @@ export function createVegaMovies(ctx: ProviderContext, customBaseURL?: string) {
       };
     }
 
-    // A link page (nexdrive) links to the HubCloud page and to mirrors on FastDL and FilePress.
-    // Each mirror is optional: when one fails, the others still play.
-    const mirrors: IVideo[] = [];
+    // A link page (nexdrive) links to the HubCloud page and to mirrors on FastDL and FilePress, which
+    // all load at once. Each mirror is optional: when one fails, the others still play.
+    let hosts: ReturnType<typeof linkPageHosts> | undefined;
     let hubCloudUrl: string | undefined = episodeUrl;
     if (!isHubCloudPage(episodeUrl)) {
-      const hosts = linkPageHosts((await request(episodeUrl)).data);
+      hosts = linkPageHosts(await linkPage(episodeUrl));
       hubCloudUrl = hosts.hubCloud;
-      if (hosts.fastDl) {
-        try {
-          const file = await fastDlFile(hosts.fastDl, episodeUrl);
-          if (file) mirrors.push(fileSource(file, 'fastdl'));
-        } catch {}
-      }
-      if (hosts.filePress) {
-        try {
-          const file = await filePressFile(hosts.filePress);
-          if (file) mirrors.push(fileSource(file, 'filepress'));
-        } catch {}
-      }
     }
+    const [fastDl, filePress, hubCloud] = await Promise.allSettled([
+      hosts?.fastDl ? fastDlFile(hosts.fastDl, episodeUrl) : undefined,
+      hosts?.filePress ? filePressFile(hosts.filePress) : undefined,
+      hubCloudUrl ? hubCloudFiles(hubCloudUrl, episodeQuality) : undefined,
+    ]);
+
+    const mirrors: IVideo[] = [];
+    if (fastDl.status === 'fulfilled' && fastDl.value) mirrors.push(fileSource(fastDl.value, 'fastdl'));
+    if (filePress.status === 'fulfilled' && filePress.value) mirrors.push(fileSource(filePress.value, 'filepress'));
 
     let headers: Record<string, string> = { Referer: baseUrl };
-    const hubCloudSources: IVideo[] = [];
-    if (hubCloudUrl) {
-      try {
-        const res = await readHubCloud(hubCloudUrl);
-        for (const source of res.sources) {
-          for (const file of await resolveGofile(source)) {
-            hubCloudSources.push({
-              ...file,
-              quality: file.quality && file.quality !== 'auto' ? file.quality : episodeQuality,
-            });
-          }
-        }
-        headers = res.headers ?? headers;
-      } catch (err) {
-        if (!mirrors.length) throw err;
-      }
+    let hubCloudSources: IVideo[] = [];
+    if (hubCloud.status === 'rejected') {
+      if (!mirrors.length) throw hubCloud.reason;
+    } else if (hubCloud.value) {
+      hubCloudSources = hubCloud.value.sources;
+      headers = hubCloud.value.headers ?? headers;
     }
 
     let sources = [...mirrors, ...hubCloudSources];

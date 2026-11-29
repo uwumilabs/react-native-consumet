@@ -27,18 +27,18 @@
     },
     {
       "name": "Gofile",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "minContextVersion": 1,
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extractors/gofile/1.1.1.js",
-      "sha256": "b73da90cf7b102d5bfc6623c3275745c6e882ef1029d9dcaf64511e8adb5d45c",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extractors/gofile/1.1.2.js",
+      "sha256": "0b4badcfb43c4566088ee8c6beb3af3793a8da6cab820297057e1b9df0ae9769",
       "distFile": "dist/bundles/extractors/gofile.js"
     },
     {
       "name": "HubCloud",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "minContextVersion": 1,
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extractors/hubcloud/1.2.2.js",
-      "sha256": "6ee743ac60f89d389b2c35d7189cdd2dd2848722eeaa704a904ff27024447a9b",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extractors/hubcloud/1.2.3.js",
+      "sha256": "6ba813daa2a35bd0e777378658dc95d945d12338afc1e01ece420f16cd68a7f3",
       "distFile": "dist/bundles/extractors/hubcloud.js"
     },
     {
@@ -55,14 +55,14 @@
       "id": "animepahe",
       "name": "AnimePahe",
       "description": "High-quality anime streaming from AnimePahe with multiple servers and subtitles",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "minContextVersion": 1,
       "author": {
         "name": "RNConsumet Team",
         "url": "https://github.com/uwumilabs"
       },
       "category": "anime",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/animepahe/1.3.1.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/animepahe/1.3.2.js",
       "factoryName": "createAnimePahe",
       "baseUrl": "https://animepahe.pw",
       "logo": "https://animepahe.pw/web-app-manifest-512x512.png",
@@ -80,21 +80,21 @@
       "dubbed": true,
       "isSourceEmbed": true,
       "haveMultiServers": false,
-      "sha256": "eda0ac00cfe2ecbd1667058b04b06e300e4937a9afd0f05ff345f03371bbd474",
+      "sha256": "1c2e982640e7296909dba6883282923da19388a62e475ee0bb06dc4de9268503",
       "distFile": "dist/bundles/providers/anime/animepahe/create-animepahe.js"
     },
     {
       "id": "anikoto",
       "name": "AniKoto",
       "description": "High-quality anime streaming from AniKoto with multiple servers and subtitles",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "minContextVersion": 1,
       "author": {
         "name": "RNConsumet Team",
         "url": "https://github.com/uwumilabs"
       },
       "category": "anime",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/anikoto/1.2.1.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/anikoto/1.2.2.js",
       "factoryName": "createAniKoto",
       "baseUrl": "https://anikototv.to",
       "logo": "https://anikototv.to/favicon-32x32.png",
@@ -111,53 +111,21 @@
       "dubbed": true,
       "isSourceEmbed": true,
       "haveMultiServers": true,
-      "sha256": "d19c1fea9b23c834f8a427a88687f7c26d9efc01bddb093eff7ec5b3896c4211",
+      "sha256": "eebf60803f08f96fbc3813cd69515362137f86fd3c3b48b87db15dee2b3bb8ba",
       "distFile": "dist/bundles/providers/anime/anikoto/create-anikoto.js"
-    },
-    {
-      "id": "anineko",
-      "name": "AniNeko",
-      "description": "Anime streaming from AniNeko with hard-sub, soft-sub and dub support",
-      "version": "1.2.1",
-      "minContextVersion": 1,
-      "author": {
-        "name": "RNConsumet Team",
-        "url": "https://github.com/uwumilabs"
-      },
-      "category": "anime",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/anineko/1.2.1.js",
-      "factoryName": "createAniNeko",
-      "baseUrl": "https://anineko.to",
-      "logo": "https://anineko.to/favicon.ico",
-      "languages": [
-        "en",
-        "ja"
-      ],
-      "nsfw": false,
-      "status": "stable",
-      "lastUpdated": "2026-10-15T00:00:00Z",
-      "extractors": [
-        "VidHide"
-      ],
-      "subbed": true,
-      "dubbed": true,
-      "isSourceEmbed": true,
-      "haveMultiServers": true,
-      "sha256": "0438a58f3f59a6f83bfa3f158acf804f4bdc60a9ecf6e559d342bb018b434c00",
-      "distFile": "dist/bundles/providers/anime/anineko/create-anineko.js"
     },
     {
       "id": "vegamovies",
       "name": "VegaMovies",
       "description": "Bollywood, Hollywood and Dual Audio Movies and TV shows streaming from VegaMovies",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "minContextVersion": 1,
       "author": {
         "name": "RNConsumet Team",
         "url": "https://github.com/uwumilabs"
       },
       "category": "movies",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/vegamovies/1.4.1.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/vegamovies/1.4.2.js",
       "factoryName": "createVegaMovies",
       "baseUrl": "https://vegamovies.lease",
       "logo": "https://vegamovies.lease/images/favicon-32x32.png",
@@ -174,21 +142,21 @@
       "isSourceEmbed": false,
       "isSourceDirect": true,
       "haveMultiServers": true,
-      "sha256": "ac723bb15c91f1e517c3941863cc8ae6eb710a58d871cee956070e49ca03cb2c",
+      "sha256": "ea9c9ae6b834f370618f4d875077aab5b144c6450bff057106d6e09187d0accc",
       "distFile": "dist/bundles/providers/movies/vegamovies/create-vegamovies.js"
     },
     {
       "id": "netflixmirror",
       "name": "NetflixMirror",
       "description": "Movies and TV shows from the Netflix catalog via NetMirror",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "minContextVersion": 1,
       "author": {
         "name": "RNConsumet Team",
         "url": "https://github.com/uwumilabs"
       },
       "category": "movies",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/netflixmirror/1.0.5.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/netflixmirror/1.0.6.js",
       "factoryName": "createNetflixMirror",
       "baseUrl": "https://net52.cc",
       "logo": "https://net52.cc/img/nf2/icon_x192.png",
@@ -202,21 +170,21 @@
       "isSourceEmbed": false,
       "isSourceDirect": true,
       "haveMultiServers": false,
-      "sha256": "9945e9eb76d2d24d22f088cfade1f59e9aaf1dd80c330af3138715bdc85247ec",
+      "sha256": "baf9d431dc6195a14c70daea3ee067a20cd14835f258066970d0bc8fb4cbb522",
       "distFile": "dist/bundles/providers/movies/netflixmirror/create-netflixmirror.js"
     },
     {
       "id": "primemirror",
       "name": "PrimeMirror",
       "description": "Movies and TV shows from the Prime Video catalog via NetMirror",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "minContextVersion": 1,
       "author": {
         "name": "RNConsumet Team",
         "url": "https://github.com/uwumilabs"
       },
       "category": "movies",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/primemirror/1.0.5.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/primemirror/1.0.6.js",
       "factoryName": "createPrimeMirror",
       "baseUrl": "https://net52.cc",
       "logo": "https://net52.cc/img/nf2/icon_x192.png",
@@ -230,21 +198,21 @@
       "isSourceEmbed": false,
       "isSourceDirect": true,
       "haveMultiServers": false,
-      "sha256": "9945e9eb76d2d24d22f088cfade1f59e9aaf1dd80c330af3138715bdc85247ec",
+      "sha256": "baf9d431dc6195a14c70daea3ee067a20cd14835f258066970d0bc8fb4cbb522",
       "distFile": "dist/bundles/providers/movies/netflixmirror/create-netflixmirror.js"
     },
     {
       "id": "disneymirror",
       "name": "DisneyMirror",
       "description": "Movies and TV shows from the Disney+ catalog via NetMirror",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "minContextVersion": 1,
       "author": {
         "name": "RNConsumet Team",
         "url": "https://github.com/uwumilabs"
       },
       "category": "movies",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/disneymirror/1.0.5.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/disneymirror/1.0.6.js",
       "factoryName": "createDisneyMirror",
       "baseUrl": "https://net52.cc",
       "logo": "https://net52.cc/img/nf2/icon_x192.png",
@@ -258,7 +226,7 @@
       "isSourceEmbed": false,
       "isSourceDirect": true,
       "haveMultiServers": false,
-      "sha256": "9945e9eb76d2d24d22f088cfade1f59e9aaf1dd80c330af3138715bdc85247ec",
+      "sha256": "baf9d431dc6195a14c70daea3ee067a20cd14835f258066970d0bc8fb4cbb522",
       "distFile": "dist/bundles/providers/movies/netflixmirror/create-netflixmirror.js"
     }
   ]

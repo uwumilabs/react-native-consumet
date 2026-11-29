@@ -87,7 +87,7 @@ const movieProvider = await providerManager.getMovieProvider('netflixmirror');
 const anikoto = await providerManager.loadExtension('anikoto');
 
 // Or getProvider, for any category: the result is typed by the category
-const anineko = await providerManager.getProvider('anime', 'anineko');
+const vegamovies = await providerManager.getProvider('movies', 'vegamovies');
 
 // Override the registry's baseUrl, e.g. when a site moves before the registry is updated
 const mirror = await providerManager.getAnimeProvider('animepahe', { baseUrl: 'https://animepahe.example' });
@@ -105,7 +105,9 @@ Ids are the registry `id`s (case-insensitive; the provider `name` also works). `
 | `light-novels` | `search`, `fetchLightNovelInfo`, `fetchChapterContent`                   |
 | `meta`         | `search`, `fetchEpisodeSources`, `fetchEpisodeServers`                   |
 
-Each provider is loaded once per id, `sha256` and `baseUrl`. Concurrent calls share one download, a failed load is retried on the next call, and an entry with a new `sha256` is loaded again. `invalidate(id)` forgets a loaded provider and its compiled code, so the next call downloads and runs it again. A manager compiles each provider's code once per id and `sha256`, so keep one `ProviderManager` per registry (for example at module scope) instead of creating one per call.
+Each provider is loaded once per id, `sha256` and `baseUrl`. Concurrent calls share one download, a failed load is retried on the next call, and an entry with a new `sha256` is loaded again. A load doesn't download code the manager has already verified against the entry's `sha256` (run with `executeProviderCode`, or by another entry with the same code), and it starts downloading the entry's `extractors` at the same time. `invalidate(id)` forgets a loaded provider and its compiled code, so the next call downloads and runs it again.
+
+A manager runs each verified bundle once per `sha256`: entries that share a bundle (the three NetMirror catalogs) get their factories from one run, so they share its top-level state, such as a session cache. `invalidate` on one of them forgets the others' loads and compiled code too. Keep one `ProviderManager` per registry (for example at module scope) instead of creating one per call.
 
 ### ExtractorManager
 
@@ -119,7 +121,7 @@ const extractor = await extractorManager.loadExtractor('megacloud');
 const sources = await extractor.extract(new PolyURL(embedUrl), referer);
 ```
 
-`loadExtractor` takes an extractor or server name and always returns an extractor instance: the registry version, or, when the registry has none or its copy can't be used, the bundled one built with the manager's context. The server names of one extractor share one load (`megacloud-hd-1` and `MegaCloud` load MegaCloud once), and `invalidate(name)` forgets it.
+`loadExtractor` takes an extractor or server name and always returns an extractor instance: the registry version, or, when the registry has none or its copy can't be used, the bundled one built with the manager's context. The server names of one extractor share one load (`megacloud-hd-1` and `MegaCloud` load MegaCloud once), and `invalidate(name)` forgets it. Code you already ran with `executeExtractorCode` (same `sha256`) isn't downloaded again. `prefetch(names)` starts the registry loads of several extractors in the background; `ProviderManager` calls it with each provider's `extractors` list.
 
 Providers loaded through a `ProviderManager` share one `ExtractorManager`, built from the same registry. When a provider calls `ctx.extractors.MegaPlay()`, the call runs the registry version of MegaPlay, hash-checked and fetched once, then cached. If the registry code can't be fetched or fails its hash, the bundled MegaPlay runs instead. An extractor that is in neither throws `Extractor '<name>' not found in the registry or the bundled extractors`.
 
@@ -196,7 +198,7 @@ try {
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | `code`                   | `INVALID_REGISTRY`, `UNSUPPORTED_SCHEMA` or `INCOMPATIBLE_ENTRY`                                                        |
 | `updateRequired`         | `true` for `UNSUPPORTED_SCHEMA` and `INCOMPATIBLE_ENTRY`: a newer app version accepts it                                |
-| `issues`                 | Every problem found, e.g. `extensions[2] (anineko): factoryName must be a JavaScript identifier (got "create-anineko")` |
+| `issues`                 | Every problem found, e.g. `extensions[1] (anikoto): factoryName must be a JavaScript identifier (got "create-anikoto")` |
 | `id`                     | The extension id or extractor name, for `INCOMPATIBLE_ENTRY`                                                            |
 | `required` / `supported` | The `schemaVersion` or `minContextVersion` asked for, and what this library supports                                    |
 
@@ -679,7 +681,8 @@ class ProviderManager {
   getAnimeProvider(extensionId: AnimeProviderId, options?: ProviderLoadOptions): Promise<IAnimeProvider>;
   getMovieProvider(extensionId: MovieProviderId, options?: ProviderLoadOptions): Promise<IMovieProvider>;
 
-  // Forget a loaded provider and its compiled code; the next load fetches and runs it again
+  // Forget a loaded provider and its compiled code; the next load fetches and runs it again.
+  // Entries with the same sha256 share compiled code, so they are forgotten together.
   invalidate(extensionId: string): void;
 
   // Cross-provider operations
@@ -696,7 +699,8 @@ class ProviderManager {
 
   // Run provider code your app already has. Throws IntegrityError unless the code matches
   // metadata.sha256 (options.skipIntegrity opts out), and RegistryError for incompatible entries.
-  // Verified code is compiled once per id and sha256; each call returns a new instance.
+  // Verified code is compiled once per sha256 (shared by entries with that sha256); each call
+  // returns a new instance. Then the entry's extractors start loading in the background.
   executeProviderCode<T extends string>(
     code: string,
     metadata: ExtensionManifest & { id: T },
@@ -721,6 +725,10 @@ class ExtractorManager {
   loadExtractor(extractorId: string): Promise<IVideoExtractor>;
   // The factory behind loadExtractor, to build the extractor with another context
   loadExtractorFactory(extractorId: string): Promise<ExtractorFactory>;
+
+  // Start the registry loads of these extractors in the background, once per manager. Never
+  // throws; failures are ignored and the next loadExtractor tries again.
+  prefetch(extractorIds: readonly string[]): void;
 
   // Forget a loaded extractor and its compiled code (takes the same names as loadExtractor)
   invalidate(extractorId: string): void;

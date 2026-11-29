@@ -1,0 +1,10 @@
+{
+  "value": {
+    "WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b"
+    },
+    "*": {
+      "error": "network error: WEBVIEW_GET https://animepahe.pw/play/6a3f1c2e/e01f2a3b"
+    }
+  }
+}

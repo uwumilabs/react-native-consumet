@@ -12,13 +12,13 @@ const manager = new ProviderManager(ExtensionRegistry);
 const animepahe = await manager.getAnimeProvider('animepahe');
 
 // Or a bundled class from the list below. Without a context it uses createProviderContext()
-const zoro = new ANIME.Zoro();
+const reanime = new ANIME.ReAnime();
 
 // With a context, its requests and extractors use that context's axios, proxy and user agent
 const anikoto = new ANIME.AniKoto(manager.getProviderContext());
 ```
 
-Bundled classes take an optional provider context and base URL, `new ANIME.Zoro(ctx?, customBaseURL?)`, in the order of the factories they are built from. The older `new ANIME.Zoro(customBaseURL?)` still works.
+Bundled classes take an optional provider context and base URL, `new ANIME.AniKoto(ctx?, customBaseURL?)`, in the order of the factories they are built from. The older `new ANIME.AniKoto(customBaseURL?)` still works.
 
 ## Common Methods
 
@@ -47,11 +47,9 @@ On bundled classes, `languages`, `baseUrl`, `logo` and `classPath` are protected
 | Provider  | Bundled class     | Registry id (status)    | Docs                                         |
 | --------- | ----------------- | ----------------------- | -------------------------------------------- |
 | AniKoto   | `ANIME.AniKoto`   | `anikoto` (stable)      |                                              |
-| AniNeko   | `ANIME.AniNeko`   | `anineko` (stable)      |                                              |
 | AnimePahe | `ANIME.AnimePahe` | `animepahe` (stable)    | [AnimePahe](../providers/anime/animepahe.md) |
-| Zoro      | `ANIME.Zoro`      | not in the registry     | [Zoro](../providers/anime/zoro.md)           |
 | ReAnime   | `ANIME.ReAnime`   | not in the registry     |                                              |
 
-AnimeKai, AnimeUnity, Anify, AnimeDrive, Marin, KickAssAnime and AnimeSuge were removed: their sites or APIs are gone.
+AnimeKai, AnimeUnity, Anify, AnimeDrive, Marin, KickAssAnime and AnimeSuge were removed: their sites or APIs are gone. Zoro and AniNeko were removed after 4.0.0 (see [Migrations](../migrations/README.md)).
 
 <p align="end">(<a href="../README.md">back to table of contents</a>)</p>

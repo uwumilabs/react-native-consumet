@@ -10,6 +10,8 @@ type LoadedExtractor = { factory: ExtractorFactory; instance: IVideoExtractor };
 export class ExtractorManager {
   // Loads by `${extractor name}|${sha256}` (`|bundled` for extractors the registry lacks), see load
   private loads = new Map<string, Promise<LoadedExtractor>>();
+  // Lowercased names of the extractors prefetch has started loading
+  private prefetched = new Set<string>();
   private compiled: CompiledCodeCache;
   private registry = new Map<string, ExtractorInfo>();
   // Bundled extractors by lowercased name
@@ -94,13 +96,45 @@ export class ExtractorManager {
   }
 
   /**
+   * Start loading the registry versions of `extractorIds` (extractor or server names) in the
+   * background, so the first loadExtractor of each shares a load already under way. Each extractor
+   * is prefetched once per manager. Names the registry lacks are skipped, nothing falls back to the
+   * bundled extractor, and failures are ignored: a failed load is forgotten as usual, so the next
+   * loadExtractor tries the registry again. Never throws.
+   */
+  prefetch(extractorIds: readonly string[]): void {
+    try {
+      if (!Array.isArray(extractorIds)) return;
+      for (const extractorId of extractorIds) {
+        if (typeof extractorId !== 'string') continue;
+        const metadata = this.getExtractorMetadata(extractorId);
+        if (!metadata) continue;
+        const name = metadata.name.toLowerCase();
+        if (this.prefetched.has(name)) continue;
+        this.prefetched.add(name);
+        this.registryLoad(name, metadata).catch(() => {});
+      }
+    } catch {
+      // A prefetch is only a head start.
+    }
+  }
+
+  /**
    * Forget a loaded extractor and its compiled code, so the next load fetches and runs it again.
-   * Takes the same names as loadExtractor ('megacloud-hd-1', 'MegaCloud').
+   * Takes the same names as loadExtractor ('megacloud-hd-1', 'MegaCloud'). Extractors whose code has
+   * the same sha256 share one compiled copy, so forgetting one forgets the others' loads and
+   * compiled code too.
    */
   invalidate(extractorId: string): void {
     const name = this.nameOf(extractorId);
-    deleteEntriesOf(this.loads, name);
-    this.compiled.forget(name);
+    const forgotten = new Set([name, ...this.compiled.forget(name)]);
+    const sha256 = this.registry.get(name)?.sha256;
+    if (sha256) for (const sibling of this.siblingsOf(sha256)) forgotten.add(sibling.name.toLowerCase());
+    for (const id of forgotten) {
+      deleteEntriesOf(this.loads, id);
+      this.compiled.forget(id);
+      this.prefetched.delete(id);
+    }
   }
 
   /**
@@ -134,18 +168,31 @@ export class ExtractorManager {
       if (!bundled) throw new Error(`Extractor '${extractorId}' not found in registry or static extractors`);
       return memoiseLoad(this.loads, `${name}|bundled`, async () => this.loaded(bundled));
     }
-    // A version that needs a newer extension context is refused before it's downloaded. A failed
-    // load isn't cached (memoiseLoad forgets it), so a network blip doesn't pin the bundled
-    // version: the next load tries the registry again.
-    const registryLoad = memoiseLoad(this.loads, `${name}|${metadata.sha256 ?? ''}`, async () => {
-      assertCompatibleEntry(metadata);
-      return this.loaded(this.compileExtractor(await fetchEntryCode('extractor', metadata.main), metadata));
-    });
-    return registryLoad.catch((error) => {
+    return this.registryLoad(name, metadata).catch((error) => {
       if (!bundled) throw error;
       console.warn(`Extractor '${metadata.name}' from the registry failed; using the bundled one:`, error);
       return this.loaded(bundled);
     });
+  }
+
+  /**
+   * The registry version of the extractor `name` (lowercased), loaded once per sha256. A version
+   * that needs a newer extension context is refused before it's downloaded, and code this manager
+   * already verified against the entry's sha256 (executeExtractorCode with the same code, say) isn't
+   * downloaded again. A failed load isn't cached (memoiseLoad forgets it), so a network blip doesn't
+   * pin the bundled version: the next load tries the registry again.
+   */
+  private registryLoad(name: string, metadata: ExtractorInfo): Promise<LoadedExtractor> {
+    return memoiseLoad(this.loads, `${name}|${metadata.sha256 ?? ''}`, async () => {
+      assertCompatibleEntry(metadata);
+      const compiled = this.compiled.lookup(name, metadata.sha256, metadata.name);
+      return this.loaded(compiled ?? this.compileExtractor(await fetchEntryCode('extractor', metadata.main), metadata));
+    });
+  }
+
+  /** The registry extractors whose code has this sha256. */
+  private siblingsOf(sha256: string): ExtractorInfo[] {
+    return Array.from(this.registry.values()).filter((extractor) => extractor.sha256 === sha256);
   }
 
   private loaded(factory: ExtractorFactory): LoadedExtractor {
@@ -162,6 +209,7 @@ export class ExtractorManager {
       code,
       entry: metadata,
       globals: () => extensionGlobals('extractor', id, this.context),
+      siblings: () => (metadata?.sha256 ? this.siblingsOf(metadata.sha256).map((extractor) => extractor.name) : []),
       skipIntegrity: options.skipIntegrity,
     }) as ExtractorFactory;
   }

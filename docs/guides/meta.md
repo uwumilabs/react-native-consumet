@@ -4,7 +4,7 @@
 
 Meta providers combine a metadata service (AniList, TMDB, MyAnimeList) with an anime or movie provider: titles, images and episode lists come from the service, and episode servers and sources from the provider you pass in.
 
-Pass a provider explicitly. A meta provider built without one falls back to a bundled class that isn't in the extension registry (Zoro for `Anilist` and `Myanimelist`, HiMovies for `TMDB`).
+Pass a provider explicitly. A meta provider built without one falls back to a bundled class (`ANIME.AniKoto` for `Anilist` and `Myanimelist`, `MOVIES.NetflixMirror` for `TMDB`), which only gets fixes with an npm release; a registry provider gets them without one.
 
 ```ts
 import { META, MOVIES, ProviderManager, ExtensionRegistry } from 'react-native-consumet';

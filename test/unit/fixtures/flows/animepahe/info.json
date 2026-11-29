@@ -1,0 +1,164 @@
+{
+  "value": {
+    "id": "6a3f1c2e",
+    "title": "Sousou no Frieren",
+    "image": "https://i.animepahe.test/posters/frieren.jpg",
+    "cover": "https://i.animepahe.test/covers/frieren.jpg",
+    "description": "The adventure is over but life goes on for an elf mage just beginning to learn what living is all about.",
+    "genres": [
+      "Adventure",
+      "Drama",
+      "Fantasy"
+    ],
+    "hasSub": true,
+    "status": "Completed",
+    "type": "TV",
+    "releaseDate": "Sep 29, 2023",
+    "studios": [
+      "Madhouse"
+    ],
+    "totalEpisodes": 10,
+    "recommendations": [
+      {
+        "id": "7d8e9f0a",
+        "title": "Mushoku Tensei",
+        "image": "https://i.animepahe.test/posters/mushoku.th.jpg",
+        "url": "https://animepahe.pw/anime/7d8e9f0a",
+        "releaseDate": "TV - 11 Episodes (Winter 2021)",
+        "status": "Completed"
+      },
+      {
+        "id": "8e9f0a1b",
+        "title": "Made in Abyss",
+        "image": "https://i.animepahe.test/posters/abyss.th.jpg",
+        "url": "https://animepahe.pw/anime/8e9f0a1b",
+        "releaseDate": "TV - 13 Episodes (Summer 2017)",
+        "status": "Completed"
+      }
+    ],
+    "relations": [
+      {
+        "id": "0b1c2d3e",
+        "title": "Sousou no Frieren 2nd Season",
+        "image": "https://i.animepahe.test/posters/frieren-2.th.jpg",
+        "url": "https://animepahe.pw/anime/0b1c2d3e",
+        "releaseDate": "TV - 4 Episodes (Winter 2026)",
+        "status": "Ongoing",
+        "relationType": "Sequel"
+      }
+    ],
+    "episodes": [
+      {
+        "id": "6a3f1c2e/e01f2a3b",
+        "number": 1,
+        "title": "The Journey's End",
+        "image": "https://i.animepahe.test/snapshots/1.jpg",
+        "duration": "00:24:10",
+        "isSubbed": true,
+        "isDubbed": false,
+        "releaseDate": "2023-10-01 16:47:31",
+        "url": "https://animepahe.pw/play/6a3f1c2e/e01f2a3b"
+      },
+      {
+        "id": "6a3f1c2e/e02f2a3b",
+        "number": 2,
+        "title": "",
+        "image": "https://i.animepahe.test/snapshots/2.jpg",
+        "duration": "00:24:10",
+        "isSubbed": true,
+        "isDubbed": false,
+        "releaseDate": "2023-10-02 16:47:31",
+        "url": "https://animepahe.pw/play/6a3f1c2e/e02f2a3b"
+      },
+      {
+        "id": "6a3f1c2e/e03f2a3b",
+        "number": 3,
+        "title": "",
+        "image": "https://i.animepahe.test/snapshots/3.jpg",
+        "duration": "00:24:10",
+        "isSubbed": true,
+        "isDubbed": false,
+        "releaseDate": "2023-10-03 16:47:31",
+        "url": "https://animepahe.pw/play/6a3f1c2e/e03f2a3b"
+      },
+      {
+        "id": "6a3f1c2e/e04f2a3b",
+        "number": 4,
+        "title": "",
+        "image": "https://i.animepahe.test/snapshots/4.jpg",
+        "duration": "00:24:10",
+        "isSubbed": true,
+        "isDubbed": false,
+        "releaseDate": "2023-10-04 16:47:31",
+        "url": "https://animepahe.pw/play/6a3f1c2e/e04f2a3b"
+      },
+      {
+        "id": "6a3f1c2e/e05f2a3b",
+        "number": 5,
+        "title": "",
+        "image": "https://i.animepahe.test/snapshots/5.jpg",
+        "duration": "00:24:10",
+        "isSubbed": true,
+        "isDubbed": false,
+        "releaseDate": "2023-10-05 16:47:31",
+        "url": "https://animepahe.pw/play/6a3f1c2e/e05f2a3b"
+      },
+      {
+        "id": "6a3f1c2e/e06f2a3b",
+        "number": 6,
+        "title": "",
+        "image": "https://i.animepahe.test/snapshots/6.jpg",
+        "duration": "00:24:10",
+        "isSubbed": true,
+        "isDubbed": false,
+        "releaseDate": "2023-10-06 16:47:31",
+        "url": "https://animepahe.pw/play/6a3f1c2e/e06f2a3b"
+      },
+      {
+        "id": "6a3f1c2e/e07f2a3b",
+        "number": 7,
+        "title": "",
+        "image": "https://i.animepahe.test/snapshots/7.jpg",
+        "duration": "00:24:10",
+        "isSubbed": true,
+        "isDubbed": false,
+        "releaseDate": "2023-10-07 16:47:31",
+        "url": "https://animepahe.pw/play/6a3f1c2e/e07f2a3b"
+      },
+      {
+        "id": "6a3f1c2e/e08f2a3b",
+        "number": 8,
+        "title": "",
+        "image": "https://i.animepahe.test/snapshots/8.jpg",
+        "duration": "00:24:10",
+        "isSubbed": true,
+        "isDubbed": false,
+        "releaseDate": "2023-10-08 16:47:31",
+        "url": "https://animepahe.pw/play/6a3f1c2e/e08f2a3b"
+      },
+      {
+        "id": "6a3f1c2e/e09f2a3b",
+        "number": 9,
+        "title": "",
+        "image": "https://i.animepahe.test/snapshots/9.jpg",
+        "duration": "00:24:10",
+        "isSubbed": true,
+        "isDubbed": true,
+        "releaseDate": "2023-10-09 16:47:31",
+        "url": "https://animepahe.pw/play/6a3f1c2e/e09f2a3b"
+      },
+      {
+        "id": "6a3f1c2e/e10f2a3b",
+        "number": 10,
+        "title": "",
+        "image": "https://i.animepahe.test/snapshots/10.jpg",
+        "duration": "00:24:10",
+        "isSubbed": true,
+        "isDubbed": true,
+        "releaseDate": "2023-10-10 16:47:31",
+        "url": "https://animepahe.pw/play/6a3f1c2e/e10f2a3b"
+      }
+    ],
+    "episodePages": 5
+  }
+}

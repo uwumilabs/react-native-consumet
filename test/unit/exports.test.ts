@@ -78,7 +78,7 @@ describe('public exports', () => {
   );
 
   it('exports the parser base classes that bundled providers extend', () => {
-    expect(new Consumet.MOVIES.HiMovies()).toBeInstanceOf(Consumet.MovieParser);
+    expect(new Consumet.MOVIES.NetflixMirror()).toBeInstanceOf(Consumet.MovieParser);
     expect(typeof Consumet.AnimeParser).toBe('function');
   });
 

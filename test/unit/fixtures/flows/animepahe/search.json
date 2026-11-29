@@ -1,0 +1,22 @@
+{
+  "value": {
+    "results": [
+      {
+        "id": "6a3f1c2e",
+        "title": "Sousou no Frieren",
+        "image": "https://i.animepahe.test/posters/frieren.jpg",
+        "rating": 9.3,
+        "releaseDate": 2023,
+        "type": "TV"
+      },
+      {
+        "id": "0b1c2d3e",
+        "title": "Sousou no Frieren 2nd Season",
+        "image": "https://i.animepahe.test/posters/frieren-2.jpg",
+        "rating": null,
+        "releaseDate": 2026,
+        "type": "TV"
+      }
+    ]
+  }
+}
