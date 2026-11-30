@@ -1,5 +1,23 @@
 # Changelog
 
+## [5.0.0](https://github.com/uwumilabs/react-native-consumet/compare/v4.0.0...v5.0.0) (2026-11-30)
+
+### ⚠ BREAKING CHANGES
+
+* **providers:** ANIME.AniNeko, ANIME.Zoro and MOVIES.HiMovies and their create functions are
+removed, and so is the anineko registry entry. META.Anilist and META.Myanimelist now default to
+AniKoto and META.TMDB to NetflixMirror. See docs/migrations/README.md.
+
+### Features
+
+* **meta:** load tmdb info and anilist manga chapters without waiting on the provider ([55579eb](https://github.com/uwumilabs/react-native-consumet/commit/55579eb685be0fdf8e97987749640bb7cdf297ff))
+* provider error kinds, server labels, anilist airing fields and tmdb advanced search ([38c98f0](https://github.com/uwumilabs/react-native-consumet/commit/38c98f0240115212d10f59f9b7cd498adcf7103e))
+
+### Performance Improvements
+
+* **providers:** wait for fewer round trips, and remove anineko, zoro and himovies ([79c787e](https://github.com/uwumilabs/react-native-consumet/commit/79c787eb6e82de63f74f3d8c6c30a79c76559663))
+* **tmdb:** images at the sizes apps show them instead of the 2000 px originals ([c14af9c](https://github.com/uwumilabs/react-native-consumet/commit/c14af9c456eeaa61ad2dd6416b1902b524ead014))
+
 ## [4.0.0](https://github.com/uwumilabs/react-native-consumet/compare/v3.0.1...v4.0.0) (2026-11-16)
 
 ### ⚠ BREAKING CHANGES
