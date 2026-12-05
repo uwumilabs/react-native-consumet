@@ -67,6 +67,8 @@ or installed before signing.
 - Then `yarn build:registry` (or the hook) publishes `registry/<extensions|extractors>/<key>/<version>.js`
   and rewrites `apps/src/registry/local-dist-map.ts`; commit both. A version published only in your
   working tree (never committed) can be deleted and published again.
+- Publishing a new extension version sets its `lastUpdated` (the "updated <date>" apps show), so
+  don't edit it by hand.
 - Run `npx lint-staged` before building and bumping, because lint-staged rewrites staged sources.
 - Removing a provider removes its entry from `src/extension-registry.json` but keeps its files under
   `registry/`, which supported release tags still load. `yarn registry:prune` deletes them once no

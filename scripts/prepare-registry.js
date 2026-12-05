@@ -6,7 +6,8 @@
  *
  * A published file is never overwritten: if an entry's build output (`distFile`) changed but its
  * `version` is already published with different content, this exits with an error asking for a
- * version bump. That keeps what every published registry entry serves stable (REG-1). Then it
+ * version bump. That keeps what every published registry entry serves stable (REG-1). An extension
+ * whose new version it publishes gets `lastUpdated` set to now, the update date apps show. Then it
  * writes the example app's local dist map (apps/scripts/generate-local-dist.js) from the bundles.
  *
  * Every problem exits 1 before anything is written: a missing build output, a malformed id,
@@ -126,6 +127,7 @@ function publish(kind, entry) {
   const code = fs.readFileSync(distAbs, 'utf8');
   const hash = sha256(code);
   const fileAbs = path.join(repoRoot, file);
+  let stamp = {};
 
   if (fs.existsSync(fileAbs)) {
     if (sha256(fs.readFileSync(fileAbs, 'utf8')) !== hash) {
@@ -137,12 +139,13 @@ function publish(kind, entry) {
     return entry;
   } else {
     writes.push({ file, code });
+    if (kind === 'extensions') stamp = { lastUpdated: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z') };
   }
 
   if (checkOnly && (entry.main !== main || entry.sha256 !== hash)) {
     problems.push(`${label}: registry entry is out of date (run node scripts/prepare-registry.js)`);
   }
-  return { ...entry, main, sha256: hash };
+  return { ...entry, ...stamp, main, sha256: hash };
 }
 
 const registry = readRegistry();

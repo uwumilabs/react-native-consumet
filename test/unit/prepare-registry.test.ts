@@ -27,6 +27,22 @@ const readRegistry = () => JSON.parse(read('src/extension-registry.json'));
 const writeRegistry = (extractors: Entry[], extensions: Entry[] = []) =>
   write('src/extension-registry.json', JSON.stringify({ extractors, extensions }, null, 2));
 const foo = (fields: Entry = {}): Entry => ({ name: 'Foo', version: '1.0.0', distFile: DIST_FILE, ...fields });
+const PROBE_DIST_FILE = 'dist/bundles/providers/anime/probe/create-probe.js';
+const probe = (fields: Entry = {}): Entry => ({
+  id: 'probe',
+  name: 'Probe',
+  description: 'Test provider',
+  version: '1.0.0',
+  author: { name: 'Tests' },
+  category: 'anime',
+  factoryName: 'createProbe',
+  baseUrl: 'https://probe.test',
+  logo: '',
+  status: 'beta',
+  extractors: [],
+  distFile: PROBE_DIST_FILE,
+  ...fields,
+});
 
 const git = (...args: string[]) =>
   execFileSync(
@@ -75,6 +91,27 @@ describe('prepare-registry publishing', () => {
     expect(entry.main).toBe(`${RAW_BASE}/${PUBLISHED}`);
     expect(entry.sha256).toMatch(/^[0-9a-f]{64}$/);
     expect(run('--check').status).toBe(0);
+  });
+
+  it("sets an extension's lastUpdated when it publishes a new version, and only then", () => {
+    const OLD = '2026-10-16T00:00:00Z';
+    write(PROBE_DIST_FILE, 'module.exports = 1;\n');
+    writeRegistry([], [probe()]);
+    const before = Date.now();
+
+    expect(run().status).toBe(0);
+    const published = readRegistry().extensions[0];
+    expect(published.lastUpdated).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/);
+    expect(Date.parse(published.lastUpdated)).toBeGreaterThanOrEqual(before - 1000);
+
+    writeRegistry([], [{ ...published, lastUpdated: OLD }]);
+    expect(run().status).toBe(0);
+    expect(readRegistry().extensions[0].lastUpdated).toBe(OLD);
+
+    write(PROBE_DIST_FILE, 'module.exports = 2;\n');
+    writeRegistry([], [{ ...published, version: '1.0.1', lastUpdated: OLD }]);
+    expect(run().status).toBe(0);
+    expect(readRegistry().extensions[0].lastUpdated).not.toBe(OLD);
   });
 
   it("writes the example app's local dist map, and --check reports it when stale", () => {

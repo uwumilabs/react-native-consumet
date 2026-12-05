@@ -291,7 +291,6 @@ Add a new entry to the `extensions` array:
   "languages": ["en"],
   "nsfw": false,
   "status": "beta", // or stable, alpha, deprecated
-  "lastUpdated": "YYYY-MM-DDTHH:MM:SSZ", // Current UTC timestamp
   "extractors": ["MegaCloud"], // List of extractors your provider uses
   "subbed": true, // For anime providers
   "dubbed": true, // For anime providers
@@ -324,7 +323,7 @@ yarn build:registry
 
 Requiring anything else throws when the extension loads. Prefer what `ctx` gives your factory over imports.
 
-`prepare-registry` then copies the bundle to an immutable path, `registry/extensions/<id>/<version>.js`, and sets `main` to that file's URL and `sha256` to its hash. Commit the new file under `registry/` with the registry change. Apps refuse to run code whose hash doesn't match, and refuse entries without a `sha256`.
+`prepare-registry` then copies the bundle to an immutable path, `registry/extensions/<id>/<version>.js`, and sets `main` to that file's URL, `sha256` to its hash and `lastUpdated` to now (the update date apps show), so a new entry leaves those three out. Commit the new file under `registry/` with the registry change. Apps refuse to run code whose hash doesn't match, and refuse entries without a `sha256`.
 
 **Every change needs a new `version`.** A published version is never overwritten: if the build output changed while `version` stays the same, the script exits with an error asking you to bump it, and the pre-commit hook stops the commit. Bump `version` in the entry, stage it, and commit again. Run `yarn registry:check` to verify the registry without writing anything, and add `--base origin/main` to also run the version checks CI runs.
 
