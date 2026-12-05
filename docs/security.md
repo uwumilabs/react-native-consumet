@@ -96,7 +96,7 @@ Limits:
 
 These are tracked in the roadmap and not solved yet:
 
-- **Library versions before 2.0.0 are not supported.** Their registries point at files under `dist/` on `main`, which is no longer committed, and versions up to 1.5.0 never verified hashes. Update the library.
+- **Only the two newest release lines are supported (now 4.0 and 5.0).** Registry files that only older releases load are pruned, so their providers stop downloading. Versions before 2.0.0 point at files under `dist/` on `main`, which is no longer committed, and versions up to 1.5.0 never verified hashes. Update the library.
 - **Immutability is enforced by the publish script and CI, not by GitHub.** Published files under `registry/` live on the `main` branch. CI's `registry` job fails a change that edits one, but a push to `main` that skips CI isn't stopped.
 - **Signed registries can be rolled back** to an older signed version (see [Signed registry downloads](#6-signed-registry-downloads)).
 

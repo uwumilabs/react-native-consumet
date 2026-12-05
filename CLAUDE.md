@@ -173,8 +173,10 @@ or installed before signing.
 
 ## Providers
 
-- **Supported versions:** library 2.0.0 and later. Older apps' registries point at the old committed
-  dist/ on main; nothing keeps them working.
+- **Supported versions:** only the two newest release lines (4.0 and 5.0 now), the user's standing
+  rule. They are what `yarn registry:prune` keeps registry files for
+  (`SUPPORTED_MINOR_LINES` in `scripts/registry-retention.js`), so after a release, pruning drops
+  the files only older releases load, without asking. Note it in docs/migrations/README.md.
 - **Shape:** every anime and movie provider is a factory `createX(ctx, customBaseURL?)`; bundled
   classes are generated from it with `providerClass(Base, createX)` (`src/providers/provider-class.ts`),
   so a new method needs no wrapper change. Every extractor is a function `X(ctx)` returning `{ extract }`,
