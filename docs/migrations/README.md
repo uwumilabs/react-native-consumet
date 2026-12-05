@@ -2,6 +2,12 @@
 
 Every breaking or behaviour change since 1.6.0 that an app may need to handle, with a link to the details. Items marked **Breaking** need a code or data change in most apps. The others change what an app sees but need no change unless it relied on the old behaviour.
 
+## Since 5.0.0
+
+| Change |
+| ------ |
+| **Breaking.** `META.Anilist` episodes (`fetchAnimeInfo`, `fetchEpisodesListById`) from a provider that keeps counting from the previous season, as AnimePahe does, are numbered from 1 in the season: The Apothecary Diaries' third season is 1–10, not 49–58, as on AniKoto. ani.zip's air dates show how far ahead the provider runs. `uniqueId` is unchanged for episodes ani.zip matched, and episodes it didn't now use the season's number too (`$ep=11`, not `$ep=59`). Filler flags are looked up by the season's number. A count that overlaps AniDB's numbers (AnimePahe's Oshi no Ko season 2 runs 12–24) is matched by air date, so its first episodes no longer take the titles of AniDB episodes 12 and 13. `absoluteNumber` still has the running count. |
+
 ## Since 4.0.0
 
 | Change |

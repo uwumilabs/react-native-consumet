@@ -325,7 +325,9 @@ returns a promise which resolves into the provider's episode list, merged with a
 
   `aniDbKey` is the AniDB episode number of the ani.zip episode the provider's episode was matched to (matched by number first, then air date, then title). Specials never take part. Episodes ani.zip doesn't match, and every episode when ani.zip is unavailable or the provider doesn't use the ani.zip merge (the `aniZipEpisodes` capability), use the provider's `number`.
 
-- **`number`** is always the provider's own episode number.
+- **`number`** counts from 1 in the season. A provider that keeps counting from the previous season (AnimePahe numbers
+  The Apothecary Diaries' third season from 49) has its numbers moved back by how far ahead release dates show it runs,
+  so every provider numbers an AniList entry alike. Without ani.zip, or without release dates, it is the provider's number.
 - **`aniDbNumber`** is `aniDbKey`, the AniDB episode number, set only on episodes ani.zip matched. It counts from 1 each season, as MAL does, so it is the number to send to services keyed by MAL id, such as AniSkip, when the provider continues the previous season's count.
 - **`tvdbNumber`** and **`absoluteNumber`** are the TVDB season-relative and absolute numbers, set only on episodes ani.zip matched.
 - Titles, images and air dates come from the matched ani.zip episode when there is one.
@@ -333,7 +335,7 @@ returns a promise which resolves into the provider's episode list, merged with a
 
 The rule changed after 1.6.0; see [Migrating stored episode `uniqueId`s](../../migrations/uniqueid.md) for how to move stored progress.
 
-output (Dr. Stone: New World Part 2, from a provider that numbers the cour 1–11):
+output (Dr. Stone: New World Part 2, from a provider that numbers the cour 1–11 or 12–22):
 
 ```js
 [

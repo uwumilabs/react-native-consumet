@@ -9,6 +9,7 @@ import drStoneFixture from './fixtures/anizip/162670.json';
 import reZeroFixture from './fixtures/anizip/21355.json';
 import notInAniZipFixture from './fixtures/anizip/216895.json';
 import noEpisodesFixture from './fixtures/anizip/198727.json';
+import apothecaryFixture from './fixtures/anizip/195516.json';
 
 // ani.zip responses recorded on 2026-10-15 (see each fixture's `note`), replayed offline.
 type Fixture = { request: string; status: number; body: any };
@@ -84,7 +85,7 @@ describe('Anilist episode identity (META-1, META-2, META-3, META-4)', () => {
     );
   });
 
-  it('gives the same keys to a provider that continues the previous season count, matching by air date', async () => {
+  it('gives the same keys and numbers to a provider that continues the previous season count, matching by air date', async () => {
     stub(drStone, media('Dr. Stone: New World Part 2', 11));
     // Numbered 12-22 and dated a few hours after each episode aired.
     const airTimes = Object.values(drStone.body.episodes).map((e: any) => Date.parse(e.airDateUtc));
@@ -95,9 +96,81 @@ describe('Anilist episode identity (META-1, META-2, META-3, META-4)', () => {
     const result = await new Anilist(provider(episodes)).fetchEpisodesListById('162670');
 
     expect(result.map((e) => e.uniqueId)).toEqual(range(1, 11).map((n) => `162670$ep=${n}`));
-    expect(result.map((e) => e.number)).toEqual(range(12, 22));
+    expect(result.map((e) => e.number)).toEqual(range(1, 11));
+    expect(result.map((e) => e.id)).toEqual(range(12, 22).map((n) => `ep-${n}`));
     // AniSkip numbers episodes per season, as AniDB does: 1-11, not the provider's 12-22.
     expect(result.map((e) => e.aniDbNumber)).toEqual(range(1, 11));
+    expect(result[0]!.title).toBe('The Kingdom of Science`s Counterattack');
+  });
+
+  it('numbers The Apothecary Diaries Season 3 from 1 on a provider that counts on from 49 (AnimePahe)', async () => {
+    const apothecary = apothecaryFixture as Fixture;
+    stub(apothecary, media('Kusuriya no Hitorigoto 3rd Season', 12));
+    // AnimePahe's list on 2026-12-05, in its own date format.
+    const released = [
+      '2026-10-02 16:29:15',
+      '2026-10-09 15:06:30',
+      '2026-10-16 15:06:23',
+      '2026-10-23 15:08:43',
+      '2026-10-30 15:49:17',
+      '2026-11-06 15:39:37',
+      '2026-11-13 15:06:56',
+      '2026-11-20 15:17:21',
+      '2026-11-27 15:22:02',
+      '2026-12-04 15:07:36',
+    ];
+    const episodes = range(49, 58).map((n, i) => ({ id: `s3/${n}`, number: n, title: '', releaseDate: released[i] }));
+
+    const result = await new Anilist(provider(episodes)).fetchEpisodesListById('195516');
+
+    expect(result.map((e) => [e.number, e.uniqueId, e.aniDbNumber, e.absoluteNumber])).toEqual(
+      range(1, 10).map((n) => [n, `195516$ep=${n}`, n, n + 48])
+    );
+    expect(result[0]).toEqual(expect.objectContaining({ id: 's3/49', title: 'Locusts' }));
+  });
+
+  it('numbers an episode released too late to match by date by the rest of the season', async () => {
+    stub(drStone, media('Dr. Stone: New World Part 2', 11));
+    const airTimes = Object.values(drStone.body.episodes).map((e: any) => Date.parse(e.airDateUtc));
+    const hoursLate = (n: number) => (n === 22 ? 72 : 3);
+    const episodes = providerEpisodes(range(12, 22), (n) => ({
+      releaseDate: new Date(airTimes[n - 12]! + hoursLate(n) * 3600_000).toISOString(),
+    }));
+
+    const result = await new Anilist(provider(episodes)).fetchEpisodesListById('162670');
+
+    expect(result[10]).toEqual(
+      expect.objectContaining({ id: 'ep-22', number: 11, uniqueId: '162670$ep=11', title: 'Beyond the New World' })
+    );
+  });
+
+  it('moves a recap within a continued count back with the season, matching it to nothing', async () => {
+    stub(drStone, media('Dr. Stone: New World Part 2', 11));
+    const airTimes = Object.values(drStone.body.episodes).map((e: any) => Date.parse(e.airDateUtc));
+    const episodes = [
+      ...providerEpisodes(range(12, 22), (n) => ({ releaseDate: new Date(airTimes[n - 12]! + 3 * 3600_000).toISOString() })),
+      { id: 'recap', number: 14.5, title: 'Recap', releaseDate: new Date(airTimes[2]! + 3 * 86_400_000).toISOString() },
+    ];
+
+    const result = await new Anilist(provider(episodes)).fetchEpisodesListById('162670');
+
+    expect(result.map((e) => e.uniqueId)).toEqual([...range(1, 11), 3.5].map((n) => `162670$ep=${n}`));
+    expect(result[11]).toEqual(expect.objectContaining({ number: 3.5, title: 'Recap' }));
+    expect(result[11]!.aniDbNumber).toBeUndefined();
+  });
+
+  it('matches a count that overlaps AniDB numbers by air date, not by number', async () => {
+    stub(drStone, media('Dr. Stone: New World Part 2', 11));
+    const airTimes = Object.values(drStone.body.episodes).map((e: any) => Date.parse(e.airDateUtc));
+    const episodes = providerEpisodes(range(5, 15), (n) => ({
+      releaseDate: new Date(airTimes[n - 5]! + 3 * 3600_000).toISOString(),
+    }));
+
+    const result = await new Anilist(provider(episodes)).fetchEpisodesListById('162670');
+
+    expect(result.map((e) => [e.id, e.number, e.uniqueId])).toEqual(
+      range(1, 11).map((n) => [`ep-${n + 4}`, n, `162670$ep=${n}`])
+    );
     expect(result[0]!.title).toBe('The Kingdom of Science`s Counterattack');
   });
 
@@ -186,8 +259,8 @@ describe('Anilist episode identity (META-1, META-2, META-3, META-4)', () => {
     for (const list of [dated, [...dated].reverse()]) {
       stub(doublePremiere, media('Dr. Stone: New World Part 2', 11));
       const result = await new Anilist(provider(list)).fetchEpisodesListById('162670');
-      const byNumber = Object.fromEntries(result.map((e) => [e.number, e.uniqueId]));
-      expect(byNumber).toEqual({ 12: '162670$ep=1', 13: '162670$ep=2' });
+      const byId = Object.fromEntries(result.map((e) => [e.id, [e.number, e.uniqueId]]));
+      expect(byId).toEqual({ 'ep-12': [1, '162670$ep=1'], 'ep-13': [2, '162670$ep=2'] });
       jest.restoreAllMocks();
     }
   });

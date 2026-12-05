@@ -153,6 +153,14 @@ or installed before signing.
   reach it through Metro's inspector (`http://localhost:8081/json/list`), which rejects WebSocket
   clients that don't send `Origin: http://localhost:8081`. Native modules are at
   `globalThis.nativeModuleProxy.Consumet`.
+  - To run the library on the device without the UI (WebView providers such as AnimePahe only
+    work there), find its module in a dev bundle: the entry of `__r.getModules()` whose
+    `verboseName` is `../src/index.tsx`, then `__r(id).META`, `.ANIME`. Start long calls in the
+    background, store the result on `globalThis`, and poll it.
+  - Code given to `debugger-evaluate` is compiled at runtime: write it with plain `function`s and
+    `.then`. An `async` arrow with rest parameters there returned `undefined`.
+  - AniList allows 30 requests a minute at present: don't run node live tests and device checks
+    against it at the same time.
 - **Debugging a registry bundle on the device:** put an instrumented copy into
   `apps/src/registry/local-dist-map.ts`, load it in the Registry tab with Local dist and Run
   unverified, read `adb logcat ReactNativeJS`, then regenerate the map.

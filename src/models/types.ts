@@ -168,13 +168,14 @@ export interface IAnimeEpisode {
 }
 
 /**
- * An episode returned by a meta provider (e.g. `META.Anilist.fetchEpisodesListById`). `number` is
- * always the provider's own number.
+ * An episode returned by a meta provider (e.g. `META.Anilist.fetchEpisodesListById`). `number`
+ * counts from 1 in the season, also when the provider keeps counting from the previous one and
+ * ani.zip shows by how much.
  */
 export interface IMetaAnimeEpisode extends IAnimeEpisode {
   /**
    * Stable key to store watch progress under: `${anilistId}$ep=${n}`, where `n` is the AniDB
-   * episode number from ani.zip when the episode was matched, otherwise the provider's `number`.
+   * episode number from ani.zip when the episode was matched, otherwise `number`.
    */
   uniqueId: string;
   /**

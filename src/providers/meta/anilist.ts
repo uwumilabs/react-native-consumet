@@ -142,6 +142,31 @@ const timeOf = (date: unknown): number | undefined => {
 };
 
 /**
+ * How far ahead of AniDB's numbers the provider's run. AnimePahe keeps counting from the previous
+ * season: The Apothecary Diaries' third season starts at 49 there, 48 ahead. Release dates tell,
+ * since providers release an episode within hours of its airing; a provider without them is taken
+ * at its numbers.
+ * @param byDay ani.zip's regular episodes by the day they aired (days since the epoch)
+ */
+const countOffset = (providerEpisodes: IAnimeEpisode[], byDay: Map<number, AniZipEntry[]>): number => {
+  const votes = new Map<number, number>();
+  for (const episode of providerEpisodes) {
+    const number = toEpisodeNumber(episode.number);
+    const time = timeOf(episode.releaseDate);
+    if (number === undefined || time === undefined) continue;
+    const day = Math.floor(time / DAY_MS);
+    for (const entry of [day - 1, day, day + 1].flatMap((d) => byDay.get(d) ?? [])) {
+      if (Math.abs(time - entry.time!) > DAY_MS) continue;
+      const offset = number - entry.key;
+      votes.set(offset, (votes.get(offset) ?? 0) + 1);
+    }
+  }
+  let best = 0;
+  for (const [offset, count] of votes) if (offset > 0 && count > (votes.get(best) ?? 0)) best = offset;
+  return best;
+};
+
+/**
  * The key apps store watch progress under: `${anilistId}$ep=${aniDbKey ?? number}`. Falls back to
  * the list position only when the provider gave the episode no usable number.
  */
@@ -557,7 +582,8 @@ class Anilist extends AnimeParser {
   /**
    * Overlay ani.zip titles, descriptions, images, and AniDB and TVDB numbers onto the provider's
    * episodes. Only numeric ani.zip keys (AniDB regular episodes) take part, so specials (`S1`,
-   * `O1`…) never land on a regular episode. The provider's `number` is kept as is.
+   * `O1`…) never land on a regular episode. Every `number` counts from 1 in the season, also on a
+   * provider that keeps counting from the previous one.
    */
   private mergeAniZipEpisodes = (animeMetaData: any, providerEpisodes: IAnimeEpisode[]): MergedEpisode[] => {
     const entries: AniZipEntry[] = (
@@ -600,11 +626,17 @@ class Anilist extends AnimeParser {
       return time === undefined || entry.time === undefined ? Infinity : Math.abs(time - entry.time);
     };
 
+    const offset = countOffset(providerEpisodes, byDay);
+    const seasonNumber = (episode: IAnimeEpisode) => {
+      const number = toEpisodeNumber(episode.number);
+      return number === undefined ? undefined : number - offset;
+    };
+
     // 1. By number: ani.zip key N is AniDB episode N. When the provider lists a number twice, the
     // copy released closest to the air date takes it.
     const claimants = new Map<number, number[]>();
     providerEpisodes.forEach((episode, index) => {
-      const number = toEpisodeNumber(episode.number);
+      const number = seasonNumber(episode);
       if (number === undefined || !byKey.has(number)) return;
       const indexes = claimants.get(number);
       if (indexes) indexes.push(index);
@@ -616,8 +648,7 @@ class Anilist extends AnimeParser {
       claim(closest, entry);
     }
 
-    // 2. By release date, within a day either way, for episodes the provider numbers differently
-    // (e.g. continuing the previous season's count). Episodes go in number order and each takes the
+    // 2. By release date, within a day either way. Episodes go in number order and each takes the
     // earliest unused episode aired in that window, so episodes sharing a day keep their order.
     const unmatchedByNumber = providerEpisodes
       .map((episode, index) => ({
@@ -644,7 +675,8 @@ class Anilist extends AnimeParser {
       if (entry) claim(index, entry);
     });
 
-    return providerEpisodes.map((providerEp, index) => {
+    return providerEpisodes.map((original, index) => {
+      const providerEp = offset ? { ...original, number: seasonNumber(original) ?? original.number } : original;
       const entry = matches[index];
       if (!entry) return { episode: providerEp };
       return {

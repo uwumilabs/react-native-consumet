@@ -1,0 +1,282 @@
+{
+  "request": "https://api.ani.zip/mappings?anilist_id=195516",
+  "recordedAt": "2026-12-05",
+  "note": "The Apothecary Diaries Season 3 (airing). AniDB keys 1-12 (TVDB absolute 49-60); specials S1-S8 carry TVDB episodeNumber 52-59. Overviews and mappings trimmed.",
+  "status": 200,
+  "body": {
+    "episodeCount": 12,
+    "specialCount": 8,
+    "episodes": {
+      "1": {
+        "episode": "1",
+        "seasonNumber": 3,
+        "episodeNumber": 1,
+        "absoluteEpisodeNumber": 49,
+        "title": {
+          "ja": "蝗",
+          "en": "Locusts",
+          "x-jat": "Inago"
+        },
+        "airDate": "2026-10-02",
+        "airdate": "2026-10-02",
+        "airDateUtc": "2026-10-02T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/11234777/screencap/6abe27389f17e.jpg"
+      },
+      "2": {
+        "episode": "2",
+        "seasonNumber": 3,
+        "episodeNumber": 2,
+        "absoluteEpisodeNumber": 50,
+        "title": {
+          "ja": "火鼠の皮衣",
+          "en": "Fire Rat`s Cloak",
+          "x-jat": "Hinezumi no Kawagoromo"
+        },
+        "airDate": "2026-10-09",
+        "airdate": "2026-10-09",
+        "airDateUtc": "2026-10-09T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12009011/screencap/6ac7676b19473.jpg"
+      },
+      "3": {
+        "episode": "3",
+        "seasonNumber": 3,
+        "episodeNumber": 3,
+        "absoluteEpisodeNumber": 51,
+        "title": {
+          "ja": "麺麭[パン]がなければ",
+          "en": "Let Them Eat Cake",
+          "x-jat": "Pan ga Nakereba"
+        },
+        "airDate": "2026-10-16",
+        "airdate": "2026-10-16",
+        "airDateUtc": "2026-10-16T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12009012/screencap/6ad09e68d347a.jpg"
+      },
+      "4": {
+        "episode": "4",
+        "seasonNumber": 3,
+        "episodeNumber": 4,
+        "absoluteEpisodeNumber": 52,
+        "title": {
+          "ja": "最後の一冊",
+          "en": "The Last Volume",
+          "x-jat": "Saigo no Issatsu"
+        },
+        "airDate": "2026-10-23",
+        "airdate": "2026-10-23",
+        "airDateUtc": "2026-10-23T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12009013/screencap/6ad9d6b91d5b3.jpg"
+      },
+      "5": {
+        "episode": "5",
+        "seasonNumber": 3,
+        "episodeNumber": 5,
+        "absoluteEpisodeNumber": 53,
+        "title": {
+          "ja": "白蛇仙女",
+          "en": "The White-Snake Immortal",
+          "x-jat": "Hakuja Sennyo"
+        },
+        "airDate": "2026-10-30",
+        "airdate": "2026-10-30",
+        "airDateUtc": "2026-10-30T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12009014/screencap/6ae31f9d09ac1.jpg"
+      },
+      "6": {
+        "episode": "6",
+        "seasonNumber": 3,
+        "episodeNumber": 6,
+        "absoluteEpisodeNumber": 54,
+        "title": {
+          "ja": "紙の村",
+          "en": "The Paper Village",
+          "x-jat": "Kami no Mura"
+        },
+        "airDate": "2026-11-06",
+        "airdate": "2026-11-06",
+        "airDateUtc": "2026-11-06T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12009015/screencap/6aec4aeeb4c12.jpg"
+      },
+      "7": {
+        "episode": "7",
+        "seasonNumber": 3,
+        "episodeNumber": 7,
+        "absoluteEpisodeNumber": 55,
+        "title": {
+          "ja": "賭け",
+          "en": "The Bet",
+          "x-jat": "Kake"
+        },
+        "airDate": "2026-11-13",
+        "airdate": "2026-11-13",
+        "airDateUtc": "2026-11-13T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12009016/screencap/6af58c57cea94.jpg"
+      },
+      "8": {
+        "episode": "8",
+        "seasonNumber": 3,
+        "episodeNumber": 8,
+        "absoluteEpisodeNumber": 56,
+        "title": {
+          "ja": "麻と民間信仰",
+          "en": "Hemp and Folk Religion",
+          "x-jat": "Asa to Minkan Shinkou"
+        },
+        "airDate": "2026-11-20",
+        "airdate": "2026-11-20",
+        "airDateUtc": "2026-11-20T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12009017/screencap/6afebc8db9b1e.jpg"
+      },
+      "9": {
+        "episode": "9",
+        "seasonNumber": 3,
+        "episodeNumber": 9,
+        "absoluteEpisodeNumber": 57,
+        "title": {
+          "ja": "積み重なる問題",
+          "en": "Problems Accumulate",
+          "x-jat": "Tsumikasanaru Mondai"
+        },
+        "airDate": "2026-11-27",
+        "airdate": "2026-11-27",
+        "airDateUtc": "2026-11-27T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12009018/screencap/6b080da0dc619.jpg"
+      },
+      "10": {
+        "episode": "10",
+        "seasonNumber": 3,
+        "episodeNumber": 10,
+        "absoluteEpisodeNumber": 58,
+        "title": {
+          "ja": "西都",
+          "en": "The Western Capital",
+          "x-jat": "Seito"
+        },
+        "airDate": "2026-12-04",
+        "airdate": "2026-12-04",
+        "airDateUtc": "2026-12-04T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12009019/screencap/6b1131891bbe3.jpg"
+      },
+      "11": {
+        "episode": "11",
+        "seasonNumber": 3,
+        "episodeNumber": 11,
+        "absoluteEpisodeNumber": 59,
+        "title": {
+          "en": null
+        },
+        "airDate": "2026-12-11",
+        "airdate": "2026-12-11",
+        "airDateUtc": "2026-12-11T14:00:00Z"
+      },
+      "12": {
+        "episode": "12",
+        "seasonNumber": 3,
+        "episodeNumber": 12,
+        "absoluteEpisodeNumber": 60,
+        "title": {
+          "en": null
+        },
+        "airDate": "2026-12-18",
+        "airdate": "2026-12-18",
+        "airDateUtc": "2026-12-18T14:00:00Z"
+      },
+      "S1": {
+        "episode": "S1",
+        "seasonNumber": 0,
+        "episodeNumber": 52,
+        "title": {
+          "en": "Maomao no Hitorigoto Episode 49"
+        },
+        "airDate": "2026-10-05",
+        "airdate": "2026-10-05",
+        "airDateUtc": "2026-10-05T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12040547/screencap/6ad4e2189116e.jpg"
+      },
+      "S2": {
+        "episode": "S2",
+        "seasonNumber": 0,
+        "episodeNumber": 53,
+        "title": {
+          "en": "Maomao no Hitorigoto Episode 50"
+        },
+        "airDate": "2026-10-12",
+        "airdate": "2026-10-12",
+        "airDateUtc": "2026-10-12T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12040557/screencap/6ad4e296e0481.jpg"
+      },
+      "S3": {
+        "episode": "S3",
+        "seasonNumber": 0,
+        "episodeNumber": 54,
+        "title": {
+          "en": "Maomao no Hitorigoto Episode 51"
+        },
+        "airDate": "2026-10-19",
+        "airdate": "2026-10-19",
+        "airDateUtc": "2026-10-19T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12045512/screencap/6ad7720955700.jpg"
+      },
+      "S4": {
+        "episode": "S4",
+        "seasonNumber": 0,
+        "episodeNumber": 55,
+        "title": {
+          "en": "Maomao no Hitorigoto Episode 52"
+        },
+        "airDate": "2026-10-26",
+        "airdate": "2026-10-26",
+        "airDateUtc": "2026-10-26T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12063994/screencap/6ae489d435a6e.jpg"
+      },
+      "S5": {
+        "episode": "S5",
+        "seasonNumber": 0,
+        "episodeNumber": 56,
+        "title": {
+          "en": "Maomao no Hitorigoto Episode 53"
+        },
+        "airDate": "2026-11-02",
+        "airdate": "2026-11-02",
+        "airDateUtc": "2026-11-02T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12068549/screencap/6ae8876dbddd0.jpg"
+      },
+      "S6": {
+        "episode": "S6",
+        "seasonNumber": 0,
+        "episodeNumber": 57,
+        "title": {
+          "en": "Maomao no Hitorigoto Episode 54"
+        },
+        "airDate": "2026-11-09",
+        "airdate": "2026-11-09",
+        "airDateUtc": "2026-11-09T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12082028/screencap/6af223e56155f.jpg"
+      },
+      "S7": {
+        "episode": "S7",
+        "seasonNumber": 0,
+        "episodeNumber": 58,
+        "title": {
+          "en": "Maomao no Hitorigoto Episode 55"
+        },
+        "airDate": "2026-11-16",
+        "airdate": "2026-11-16",
+        "airDateUtc": "2026-11-16T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12093865/screencap/6afbaead278e0.jpg"
+      },
+      "S8": {
+        "episode": "S8",
+        "seasonNumber": 0,
+        "episodeNumber": 59,
+        "title": {
+          "en": "Maomao no Hitorigoto Episode 56"
+        },
+        "airDate": "2026-11-23",
+        "airdate": "2026-11-23",
+        "airDateUtc": "2026-11-23T14:00:00Z",
+        "image": "https://artworks.thetvdb.com/banners/v4/episode/12106663/screencap/6b049e7393707.jpg"
+      }
+    }
+  }
+}
