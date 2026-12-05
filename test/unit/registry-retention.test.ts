@@ -16,17 +16,23 @@ const entry = (key: string, version: string) => ({
 });
 
 describe('supported releases', () => {
-  it('are every tag in the two most recent minor lines', () => {
-    expect(retention.supportedTags(['v1.4.0', 'v1.5.0', 'v1.5.1', 'v1.6.0', 'v1.6.1'])).toEqual([
-      'v1.5.0',
-      'v1.5.1',
-      'v1.6.0',
-      'v1.6.1',
+  it('are every tag of the two most recent major versions, minors and patches included', () => {
+    expect(retention.supportedTags(['v3.0.1', 'v4.0.0', 'v5.0.0', 'v5.1.0', 'v5.1.1'])).toEqual([
+      'v4.0.0',
+      'v5.0.0',
+      'v5.1.0',
+      'v5.1.1',
     ]);
   });
 
-  it('span a major bump', () => {
-    expect(retention.supportedTags(['v1.8.0', 'v1.9.0', 'v1.9.2', 'v2.0.0'])).toEqual(['v1.9.0', 'v1.9.2', 'v2.0.0']);
+  it('keep the older major while the newer one has many minors', () => {
+    expect(retention.supportedTags(['v1.9.2', 'v2.0.0', 'v2.1.0', 'v2.2.0', 'v2.3.0'])).toEqual([
+      'v1.9.2',
+      'v2.0.0',
+      'v2.1.0',
+      'v2.2.0',
+      'v2.3.0',
+    ]);
   });
 });
 

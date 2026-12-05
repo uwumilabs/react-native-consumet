@@ -3,7 +3,7 @@
  *
  * A version is kept if it is the current version of its entry, the newest version before the
  * current one (for one-line rollbacks), or referenced by a supported release's bundled
- * registry. Supported releases: every stable tag in the two most recent minor lines
+ * registry. Supported releases: every stable tag of the two most recent major versions
  * (see scripts/registry-retention.js).
  *
  * Usage:

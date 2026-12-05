@@ -2,8 +2,8 @@
  * Which published registry files must stay, and what a change may do to them (used by
  * prepare-registry.js --check and prune-registry.js).
  *
- * Supported releases: every stable `vX.Y.Z` tag in the two most recent minor lines (e.g. with
- * v3.0.1 as the latest release, all v3.0.* and v2.0.* tags). Their bundled
+ * Supported releases: every stable `vX.Y.Z` tag of the two most recent major versions (e.g. with
+ * v5.1.0 as the latest release, all v5.* and v4.* tags). Their bundled
  * src/extension-registry.json files decide which published versions must stay downloadable.
  */
 const { execFileSync } = require('child_process');
@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const { repoRoot, REGISTRY_FILE, registryLayout } = require('./registry-paths');
 
-const SUPPORTED_MINOR_LINES = 2;
+const SUPPORTED_MAJORS = 2;
 
 function parseSemver(version) {
   const match = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(version);
@@ -36,11 +36,11 @@ function releaseTags() {
     .sort(compareSemver);
 }
 
-/** Tags of supported releases: all stable tags in the latest SUPPORTED_MINOR_LINES minor lines. */
+/** Tags of supported releases: all stable tags of the latest SUPPORTED_MAJORS major versions. */
 function supportedTags(tags = releaseTags()) {
-  const lines = [...new Set(tags.map((tag) => parseSemver(tag).slice(0, 2).join('.')))];
-  const supportedLines = new Set(lines.slice(-SUPPORTED_MINOR_LINES));
-  return tags.filter((tag) => supportedLines.has(parseSemver(tag).slice(0, 2).join('.')));
+  const majors = [...new Set(tags.map((tag) => parseSemver(tag)[0]))].sort((a, b) => a - b);
+  const supported = new Set(majors.slice(-SUPPORTED_MAJORS));
+  return tags.filter((tag) => supported.has(parseSemver(tag)[0]));
 }
 
 /** The registry bundled at `commit`, or undefined if it has none. Throws if it isn't JSON. */
@@ -225,7 +225,7 @@ function planPrune(currentRegistry, files, supportedRegistries) {
 }
 
 module.exports = {
-  SUPPORTED_MINOR_LINES,
+  SUPPORTED_MAJORS,
   compareSemver,
   releaseTags,
   supportedTags,

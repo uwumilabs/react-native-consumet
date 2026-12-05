@@ -356,7 +356,7 @@ Deleting a published file breaks every app whose registry still points at it: in
 2. It isn't the newest version before the current one, which is kept so a bad release can be rolled back by changing one line.
 3. No supported release's bundled registry references it.
 
-**Supported releases** are every stable `vX.Y.Z` tag in the two most recent minor lines. For example, if the latest release is `v3.0.1`, all `v3.0.*` and `v2.0.*` tags are supported. The rule reads each one's registry with `git show <tag>:src/extension-registry.json`. Releases before `v2.0.0` predate published files, so they don't protect anything; they are not supported.
+**Supported releases** are every stable `vX.Y.Z` tag of the two most recent major versions. For example, if the latest release is `v5.1.0`, all `v5.*` and `v4.*` tags are supported. The rule reads each one's registry with `git show <tag>:src/extension-registry.json`. Releases before `v2.0.0` predate published files, so they don't protect anything; they are not supported.
 
 Don't delete files by hand. `yarn registry:prune` lists what the rule allows deleting, and `yarn registry:prune --delete` removes it. Both need release tags locally (`git fetch --tags`). CI fails if any URL in the current registry or in a supported release's registry points at a file that no longer exists.
 
