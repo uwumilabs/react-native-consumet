@@ -1,5 +1,25 @@
 # Changelog
 
+## [5.1.0](https://github.com/uwumilabs/react-native-consumet/compare/v5.0.0...v5.1.0) (2026-12-05)
+
+### ⚠ BREAKING CHANGES
+
+* **registry:** library versions before 4.0.0 are not supported; their
+registries point at deleted files, so their registry providers and
+extractors no longer download.
+* **meta:** META.Anilist episodes from a provider that continues the
+previous season's count are numbered from 1 in the season, and those ani.zip
+doesn't match use that number in their uniqueId ($ep=11, not $ep=59).
+
+### Bug Fixes
+
+* **anikoto:** move the base url to anikototv.bz ([28a5f86](https://github.com/uwumilabs/react-native-consumet/commit/28a5f863b73c42b1948c74c14ee08eec73985dcf))
+* **meta:** number anilist episodes from 1 when a provider continues the count ([e764e4b](https://github.com/uwumilabs/react-native-consumet/commit/e764e4bcb31d55186a4823fb78666fb4fc614d22))
+
+### Miscellaneous Chores
+
+* **registry:** prune the files only releases before 4.0.0 load ([478065c](https://github.com/uwumilabs/react-native-consumet/commit/478065c8f76d8cf1c2b0a185a252e82499eae3b2))
+
 ## [5.0.0](https://github.com/uwumilabs/react-native-consumet/compare/v4.0.0...v5.0.0) (2026-11-30)
 
 ### ⚠ BREAKING CHANGES
