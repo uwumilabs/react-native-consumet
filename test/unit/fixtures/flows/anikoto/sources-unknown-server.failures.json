@@ -1,20 +1,20 @@
 {
   "value": {
-    "GET https://anikototv.to/ajax/server/list?servers=1191": {
-      "error": "network error: GET https://anikototv.to/ajax/server/list?servers=1191"
+    "GET https://anikototv.bz/ajax/server/list?servers=1191": {
+      "error": "network error: GET https://anikototv.bz/ajax/server/list?servers=1191"
     },
-    "GET https://anikototv.to/ajax/server?get=sub-hd1": {
+    "GET https://anikototv.bz/ajax/server?get=sub-hd1": {
       "error": "Server 'streamtape' not found; available: megaplay-vidstreaming, megaplay-hd-3"
     },
-    "GET https://anikototv.to/ajax/server?get=sub-hd2": "the output of the clean run",
-    "GET https://anikototv.to/ajax/server?get=sub-vid": {
+    "GET https://anikototv.bz/ajax/server?get=sub-hd2": "the output of the clean run",
+    "GET https://anikototv.bz/ajax/server?get=sub-vid": {
       "error": "Server 'streamtape' not found; available: megaplay-hd-1, megaplay-hd-3"
     },
-    "GET https://anikototv.to/ajax/server?get=sub-hd3": {
+    "GET https://anikototv.bz/ajax/server?get=sub-hd3": {
       "error": "Server 'streamtape' not found; available: megaplay-hd-1, megaplay-vidstreaming"
     },
     "*": {
-      "error": "network error: GET https://anikototv.to/ajax/server/list?servers=1191"
+      "error": "network error: GET https://anikototv.bz/ajax/server/list?servers=1191"
     }
   }
 }

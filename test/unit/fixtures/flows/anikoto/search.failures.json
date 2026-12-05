@@ -1,10 +1,10 @@
 {
   "value": {
-    "GET https://anikototv.to/search?keyword=frieren&page=1": {
-      "error": "network error: GET https://anikototv.to/search?keyword=frieren&page=1"
+    "GET https://anikototv.bz/search?keyword=frieren&page=1": {
+      "error": "network error: GET https://anikototv.bz/search?keyword=frieren&page=1"
     },
     "*": {
-      "error": "network error: GET https://anikototv.to/search?keyword=frieren&page=1"
+      "error": "network error: GET https://anikototv.bz/search?keyword=frieren&page=1"
     }
   }
 }

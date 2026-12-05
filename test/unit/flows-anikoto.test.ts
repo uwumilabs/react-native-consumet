@@ -9,7 +9,7 @@ import { describeFlows, pinned, type FlowCase } from './helpers/flow-cases';
 // src/providers/anime/anikoto/create-anikoto.ts and src/extractors/megaplay.ts read.
 // Goldens: RECORD_FLOWS=1 npx jest test/unit/flows-anikoto (from the published bundle).
 
-const BASE = 'https://anikototv.to';
+const BASE = 'https://anikototv.bz';
 const ANIME = 'frieren-beyond-journeys-end-18542';
 const EP = `${ANIME}$episode$1191`;
 const SERVER_LIST = `${BASE}/ajax/server/list?servers=1191`;
@@ -109,7 +109,7 @@ const ROUTES: Route[] = [
   { url: `${BASE}/ajax/episode/list/18542`, reply: { data: EPISODE_LIST } },
   { url: SERVER_LIST, reply: { data: SERVERS } },
   {
-    url: /^https:\/\/anikototv\.to\/ajax\/server\?get=([\w-]+)$/,
+    url: /^https:\/\/anikototv\.bz\/ajax\/server\?get=([\w-]+)$/,
     reply: (request) => ({ data: { status: true, result: { url: EMBEDS[request.url.split('get=')[1]!] } } }),
   },
   {

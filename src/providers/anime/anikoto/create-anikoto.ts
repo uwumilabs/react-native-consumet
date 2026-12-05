@@ -34,13 +34,13 @@ export function createAniKoto(ctx: ProviderContext, customBaseURL?: string) {
   const { MegaPlay } = extractors;
   const { SubOrDub: SubOrDubEnum } = enums;
 
-  const baseUrl = createCustomBaseUrl('https://anikototv.to', customBaseURL);
+  const baseUrl = createCustomBaseUrl('https://anikototv.bz', customBaseURL);
 
   const config: ProviderConfig = {
     name: 'AniKoto',
     languages: 'en',
     classPath: 'ANIME.AniKoto',
-    logo: 'https://anikototv.to/favicon-32x32.png',
+    logo: 'https://anikototv.bz/favicon-32x32.png',
     baseUrl,
     isNSFW: false,
     isWorking: true,

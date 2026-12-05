@@ -1,72 +1,72 @@
 {
   "headers": {
-    "GET https://anikototv.to/ajax/server/list?servers=1191": {
+    "GET https://anikototv.bz/ajax/server/list?servers=1191": {
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
       "x-requested-with": "XMLHttpRequest",
-      "referer": "https://anikototv.to"
+      "referer": "https://anikototv.bz"
     },
-    "GET https://anikototv.to/ajax/server?get=sub-hd1": {
+    "GET https://anikototv.bz/ajax/server?get=sub-hd1": {
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
       "x-requested-with": "XMLHttpRequest",
-      "referer": "https://anikototv.to"
+      "referer": "https://anikototv.bz"
     },
-    "GET https://anikototv.to/ajax/server?get=sub-hd2": {
+    "GET https://anikototv.bz/ajax/server?get=sub-hd2": {
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
       "x-requested-with": "XMLHttpRequest",
-      "referer": "https://anikototv.to"
+      "referer": "https://anikototv.bz"
     },
-    "GET https://anikototv.to/ajax/server?get=sub-vid": {
+    "GET https://anikototv.bz/ajax/server?get=sub-vid": {
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
       "x-requested-with": "XMLHttpRequest",
-      "referer": "https://anikototv.to"
+      "referer": "https://anikototv.bz"
     },
-    "GET https://anikototv.to/ajax/server?get=sub-hd3": {
+    "GET https://anikototv.bz/ajax/server?get=sub-hd3": {
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
       "x-requested-with": "XMLHttpRequest",
-      "referer": "https://anikototv.to"
+      "referer": "https://anikototv.bz"
     }
   },
   "clean": [
-    "GET https://anikototv.to/ajax/server/list?servers=1191",
-    "GET https://anikototv.to/ajax/server?get=sub-hd1",
-    "GET https://anikototv.to/ajax/server?get=sub-hd2",
-    "GET https://anikototv.to/ajax/server?get=sub-vid",
-    "GET https://anikototv.to/ajax/server?get=sub-hd3"
+    "GET https://anikototv.bz/ajax/server/list?servers=1191",
+    "GET https://anikototv.bz/ajax/server?get=sub-hd1",
+    "GET https://anikototv.bz/ajax/server?get=sub-hd2",
+    "GET https://anikototv.bz/ajax/server?get=sub-vid",
+    "GET https://anikototv.bz/ajax/server?get=sub-hd3"
   ],
   "failures": {
-    "GET https://anikototv.to/ajax/server/list?servers=1191": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191"
+    "GET https://anikototv.bz/ajax/server/list?servers=1191": [
+      "GET https://anikototv.bz/ajax/server/list?servers=1191"
     ],
-    "GET https://anikototv.to/ajax/server?get=sub-hd1": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191",
-      "GET https://anikototv.to/ajax/server?get=sub-hd1",
-      "GET https://anikototv.to/ajax/server?get=sub-hd2",
-      "GET https://anikototv.to/ajax/server?get=sub-vid",
-      "GET https://anikototv.to/ajax/server?get=sub-hd3"
+    "GET https://anikototv.bz/ajax/server?get=sub-hd1": [
+      "GET https://anikototv.bz/ajax/server/list?servers=1191",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd1",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd2",
+      "GET https://anikototv.bz/ajax/server?get=sub-vid",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd3"
     ],
-    "GET https://anikototv.to/ajax/server?get=sub-hd2": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191",
-      "GET https://anikototv.to/ajax/server?get=sub-hd1",
-      "GET https://anikototv.to/ajax/server?get=sub-hd2",
-      "GET https://anikototv.to/ajax/server?get=sub-vid",
-      "GET https://anikototv.to/ajax/server?get=sub-hd3"
+    "GET https://anikototv.bz/ajax/server?get=sub-hd2": [
+      "GET https://anikototv.bz/ajax/server/list?servers=1191",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd1",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd2",
+      "GET https://anikototv.bz/ajax/server?get=sub-vid",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd3"
     ],
-    "GET https://anikototv.to/ajax/server?get=sub-vid": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191",
-      "GET https://anikototv.to/ajax/server?get=sub-hd1",
-      "GET https://anikototv.to/ajax/server?get=sub-hd2",
-      "GET https://anikototv.to/ajax/server?get=sub-vid",
-      "GET https://anikototv.to/ajax/server?get=sub-hd3"
+    "GET https://anikototv.bz/ajax/server?get=sub-vid": [
+      "GET https://anikototv.bz/ajax/server/list?servers=1191",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd1",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd2",
+      "GET https://anikototv.bz/ajax/server?get=sub-vid",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd3"
     ],
-    "GET https://anikototv.to/ajax/server?get=sub-hd3": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191",
-      "GET https://anikototv.to/ajax/server?get=sub-hd1",
-      "GET https://anikototv.to/ajax/server?get=sub-hd2",
-      "GET https://anikototv.to/ajax/server?get=sub-vid",
-      "GET https://anikototv.to/ajax/server?get=sub-hd3"
+    "GET https://anikototv.bz/ajax/server?get=sub-hd3": [
+      "GET https://anikototv.bz/ajax/server/list?servers=1191",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd1",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd2",
+      "GET https://anikototv.bz/ajax/server?get=sub-vid",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd3"
     ],
     "*": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191"
+      "GET https://anikototv.bz/ajax/server/list?servers=1191"
     ]
   }
 }

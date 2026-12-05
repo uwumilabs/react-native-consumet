@@ -88,17 +88,17 @@
       "id": "anikoto",
       "name": "AniKoto",
       "description": "High-quality anime streaming from AniKoto with multiple servers and subtitles",
-      "version": "1.2.4",
+      "version": "1.2.5",
       "minContextVersion": 1,
       "author": {
         "name": "RNConsumet Team",
         "url": "https://github.com/uwumilabs"
       },
       "category": "anime",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/anikoto/1.2.4.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/anikoto/1.2.5.js",
       "factoryName": "createAniKoto",
-      "baseUrl": "https://anikototv.to",
-      "logo": "https://anikototv.to/favicon-32x32.png",
+      "baseUrl": "https://anikototv.bz",
+      "logo": "https://anikototv.bz/favicon-32x32.png",
       "languages": [
         "en"
       ],
@@ -113,7 +113,7 @@
       "dubbed": true,
       "isSourceEmbed": true,
       "haveMultiServers": true,
-      "sha256": "959fd9e70f3270ff84e1c925d58a55df1894c46a8546cfb969734f4032cf8cad",
+      "sha256": "e09e9ce9b989505cbddc035f7c7e4982eca936c8a43c1ebab3120a867ab6ca56",
       "distFile": "dist/bundles/providers/anime/anikoto/create-anikoto.js"
     },
     {

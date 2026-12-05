@@ -1,33 +1,33 @@
 {
   "headers": {
-    "GET https://anikototv.to/ajax/server/list?servers=1191": {
+    "GET https://anikototv.bz/ajax/server/list?servers=1191": {
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
       "x-requested-with": "XMLHttpRequest",
-      "referer": "https://anikototv.to"
+      "referer": "https://anikototv.bz"
     },
-    "GET https://anikototv.to/ajax/server?get=sub-hd1": {
+    "GET https://anikototv.bz/ajax/server?get=sub-hd1": {
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
       "x-requested-with": "XMLHttpRequest",
-      "referer": "https://anikototv.to"
+      "referer": "https://anikototv.bz"
     },
-    "GET https://anikototv.to/ajax/server?get=sub-hd2": {
+    "GET https://anikototv.bz/ajax/server?get=sub-hd2": {
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
       "x-requested-with": "XMLHttpRequest",
-      "referer": "https://anikototv.to"
+      "referer": "https://anikototv.bz"
     },
-    "GET https://anikototv.to/ajax/server?get=sub-vid": {
+    "GET https://anikototv.bz/ajax/server?get=sub-vid": {
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
       "x-requested-with": "XMLHttpRequest",
-      "referer": "https://anikototv.to"
+      "referer": "https://anikototv.bz"
     },
-    "GET https://anikototv.to/ajax/server?get=sub-hd3": {
+    "GET https://anikototv.bz/ajax/server?get=sub-hd3": {
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
       "x-requested-with": "XMLHttpRequest",
-      "referer": "https://anikototv.to"
+      "referer": "https://anikototv.bz"
     },
     "GET https://megaplay.buzz/stream/s-2/1191/sub": {
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
-      "referer": "https://anikototv.to",
+      "referer": "https://anikototv.bz",
       "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
     },
     "GET https://megaplay.buzz/stream/getSources?id=9001": {
@@ -52,7 +52,7 @@
     },
     "GET https://megaplay.buzz/stream/s-3/1191/sub": {
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
-      "referer": "https://anikototv.to",
+      "referer": "https://anikototv.bz",
       "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
     },
     "GET https://megaplay.buzz/stream/getSources?id=9002": {
@@ -77,106 +77,106 @@
     }
   },
   "clean": [
-    "GET https://anikototv.to/ajax/server/list?servers=1191",
-    "GET https://anikototv.to/ajax/server?get=sub-hd1",
-    "GET https://anikototv.to/ajax/server?get=sub-hd2",
-    "GET https://anikototv.to/ajax/server?get=sub-vid",
-    "GET https://anikototv.to/ajax/server?get=sub-hd3",
+    "GET https://anikototv.bz/ajax/server/list?servers=1191",
+    "GET https://anikototv.bz/ajax/server?get=sub-hd1",
+    "GET https://anikototv.bz/ajax/server?get=sub-hd2",
+    "GET https://anikototv.bz/ajax/server?get=sub-vid",
+    "GET https://anikototv.bz/ajax/server?get=sub-hd3",
     "GET https://megaplay.buzz/stream/s-2/1191/sub",
     "GET https://megaplay.buzz/stream/getSources?id=9001",
     "GET https://megaplay.buzz/stream/getSourcesNew?id=9001",
     "GET https://cdn.megap.test/anime/9001/master.m3u8"
   ],
   "failures": {
-    "GET https://anikototv.to/ajax/server/list?servers=1191": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191"
+    "GET https://anikototv.bz/ajax/server/list?servers=1191": [
+      "GET https://anikototv.bz/ajax/server/list?servers=1191"
     ],
-    "GET https://anikototv.to/ajax/server?get=sub-hd1": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191",
-      "GET https://anikototv.to/ajax/server?get=sub-hd1",
-      "GET https://anikototv.to/ajax/server?get=sub-hd2",
-      "GET https://anikototv.to/ajax/server?get=sub-vid",
-      "GET https://anikototv.to/ajax/server?get=sub-hd3",
+    "GET https://anikototv.bz/ajax/server?get=sub-hd1": [
+      "GET https://anikototv.bz/ajax/server/list?servers=1191",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd1",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd2",
+      "GET https://anikototv.bz/ajax/server?get=sub-vid",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd3",
       "GET https://megaplay.buzz/stream/s-3/1191/sub",
       "GET https://megaplay.buzz/stream/getSources?id=9002",
       "GET https://megaplay.buzz/stream/getSourcesNew?id=9002",
       "GET https://cdn.megap.test/anime/9002/master.m3u8"
     ],
-    "GET https://anikototv.to/ajax/server?get=sub-hd2": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191",
-      "GET https://anikototv.to/ajax/server?get=sub-hd1",
-      "GET https://anikototv.to/ajax/server?get=sub-hd2",
-      "GET https://anikototv.to/ajax/server?get=sub-vid",
-      "GET https://anikototv.to/ajax/server?get=sub-hd3",
+    "GET https://anikototv.bz/ajax/server?get=sub-hd2": [
+      "GET https://anikototv.bz/ajax/server/list?servers=1191",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd1",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd2",
+      "GET https://anikototv.bz/ajax/server?get=sub-vid",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd3",
       "GET https://megaplay.buzz/stream/s-2/1191/sub",
       "GET https://megaplay.buzz/stream/getSources?id=9001",
       "GET https://megaplay.buzz/stream/getSourcesNew?id=9001",
       "GET https://cdn.megap.test/anime/9001/master.m3u8"
     ],
-    "GET https://anikototv.to/ajax/server?get=sub-vid": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191",
-      "GET https://anikototv.to/ajax/server?get=sub-hd1",
-      "GET https://anikototv.to/ajax/server?get=sub-hd2",
-      "GET https://anikototv.to/ajax/server?get=sub-vid",
-      "GET https://anikototv.to/ajax/server?get=sub-hd3",
+    "GET https://anikototv.bz/ajax/server?get=sub-vid": [
+      "GET https://anikototv.bz/ajax/server/list?servers=1191",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd1",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd2",
+      "GET https://anikototv.bz/ajax/server?get=sub-vid",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd3",
       "GET https://megaplay.buzz/stream/s-2/1191/sub",
       "GET https://megaplay.buzz/stream/getSources?id=9001",
       "GET https://megaplay.buzz/stream/getSourcesNew?id=9001",
       "GET https://cdn.megap.test/anime/9001/master.m3u8"
     ],
-    "GET https://anikototv.to/ajax/server?get=sub-hd3": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191",
-      "GET https://anikototv.to/ajax/server?get=sub-hd1",
-      "GET https://anikototv.to/ajax/server?get=sub-hd2",
-      "GET https://anikototv.to/ajax/server?get=sub-vid",
-      "GET https://anikototv.to/ajax/server?get=sub-hd3",
+    "GET https://anikototv.bz/ajax/server?get=sub-hd3": [
+      "GET https://anikototv.bz/ajax/server/list?servers=1191",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd1",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd2",
+      "GET https://anikototv.bz/ajax/server?get=sub-vid",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd3",
       "GET https://megaplay.buzz/stream/s-2/1191/sub",
       "GET https://megaplay.buzz/stream/getSources?id=9001",
       "GET https://megaplay.buzz/stream/getSourcesNew?id=9001",
       "GET https://cdn.megap.test/anime/9001/master.m3u8"
     ],
     "GET https://megaplay.buzz/stream/s-2/1191/sub": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191",
-      "GET https://anikototv.to/ajax/server?get=sub-hd1",
-      "GET https://anikototv.to/ajax/server?get=sub-hd2",
-      "GET https://anikototv.to/ajax/server?get=sub-vid",
-      "GET https://anikototv.to/ajax/server?get=sub-hd3",
+      "GET https://anikototv.bz/ajax/server/list?servers=1191",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd1",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd2",
+      "GET https://anikototv.bz/ajax/server?get=sub-vid",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd3",
       "GET https://megaplay.buzz/stream/s-2/1191/sub"
     ],
     "GET https://megaplay.buzz/stream/getSources?id=9001": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191",
-      "GET https://anikototv.to/ajax/server?get=sub-hd1",
-      "GET https://anikototv.to/ajax/server?get=sub-hd2",
-      "GET https://anikototv.to/ajax/server?get=sub-vid",
-      "GET https://anikototv.to/ajax/server?get=sub-hd3",
+      "GET https://anikototv.bz/ajax/server/list?servers=1191",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd1",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd2",
+      "GET https://anikototv.bz/ajax/server?get=sub-vid",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd3",
       "GET https://megaplay.buzz/stream/s-2/1191/sub",
       "GET https://megaplay.buzz/stream/getSources?id=9001",
       "GET https://megaplay.buzz/stream/getSourcesNew?id=9001"
     ],
     "GET https://megaplay.buzz/stream/getSourcesNew?id=9001": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191",
-      "GET https://anikototv.to/ajax/server?get=sub-hd1",
-      "GET https://anikototv.to/ajax/server?get=sub-hd2",
-      "GET https://anikototv.to/ajax/server?get=sub-vid",
-      "GET https://anikototv.to/ajax/server?get=sub-hd3",
+      "GET https://anikototv.bz/ajax/server/list?servers=1191",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd1",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd2",
+      "GET https://anikototv.bz/ajax/server?get=sub-vid",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd3",
       "GET https://megaplay.buzz/stream/s-2/1191/sub",
       "GET https://megaplay.buzz/stream/getSources?id=9001",
       "GET https://megaplay.buzz/stream/getSourcesNew?id=9001",
       "GET https://cdn.megap.test/anime/9001/master.m3u8"
     ],
     "GET https://cdn.megap.test/anime/9001/master.m3u8": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191",
-      "GET https://anikototv.to/ajax/server?get=sub-hd1",
-      "GET https://anikototv.to/ajax/server?get=sub-hd2",
-      "GET https://anikototv.to/ajax/server?get=sub-vid",
-      "GET https://anikototv.to/ajax/server?get=sub-hd3",
+      "GET https://anikototv.bz/ajax/server/list?servers=1191",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd1",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd2",
+      "GET https://anikototv.bz/ajax/server?get=sub-vid",
+      "GET https://anikototv.bz/ajax/server?get=sub-hd3",
       "GET https://megaplay.buzz/stream/s-2/1191/sub",
       "GET https://megaplay.buzz/stream/getSources?id=9001",
       "GET https://megaplay.buzz/stream/getSourcesNew?id=9001",
       "GET https://cdn.megap.test/anime/9001/master.m3u8"
     ],
     "*": [
-      "GET https://anikototv.to/ajax/server/list?servers=1191"
+      "GET https://anikototv.bz/ajax/server/list?servers=1191"
     ]
   }
 }
