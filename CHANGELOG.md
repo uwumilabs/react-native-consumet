@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.2.0](https://github.com/uwumilabs/react-native-consumet/compare/v5.1.0...v5.2.0) (2026-12-05)
+
+### Bug Fixes
+
+* **registry:** date an extension's update when a new version is published ([1f2167b](https://github.com/uwumilabs/react-native-consumet/commit/1f2167b02a691fa3732558f343c37c82c581639f))
+
 ## [5.1.0](https://github.com/uwumilabs/react-native-consumet/compare/v5.0.0...v5.1.0) (2026-12-05)
 
 ### ⚠ BREAKING CHANGES
