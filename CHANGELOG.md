@@ -1,5 +1,11 @@
 # Changelog
 
+## [5.3.0](https://github.com/uwumilabs/react-native-consumet/compare/v5.2.0...v5.3.0) (2026-12-07)
+
+### Features
+
+* publish manga sources to the registry and add a provider-free core entry ([146b7a2](https://github.com/uwumilabs/react-native-consumet/commit/146b7a2002319e9bdbedc3362002cbc6ad202da8))
+
 ## [5.2.0](https://github.com/uwumilabs/react-native-consumet/compare/v5.1.0...v5.2.0) (2026-12-05)
 
 ### Bug Fixes
