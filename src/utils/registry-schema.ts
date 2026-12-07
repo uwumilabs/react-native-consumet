@@ -3,6 +3,7 @@ import type {
   ExtensionRegistryData,
   ExtractorInfo,
   ProviderType,
+  RegistryRepository,
 } from '../models/extension-manifest';
 
 // No runtime imports: the registry scripts (scripts/registry-paths.js) require the built file
@@ -168,6 +169,18 @@ const EXTRACTOR_RULES: Record<string, Rule> = {
   distFile: text.optional,
 };
 
+const publicKeys = rule(
+  'a non-empty array of 64-character hex ed25519 public keys',
+  (v) => Array.isArray(v) && v.length > 0 && v.every((key) => typeof key === 'string' && /^[0-9a-f]{64}$/i.test(key))
+);
+
+const REPOSITORY_RULES: Record<string, Rule> = {
+  name: nonEmpty.required,
+  author: author.required,
+  website: text.optional,
+  publicKeys: publicKeys.required,
+};
+
 // An entry this library can't run is only checked for what's needed to find and refuse it (server
 // names resolve through extractor aliases): it may use fields or values added after this version.
 const INCOMPATIBLE_EXTENSION_RULES: Record<string, Rule> = { id: id.required };
@@ -289,6 +302,17 @@ export function validateRegistry(registry: unknown): ExtensionRegistryData & { s
   }
 
   const issues: string[] = [];
+  const { repo } = registry;
+  if (repo !== undefined) {
+    if (!isObject(repo)) issues.push(`repo: must be an object (${received(repo)})`);
+    else {
+      for (const [name, { required, check, expected }] of Object.entries(REPOSITORY_RULES)) {
+        const value = repo[name];
+        if (value === undefined ? required : !check(value))
+          issues.push(`repo: ${name} must be ${expected} (${received(value)})`);
+      }
+    }
+  }
   checkEntries(issues, registry.extensions, 'extensions', EXTENSION_RULES, INCOMPATIBLE_EXTENSION_RULES);
   checkEntries(issues, registry.extractors, 'extractors', EXTRACTOR_RULES, INCOMPATIBLE_EXTRACTOR_RULES);
   if (issues.length) {
@@ -300,6 +324,7 @@ export function validateRegistry(registry: unknown): ExtensionRegistryData & { s
 
   return {
     schemaVersion,
+    ...(repo === undefined ? {} : { repo: repo as unknown as RegistryRepository }),
     extensions: registry.extensions as ExtensionManifest[],
     extractors: registry.extractors as ExtractorInfo[],
   };

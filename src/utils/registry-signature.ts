@@ -1,5 +1,5 @@
 import { ed25519 } from '@noble/curves/ed25519';
-import type { ExtensionRegistryData } from '../models/extension-manifest';
+import type { ExtensionRegistryData, RegistryRepository } from '../models/extension-manifest';
 import signingKeys from '../registry-signing-keys.json';
 import { RegistryError, validateRegistry } from './registry-schema';
 import { parseSignatureLines, publicKeyHex } from './registry-signature-format';
@@ -29,7 +29,11 @@ export type RegistrySignatureErrorCode =
   /** The signature file isn't 1 to MAX_REGISTRY_SIGNATURES lines of 128-character hex */
   | 'MALFORMED_SIGNATURE'
   /** No signature verifies: the registry changed after signing, or a key this app doesn't trust signed it */
-  | 'SIGNATURE_MISMATCH';
+  | 'SIGNATURE_MISMATCH'
+  /** A registry added as a repository names no signing keys (`repo.publicKeys`) */
+  | 'NO_REPOSITORY_KEYS'
+  /** A repository's registry is signed only by keys the app hasn't pinned, though it verifies under its own */
+  | 'KEY_CHANGED';
 
 /** Thrown when a downloaded registry can't be verified. Never means the registry is usable. */
 export class RegistrySignatureError extends Error {
@@ -147,6 +151,94 @@ export function verifyRegistrySignature(
   );
 }
 
+function parseRegistryJson(registryText: string): ExtensionRegistryData & { schemaVersion: number } {
+  let registry: unknown;
+  try {
+    registry = JSON.parse(registryText);
+  } catch (error) {
+    const issue = `registry: not valid JSON (${error instanceof Error ? error.message : String(error)})`;
+    throw new RegistryError('INVALID_REGISTRY', `Invalid extension registry: ${issue}`, { issues: [issue] });
+  }
+  return validateRegistry(registry);
+}
+
+export interface RepositoryOptions {
+  /** The keys the app pinned when the user added the repository; leave out only to add it */
+  pinnedKeys?: readonly string[];
+}
+
+export interface ParsedRepository {
+  registry: ExtensionRegistryData & { schemaVersion: number; repo: RegistryRepository };
+  repo: RegistryRepository;
+  /** The key that verified the file */
+  signedBy: string;
+  /** The keys to pin from now on, lowercase: the verified file's `repo.publicKeys` */
+  keys: string[];
+}
+
+/**
+ * Verify, parse and validate a registry the user added by URL, as a repository with its own keys.
+ *
+ * Adding it (no `pinnedKeys`): the file must name its signing keys in `repo.publicKeys` and verify
+ * under one of them. That proves only that the file and its signature belong together, so show the
+ * user `repo` and the key before trusting it, then pin `keys`.
+ *
+ * Later (`pinnedKeys`): the file must verify under a pinned key. It can then rotate the keys: pin the
+ * `keys` it returns, which a file signed with both the old and the new key (one signature line each)
+ * lists while the change rolls out.
+ *
+ * @throws RegistrySignatureError `NO_REPOSITORY_KEYS` when the file names no keys, `KEY_CHANGED`
+ *   when it verifies only under keys the app hasn't pinned, or any verifyRegistrySignature error
+ * @throws RegistryError when the file isn't valid JSON or fails validateRegistry
+ */
+export function parseRepository(
+  registryText: string,
+  signature: string,
+  options: RepositoryOptions = {}
+): ParsedRepository {
+  // Parsed before it's verified only to read the keys it names; nothing from it is used unverified
+  const registry = parseRegistryJson(registryText);
+  const { repo } = registry;
+  if (!repo) {
+    throw new RegistrySignatureError(
+      'NO_REPOSITORY_KEYS',
+      "This registry names no signing keys (repo.publicKeys), so it can't be added as a repository."
+    );
+  }
+
+  // Pinned keys, once given, are the only ones: an empty list fails rather than trusting the file's own again
+  const pinned = options.pinnedKeys;
+  let signedBy: string;
+  try {
+    signedBy = verifyRegistrySignature(registryText, signature, pinned ?? repo.publicKeys);
+  } catch (error) {
+    if (pinned && error instanceof RegistrySignatureError && error.code === 'SIGNATURE_MISMATCH') {
+      let selfSigned = false;
+      try {
+        verifyRegistrySignature(registryText, signature, repo.publicKeys);
+        selfSigned = true;
+      } catch {
+        selfSigned = false;
+      }
+      if (selfSigned) {
+        throw new RegistrySignatureError(
+          'KEY_CHANGED',
+          `The ${repo.name} repository is now signed with a key this app hasn't pinned. Keep using the ` +
+            'version you have, and add the repository again only if its publisher says the key changed.'
+        );
+      }
+    }
+    throw error;
+  }
+
+  return {
+    registry: registry as ParsedRepository['registry'],
+    repo,
+    signedBy,
+    keys: repo.publicKeys.map((key) => key.toLowerCase()),
+  };
+}
+
 /**
  * Verify a downloaded registry, then parse and validate it (validateRegistry). This is the safe
  * way to turn a downloaded registry into one the managers can use.
@@ -162,13 +254,5 @@ export function parseSignedRegistry(
   options: RegistrySignatureOptions = {}
 ): ExtensionRegistryData & { schemaVersion: number } {
   verifyRegistrySignature(registryText, signature, options.publicKeys);
-
-  let registry: unknown;
-  try {
-    registry = JSON.parse(registryText);
-  } catch (error) {
-    const issue = `registry: not valid JSON (${error instanceof Error ? error.message : String(error)})`;
-    throw new RegistryError('INVALID_REGISTRY', `Invalid extension registry: ${issue}`, { issues: [issue] });
-  }
-  return validateRegistry(registry);
+  return parseRegistryJson(registryText);
 }

@@ -7,7 +7,12 @@ import registry from '../../src/extension-registry.json';
 
 const srcDir = path.join(__dirname, '../../src');
 
-/** The source of a bundle and of every module it inlines (its relative imports, apart from src/models). */
+// Not inlined: bundles require these from the app's library (scripts/build-extensions.js)
+const RUNTIME_MODULES = ['models', 'utils/create-provider-context', 'utils/create-extractor-context'].map((rel) =>
+  path.join(srcDir, rel)
+);
+
+/** The source of a bundle and of every module it inlines: its relative imports, apart from the runtime modules. */
 function bundledSource(file: string, seen = new Set<string>()): string {
   if (seen.has(file)) return '';
   seen.add(file);
@@ -16,7 +21,7 @@ function bundledSource(file: string, seen = new Set<string>()): string {
   return [
     code,
     ...imports
-      .filter((target) => !target.startsWith(path.join(srcDir, 'models')))
+      .filter((target) => !RUNTIME_MODULES.some((runtime) => target.startsWith(runtime)))
       .map((target) => [`${target}.ts`, path.join(target, 'index.ts')].find((candidate) => fs.existsSync(candidate)))
       .filter((target): target is string => Boolean(target))
       .map((target) => bundledSource(target, seen)),

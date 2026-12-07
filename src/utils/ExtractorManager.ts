@@ -217,9 +217,9 @@ export class ExtractorManager {
 
 // Hosts providers name servers after that aren't extractors (`fastdl`, `netmirror-netflix`).
 const HOST_NAMES = ['FastDL', 'FilePress', 'NetMirror'];
-const DISPLAY_NAMES = new Map(
-  [...Object.keys(defaultExtractors), ...HOST_NAMES].map((name): [string, string] => [name.toLowerCase(), name])
-);
+// Read per call: the root entry adds the bundled extractors after this module loads
+const displayName = (prefix: string): string | undefined =>
+  [...Object.keys(defaultExtractors), ...HOST_NAMES].find((name) => name.toLowerCase() === prefix.toLowerCase());
 const ACRONYMS = new Set(['hd', 'sd', 'fhd', 'uhd', 'hq', 'cf']);
 
 const capitalize = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
@@ -246,7 +246,7 @@ export function serverDisplayName(name: string, label?: string): string {
   const [prefix = '', ...rest] = String(name ?? '')
     .trim()
     .split('-');
-  const host = DISPLAY_NAMES.get(prefix.toLowerCase()) ?? capitalize(prefix);
+  const host = displayName(prefix) ?? capitalize(prefix);
   const shownLabel =
     (typeof label === 'string' ? label.replace(/\s+/g, ' ').trim() : '') || labelFromSlug(rest.join('-'));
   if (!host) return shownLabel;

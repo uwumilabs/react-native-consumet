@@ -290,3 +290,8 @@ async function inBatches<T>(items: T[], size: number, task: (item: T) => Promise
     await Promise.all(items.slice(start, start + size).map((item) => task(item)));
   }
 }
+
+/** The registry factory: the source on the context the app's ProviderManager gives it */
+export function createMangaHere(ctx: ProviderContext) {
+  return new MangaHere(ctx);
+}

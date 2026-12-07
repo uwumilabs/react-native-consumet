@@ -173,3 +173,8 @@ export class MangaPill extends MangaParser {
     return href?.split('/manga/')[1] || undefined;
   }
 }
+
+/** The registry factory: the source on the context the app's ProviderManager gives it */
+export function createMangaPill(ctx: ProviderContext) {
+  return new MangaPill(ctx);
+}

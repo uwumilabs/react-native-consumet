@@ -67,6 +67,8 @@ or installed before signing.
 - Then `yarn build:registry` (or the hook) publishes `registry/<extensions|extractors>/<key>/<version>.js`
   and rewrites `apps/src/registry/local-dist-map.ts`; commit both. A version published only in your
   working tree (never committed) can be deleted and published again.
+- The registry's `repo` header lists its signing keys, written by `prepare-registry` from `src/registry-signing-keys.json` (`--check` reports drift), so apps that add it as a repository pin them (`parseRepository`). Don't edit `repo.publicKeys` by hand.
+- `react-native-consumet/core` (`src/core.ts`) must stay free of provider and extractor code (`test/unit/core-entry.test.ts` checks): the library's defaults (bundled extractors, `META`'s AniKoto, MangaDex and NetflixMirror) are added by the root entry and `src/providers/meta/index.ts`, and `jest.setup.js` adds the extractors for tests. A new export shared by both entries goes in `core.ts`.
 - Publishing a new extension version sets its `lastUpdated` (the "updated <date>" apps show), so
   don't edit it by hand.
 - Run `npx lint-staged` before building and bumping, because lint-staged rewrites staged sources.

@@ -22,6 +22,16 @@
         "default": "./lib/commonjs/index.js"
       }
     },
+    "./core": {
+      "import": {
+        "types": "./lib/typescript/module/src/core.d.ts",
+        "default": "./lib/module/core.js"
+      },
+      "require": {
+        "types": "./lib/typescript/commonjs/src/core.d.ts",
+        "default": "./lib/commonjs/core.js"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [

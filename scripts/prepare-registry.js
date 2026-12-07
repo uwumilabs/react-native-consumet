@@ -6,7 +6,8 @@
  *
  * A published file is never overwritten: if an entry's build output (`distFile`) changed but its
  * `version` is already published with different content, this exits with an error asking for a
- * version bump. That keeps what every published registry entry serves stable (REG-1). An extension
+ * version bump. That keeps what every published registry entry serves stable (REG-1). It sets the
+ * repository header's `publicKeys` to the keys in src/registry-signing-keys.json. An extension
  * whose new version it publishes gets `lastUpdated` set to now, the update date apps show. Then it
  * writes the example app's local dist map (apps/scripts/generate-local-dist.js) from the bundles.
  *
@@ -36,6 +37,7 @@ const path = require('path');
 const {
   repoRoot,
   REGISTRY_FILE,
+  SIGNING_KEYS_FILE,
   librarySource,
   readRegistry,
   registryLayout,
@@ -150,6 +152,18 @@ function publish(kind, entry) {
 
 const registry = readRegistry();
 for (const kind of layout.kinds) registry[kind] = registry[kind].map((entry) => publish(kind, entry));
+
+// The repository header names the keys that sign the registry, so apps that add it as a repository
+// pin them and follow a rotation (parseRepository). They come from the key list, never by hand.
+if (registry.repo) {
+  const signingKeys = JSON.parse(fs.readFileSync(path.join(repoRoot, SIGNING_KEYS_FILE), 'utf8')).map(
+    (entry) => entry.publicKey
+  );
+  if (!checkOnly) registry.repo = { ...registry.repo, publicKeys: signingKeys };
+  else if (JSON.stringify(registry.repo.publicKeys) !== JSON.stringify(signingKeys)) {
+    problems.push(`repo.publicKeys differs from ${SIGNING_KEYS_FILE} (run node scripts/prepare-registry.js)`);
+  }
+}
 
 // Check the result against the library's own registry schema (REG-4), after publishing filled in
 // main and sha256.

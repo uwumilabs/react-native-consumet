@@ -72,7 +72,7 @@ const isoDate = (unixSeconds: number | null | undefined): string | undefined =>
  * is a Next.js app: every page's data comes as JSON from `/_next/data/<buildId>/<page>.json`.
  */
 export class FlameScans extends MangaParser {
-  override readonly name = 'FlameComics';
+  override readonly name = 'Flame Comics';
   protected override baseUrl = 'https://flamecomics.xyz';
   protected override logo = 'https://flamecomics.xyz/og-default.png';
   protected override classPath = 'MANGA.FlameScans';
@@ -219,4 +219,9 @@ export class FlameScans extends MangaParser {
     }
     return this.buildIdRequest;
   }
+}
+
+/** The registry factory: the source on the context the app's ProviderManager gives it */
+export function createFlameScans(ctx: ProviderContext) {
+  return new FlameScans(ctx);
 }

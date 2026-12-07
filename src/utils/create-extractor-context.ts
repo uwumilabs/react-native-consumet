@@ -2,7 +2,7 @@ import axios, { type AxiosInstance } from 'axios';
 import { load, type CheerioAPI } from 'cheerio';
 import CryptoJS from 'crypto-js';
 import type { ExtractorContext } from '../models';
-import * as BundledExtractors from '../extractors';
+import type * as BundledExtractors from '../extractors';
 import { nativeMethods } from '../NativeConsumet';
 import { USER_AGENT } from './constants';
 import { PolyURL, PolyURLSearchParams } from './url-polyfill';
@@ -42,7 +42,12 @@ export function createExtractorContext(config: ExtractorContextConfig = {}): Ext
 }
 
 /** The extractors the library bundles, by name. */
-export const defaultExtractors: typeof BundledExtractors = { ...BundledExtractors };
+/**
+ * The library's own extractors, the fallback when a registry has no usable version of one. The root
+ * entry (`react-native-consumet`) adds them as it loads; `react-native-consumet/core` leaves this
+ * empty, so only registry code runs there.
+ */
+export const defaultExtractors = {} as typeof BundledExtractors;
 
 /** `createExtractorContext()`: the library's axios, cheerio and user agent. */
 export const defaultExtractorContext: ExtractorContext = createExtractorContext();

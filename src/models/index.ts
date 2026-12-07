@@ -9,5 +9,11 @@ export { ProviderError, type ProviderErrorKind } from './provider-error';
 export type { IVideoExtractor, ExtractorFactory } from './video-extractor';
 export type { ExtractorContext } from './extractor-context';
 export type { ProviderContext, ProviderConfig } from './provider-context';
-export type { ExtensionManifest, ProviderType, ExtractorInfo, ExtensionRegistryData } from './extension-manifest';
+export type {
+  ExtensionManifest,
+  ProviderType,
+  ExtractorInfo,
+  ExtensionRegistryData,
+  RegistryRepository,
+} from './extension-manifest';
 export * from './types';

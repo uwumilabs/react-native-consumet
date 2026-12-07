@@ -394,3 +394,8 @@ export class MangaDex extends MangaParser {
     return Object.assign(new Error(`${this.name}: ${message}`), { status: response?.status, cause: err });
   };
 }
+
+/** The registry factory: the source on the context the app's ProviderManager gives it */
+export function createMangaDex(ctx: ProviderContext) {
+  return new MangaDex(ctx);
+}

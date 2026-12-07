@@ -107,8 +107,24 @@ export interface ExtensionManifest {
 export interface ExtensionRegistryData {
   /** Registry format version (REGISTRY_SCHEMA_VERSION); registries without one read as 1 */
   schemaVersion?: number;
+  /** Who publishes the registry, for apps that let users add registries as repositories */
+  repo?: RegistryRepository;
   extensions: ExtensionManifest[];
   extractors: ExtractorInfo[];
+}
+
+/**
+ * A registry's publisher, as an app shows it when the user adds the registry by URL. The signed file
+ * names the keys that sign it: an app pins them when the user adds it (parseRepository), and later
+ * trusts only a file signed with a pinned key, which may list new keys to rotate to.
+ */
+export interface RegistryRepository {
+  name: string;
+  author: { name: string; url?: string };
+  /** The publisher's site, for the app to link to */
+  website?: string;
+  /** Hex ed25519 public keys that sign this registry */
+  publicKeys: string[];
 }
 
 /** The type of `ExtensionRegistry`, the registry the library ships (JSON types its categories as plain strings). */

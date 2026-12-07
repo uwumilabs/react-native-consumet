@@ -1,5 +1,16 @@
 {
   "schemaVersion": 1,
+  "repo": {
+    "name": "uwumilabs",
+    "author": {
+      "name": "uwumilabs",
+      "url": "https://github.com/uwumilabs"
+    },
+    "website": "https://github.com/uwumilabs/react-native-consumet",
+    "publicKeys": [
+      "b9ad0544013146b7ddeeb31730de28e6012a23ad53dad0f8d82a56848b9ba7f6"
+    ]
+  },
   "extractors": [
     {
       "name": "MegaCloud",
@@ -231,6 +242,157 @@
       "haveMultiServers": false,
       "sha256": "ca524203be717310ce5b4da898ad8c8a9e83889a190c60d6b725105f049bdf3b",
       "distFile": "dist/bundles/providers/movies/netflixmirror/create-netflixmirror.js"
+    },
+    {
+      "id": "mangadex",
+      "name": "MangaDex",
+      "description": "Scanlated manga from MangaDex, in many languages",
+      "version": "1.0.0",
+      "minContextVersion": 1,
+      "author": {
+        "name": "RNConsumet Team",
+        "url": "https://github.com/uwumilabs"
+      },
+      "category": "manga",
+      "factoryName": "createMangaDex",
+      "baseUrl": "https://mangadex.org",
+      "logo": "https://mangadex.org/favicon.ico",
+      "languages": [
+        "en"
+      ],
+      "nsfw": false,
+      "status": "stable",
+      "lastUpdated": "2026-12-07T08:28:22Z",
+      "extractors": [],
+      "distFile": "dist/bundles/providers/manga/mangadex.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/mangadex/1.0.0.js",
+      "sha256": "85ae9470241b1678d2a241ede521637042e08fb1d8930b67484cc28f26f6b46b"
+    },
+    {
+      "id": "mangahere",
+      "name": "MangaHere",
+      "description": "Manga chapters from MangaHere",
+      "version": "1.0.0",
+      "minContextVersion": 1,
+      "author": {
+        "name": "RNConsumet Team",
+        "url": "https://github.com/uwumilabs"
+      },
+      "category": "manga",
+      "factoryName": "createMangaHere",
+      "baseUrl": "https://www.mangahere.cc",
+      "logo": "https://www.mangahere.cc/favicon.ico",
+      "languages": [
+        "en"
+      ],
+      "nsfw": false,
+      "status": "stable",
+      "lastUpdated": "2026-12-07T08:28:22Z",
+      "extractors": [],
+      "distFile": "dist/bundles/providers/manga/mangahere.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/mangahere/1.0.0.js",
+      "sha256": "170f5776cb444dffd66a4d6c898f101211503b574c178583253b9d52f34b2f1d"
+    },
+    {
+      "id": "mangakakalot",
+      "name": "MangaKakalot",
+      "description": "Manga chapters from MangaKakalot",
+      "version": "1.0.0",
+      "minContextVersion": 1,
+      "author": {
+        "name": "RNConsumet Team",
+        "url": "https://github.com/uwumilabs"
+      },
+      "category": "manga",
+      "factoryName": "createMangaKakalot",
+      "baseUrl": "https://www.kakamanga.com",
+      "logo": "https://www.kakamanga.com/favicon.ico",
+      "languages": [
+        "en"
+      ],
+      "nsfw": false,
+      "status": "stable",
+      "lastUpdated": "2026-12-07T08:28:22Z",
+      "extractors": [],
+      "distFile": "dist/bundles/providers/manga/mangakakalot.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/mangakakalot/1.0.0.js",
+      "sha256": "0228a478c657815ae114e218de576e32b0e8749dc307e7340484fa51b845218e"
+    },
+    {
+      "id": "mangapill",
+      "name": "MangaPill",
+      "description": "Manga chapters from MangaPill",
+      "version": "1.0.0",
+      "minContextVersion": 1,
+      "author": {
+        "name": "RNConsumet Team",
+        "url": "https://github.com/uwumilabs"
+      },
+      "category": "manga",
+      "factoryName": "createMangaPill",
+      "baseUrl": "https://mangapill.com",
+      "logo": "https://mangapill.com/favicon.ico",
+      "languages": [
+        "en"
+      ],
+      "nsfw": false,
+      "status": "stable",
+      "recommended": true,
+      "lastUpdated": "2026-12-07T08:28:22Z",
+      "extractors": [],
+      "distFile": "dist/bundles/providers/manga/mangapill.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/mangapill/1.0.0.js",
+      "sha256": "5a46b296176fc749c5416087bd0434503e4f8d3d6c8c1deb60703bbb3414c80b"
+    },
+    {
+      "id": "asurascans",
+      "name": "AsuraScans",
+      "description": "Manhwa and manga from Asura Scans",
+      "version": "1.0.0",
+      "minContextVersion": 1,
+      "author": {
+        "name": "RNConsumet Team",
+        "url": "https://github.com/uwumilabs"
+      },
+      "category": "manga",
+      "factoryName": "createAsuraScans",
+      "baseUrl": "https://asurascans.com",
+      "logo": "https://asurascans.com/favicon.ico",
+      "languages": [
+        "en"
+      ],
+      "nsfw": false,
+      "status": "stable",
+      "lastUpdated": "2026-12-07T08:28:22Z",
+      "extractors": [],
+      "distFile": "dist/bundles/providers/manga/asurascans.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/asurascans/1.0.0.js",
+      "sha256": "59dd4796a2fad5933097156167f2dd8b51c9dac0d4d78f1739a97864f21dc031"
+    },
+    {
+      "id": "flamescans",
+      "name": "Flame Comics",
+      "description": "Manhwa and manga from Flame Comics",
+      "version": "1.0.0",
+      "minContextVersion": 1,
+      "author": {
+        "name": "RNConsumet Team",
+        "url": "https://github.com/uwumilabs"
+      },
+      "category": "manga",
+      "factoryName": "createFlameScans",
+      "baseUrl": "https://flamecomics.xyz",
+      "logo": "https://flamecomics.xyz/favicon.ico",
+      "languages": [
+        "en"
+      ],
+      "nsfw": false,
+      "status": "beta",
+      "lastUpdated": "2026-12-07T08:29:37Z",
+      "extractors": [],
+      "distFile": "dist/bundles/providers/manga/flamescans.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/flamescans/1.0.0.js",
+      "sha256": "cfb0e5cd3775d33c90a28b907fb14dd9f4b935a9a1585fd90a8a4fa2f74af54c"
     }
   ]
 }

@@ -239,3 +239,8 @@ export class MangaKakalot extends MangaParser {
     return chapter;
   };
 }
+
+/** The registry factory: the source on the context the app's ProviderManager gives it */
+export function createMangaKakalot(ctx: ProviderContext) {
+  return new MangaKakalot(ctx);
+}

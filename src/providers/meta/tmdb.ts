@@ -35,7 +35,6 @@ import {
   type TmdbMediaType,
 } from '../../utils/tmdb';
 import { searchTerm } from '../../utils/utils';
-import { NetflixMirror } from '../movies/netflixmirror/netflixmirror';
 import { bestTitleMatch, callProvider } from './shared';
 
 /** What TMDB knows about a title, used to pick the matching provider result. */
@@ -98,13 +97,25 @@ class TMDB extends MovieParser {
   protected override classPath = 'META.TMDB';
   override supportedTypes = new Set([TvType.MOVIE, TvType.TVSERIES, TvType.ANIME]);
 
+  /**
+   * Builds the provider when none is passed in, the first time one is needed: NetflixMirror in `META`,
+   * none in `react-native-consumet/core`, whose apps pass the provider they load from a registry.
+   */
+  static defaultProvider: () => MovieParser | IMovieProvider = () => {
+    throw new Error('META.TMDB needs a movie provider: react-native-consumet/core has no built-in one');
+  };
+
   private apiKey: string;
-  private provider: MovieParser | IMovieProvider;
+  private chosenProvider?: MovieParser | IMovieProvider;
+
+  private get provider(): MovieParser | IMovieProvider {
+    return (this.chosenProvider ??= TMDB.defaultProvider());
+  }
 
   /**
    * @param apiKey your TMDB API key. Without one, a key shared by every app that passes none is
    * used, and a warning is logged once; TMDB can rate-limit or revoke that key at any time.
-   * @param provider movie provider to find the title on (default NetflixMirror)
+   * @param provider movie provider to find the title on (default NetflixMirror, in `META`)
    * @param _proxyConfig ignored: requests go through the library's own client. Kept so existing calls compile.
    * @param _adapter ignored, for the same reason
    */
@@ -116,7 +127,7 @@ class TMDB extends MovieParser {
   ) {
     super();
     this.apiKey = resolveTmdbApiKey(apiKey, 'META.TMDB');
-    this.provider = provider || new NetflixMirror();
+    this.chosenProvider = provider;
   }
 
   /**

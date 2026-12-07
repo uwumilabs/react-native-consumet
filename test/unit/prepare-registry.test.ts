@@ -114,6 +114,28 @@ describe('prepare-registry publishing', () => {
     expect(readRegistry().extensions[0].lastUpdated).not.toBe(OLD);
   });
 
+  it("sets the repository header's keys from the key list, and --check reports a header that differs", () => {
+    const keys = (key: string) =>
+      write('src/registry-signing-keys.json', JSON.stringify([{ publicKey: key, added: '2026-12-07' }]));
+    keys('a'.repeat(64));
+    write(
+      'src/extension-registry.json',
+      JSON.stringify({
+        repo: { name: 'Tests', author: { name: 'Tests' }, publicKeys: [] },
+        extractors: [foo()],
+        extensions: [],
+      })
+    );
+
+    expect(run().status).toBe(0);
+    expect(readRegistry().repo.publicKeys).toEqual(['a'.repeat(64)]);
+
+    keys('b'.repeat(64));
+    const check = run('--check');
+    expect(check.status).toBe(1);
+    expect(check.output).toContain('repo.publicKeys differs from src/registry-signing-keys.json');
+  });
+
   it("writes the example app's local dist map, and --check reports it when stale", () => {
     writeRegistry([foo(), foo({ name: 'FooAlias' })]);
 

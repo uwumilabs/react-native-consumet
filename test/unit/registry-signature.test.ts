@@ -7,6 +7,7 @@ import {
   MAX_REGISTRY_SIGNATURES,
   REGISTRY_SIGNING_KEYS,
   RegistrySignatureError,
+  parseRepository,
   parseSignedRegistry,
   verifyRegistrySignature,
 } from '../../src/utils/registry-signature';
@@ -240,6 +241,84 @@ describe('parseSignedRegistry', () => {
 
     expect(() => parseSignedRegistry(text, sign(text, current.secretKey), { publicKeys: [current.publicKey] })).toThrow(
       expect.objectContaining({ name: 'RegistryError', code: 'INVALID_REGISTRY' })
+    );
+  });
+});
+
+describe('parseRepository', () => {
+  const repoText = (keys: string[], name = 'Example') =>
+    JSON.stringify({
+      repo: { name, author: { name: 'Someone' }, website: 'https://example.test', publicKeys: keys },
+      extensions: [],
+      extractors: [],
+    });
+
+  it('adds a repository signed with a key it names, and returns that key to pin', () => {
+    const text = repoText([current.publicKey.toUpperCase()]);
+
+    const parsed = parseRepository(text, sign(text, current.secretKey));
+
+    expect(parsed.repo.name).toBe('Example');
+    expect(parsed.registry.repo).toEqual(parsed.repo);
+    expect(parsed.signedBy).toBe(current.publicKey);
+    expect(parsed.keys).toEqual([current.publicKey]);
+  });
+
+  it('refuses to add a file signed with a key it does not name', () => {
+    const text = repoText([current.publicKey]);
+
+    expectSignatureError(() => parseRepository(text, sign(text, next.secretKey)), 'SIGNATURE_MISMATCH');
+  });
+
+  it('refuses a registry that names no keys', () => {
+    const text = JSON.stringify({ extensions: [], extractors: [] });
+
+    expectSignatureError(() => parseRepository(text, sign(text, current.secretKey)), 'NO_REPOSITORY_KEYS');
+  });
+
+  it('trusts only the pinned keys once added, so a new self-signed file is KEY_CHANGED', () => {
+    const text = repoText([next.publicKey]);
+
+    expectSignatureError(
+      () => parseRepository(text, sign(text, next.secretKey), { pinnedKeys: [current.publicKey] }),
+      'KEY_CHANGED'
+    );
+  });
+
+  it('reports a pinned repository whose file changed after signing as a mismatch, not a key change', () => {
+    const signed = repoText([current.publicKey]);
+    const tampered = repoText([current.publicKey], 'Other');
+
+    expectSignatureError(
+      () => parseRepository(tampered, sign(signed, current.secretKey), { pinnedKeys: [current.publicKey] }),
+      'SIGNATURE_MISMATCH'
+    );
+  });
+
+  it('rotates to the keys a file signed with a pinned key lists', () => {
+    const text = repoText([current.publicKey, next.publicKey]);
+    const signature = `${sign(text, current.secretKey)}\n${sign(text, next.secretKey)}`;
+
+    const parsed = parseRepository(text, signature, { pinnedKeys: [current.publicKey] });
+    expect(parsed.keys).toEqual([current.publicKey, next.publicKey]);
+
+    const rotated = repoText([next.publicKey]);
+    expect(parseRepository(rotated, sign(rotated, next.secretKey), { pinnedKeys: parsed.keys }).keys).toEqual([
+      next.publicKey,
+    ]);
+  });
+
+  it('fails with an empty pinned list instead of trusting the keys the file names', () => {
+    const text = repoText([current.publicKey]);
+
+    expectSignatureError(() => parseRepository(text, sign(text, current.secretKey), { pinnedKeys: [] }), 'NO_SIGNING_KEYS');
+  });
+
+  it('validates the repository header', () => {
+    const text = JSON.stringify({ repo: { name: '', author: {}, publicKeys: [] }, extensions: [], extractors: [] });
+
+    expect(() => parseRepository(text, sign(text, current.secretKey))).toThrow(
+      /repo: name must be a non-empty string.*repo: author must be.*repo: publicKeys must be/
     );
   });
 });

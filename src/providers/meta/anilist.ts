@@ -26,8 +26,6 @@ import {
 } from '../../models';
 import type { IMetaAnimeEpisode } from '../../models/types';
 import { normalizeTitle, searchTerm } from '../../utils/utils';
-import { AniKoto } from '../anime/anikoto/anikoto';
-import { MangaDex } from '../manga/mangadex';
 import {
   ADVANCED_SEARCH_QUERY,
   AIRING_SCHEDULE_QUERY,
@@ -305,12 +303,29 @@ class Anilist extends AnimeParser {
   protected override logo = 'https://upload.wikimedia.org/wikipedia/commons/6/61/AniList_logo.svg';
   protected override classPath = 'META.Anilist';
 
-  provider: AnimeParser | IAnimeProvider;
+  /**
+   * Builds the provider when none is passed in, the first time one is needed: AniKoto in `META`, none
+   * in `react-native-consumet/core`, whose apps pass the provider they load from a registry.
+   */
+  static defaultProvider: (customBaseURL?: string) => AnimeParser | IAnimeProvider = () => {
+    throw new Error('META.Anilist needs an anime provider: react-native-consumet/core has no built-in one');
+  };
+
+  private chosenProvider?: AnimeParser | IAnimeProvider;
+  private readonly customBaseURL?: string;
+
+  /** Where episodes and sources come from: the provider passed in, else the default */
+  get provider(): AnimeParser | IAnimeProvider {
+    return (this.chosenProvider ??= Anilist.defaultProvider(this.customBaseURL));
+  }
+  set provider(provider: AnimeParser | IAnimeProvider) {
+    this.chosenProvider = provider;
+  }
 
   /**
    * Maps AniList anime to an anime provider's episodes, with ani.zip episode metadata for providers
    * that declare `capabilities.aniZipEpisodes`.
-   * @param provider anime provider to find the episodes on (default: AniKoto)
+   * @param provider anime provider to find the episodes on (default: AniKoto, in `META`)
    * @param _proxyConfig ignored: requests go through the library's own client. Kept so existing calls compile.
    * @param _adapter ignored, for the same reason
    * @param customBaseURL site URL for the default AniKoto provider; ignored when `provider` is given
@@ -322,7 +337,8 @@ class Anilist extends AnimeParser {
     customBaseURL?: string
   ) {
     super();
-    this.provider = provider || new AniKoto(customBaseURL);
+    this.chosenProvider = provider;
+    this.customBaseURL = customBaseURL;
   }
 
   /**
@@ -821,11 +837,24 @@ class Anilist extends AnimeParser {
 
   /** Maps AniList manga to a manga provider's chapters. */
   static Manga = class Manga {
-    provider: MangaParser;
+    /** Builds the source when none is passed in: MangaDex in `META`, none in `react-native-consumet/core` */
+    static defaultProvider: () => MangaParser = () => {
+      throw new Error('META.Anilist.Manga needs a manga provider: react-native-consumet/core has no built-in one');
+    };
 
-    /** @param provider manga provider to find the chapters on (default: MangaDex) */
+    /** @internal Set through `provider` (declaration output can't name a private member of this class) */
+    chosenProvider?: MangaParser;
+
+    get provider(): MangaParser {
+      return (this.chosenProvider ??= Manga.defaultProvider());
+    }
+    set provider(provider: MangaParser) {
+      this.chosenProvider = provider;
+    }
+
+    /** @param provider manga provider to find the chapters on (default: MangaDex, in `META`) */
     constructor(provider?: MangaParser) {
-      this.provider = provider || new MangaDex();
+      this.chosenProvider = provider;
     }
 
     /** @param perPage results per page (default: 20) */

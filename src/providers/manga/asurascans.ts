@@ -215,3 +215,8 @@ const names = (value: string | null | undefined): string[] | undefined => {
 /** The API's timestamps; its zero date (`0001-01-01`) means none. */
 const isoDate = (value: string | null | undefined): string | undefined =>
   value?.startsWith('0001-') ? undefined : toIsoDate(value);
+
+/** The registry factory: the source on the context the app's ProviderManager gives it */
+export function createAsuraScans(ctx: ProviderContext) {
+  return new AsuraScans(ctx);
+}

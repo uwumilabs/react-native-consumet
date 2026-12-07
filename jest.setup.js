@@ -16,3 +16,6 @@ jest.mock('react-native', () => ({
     }),
   },
 }));
+
+// What the root entry does as it loads (src/index.tsx): tests import the library's modules directly
+Object.assign(require('./src/utils/create-extractor-context').defaultExtractors, require('./src/extractors'));

@@ -9,6 +9,7 @@ A powerful React Native library for accessing anime, movie, and media content th
 - [Core Components](#core-components)
 - [Registry Versions and Compatibility](#registry-versions-and-compatibility)
 - [Downloaded Registries and Signatures](#downloaded-registries-and-signatures)
+- [Repositories](#repositories)
 - [Usage Examples](#usage-examples)
 - [Custom HTTP Configuration](#custom-http-configuration)
 - [React Integration](#react-integration)
@@ -262,6 +263,63 @@ const manager = new ProviderManager((await downloadRegistry()) ?? ExtensionRegis
 - **Self-hosted registries:** pass your own keys with `parseSignedRegistry(text, signature, { publicKeys: [...REGISTRY_SIGNING_KEYS, yourKey] })`. `verifyRegistrySignature(text, signature, publicKeys?)` checks a signature without parsing, and returns the key that verified it.
 
 The signature doesn't stop an older registry being served with its older signature. See the [Security Model](./security.md#6-signed-registry-downloads) for what signing covers.
+
+## Repositories
+
+An app can let its users add registries by URL, as repositories, rather than trusting one built in. Each repository names itself and the keys that sign it in a `repo` header, and the app pins those keys when the user adds it.
+
+### Hosting a repository
+
+A repository is a registry file and its signature, served over HTTPS at `<url>` and `<url>.sig`:
+
+```json
+{
+  "schemaVersion": 1,
+  "repo": {
+    "name": "Example",
+    "author": { "name": "Example team", "url": "https://example.com" },
+    "website": "https://example.com/extensions",
+    "publicKeys": ["<64-character hex ed25519 public key>"]
+  },
+  "extensions": [],
+  "extractors": []
+}
+```
+
+- **Entries** follow the same rules as this library's own registry (see [Validation](#validation)). Every entry needs a `sha256`, and its `main` an HTTPS URL that never changes what it serves: publish each version at a path of its own.
+- **Signing:** sign the file's exact bytes with ed25519, one 128-character hex signature per line in `<url>.sig`. `scripts/registry-keygen.js` makes a key pair and `scripts/sign-registry.js` signs; this repository's own registry is built this way.
+- **Rotating a key:** list the old and the new key in `publicKeys` and sign with both (two lines), until apps have fetched it. Then drop the old key and sign with the new one alone. Apps that never saw the file listing both keep refusing it, with `KEY_CHANGED`.
+
+### Adding and refreshing one in an app
+
+```typescript
+import { parseRepository, ProviderManager } from 'react-native-consumet/core';
+
+// Adding: verified against the keys the file names. Show `repo` and `signedBy` before trusting it.
+const added = parseRepository(text, signature);
+savePinnedKeys(url, added.keys);
+
+// Later: verified against the pinned keys only; pin the keys it returns, which may rotate.
+const refreshed = parseRepository(text, signature, { pinnedKeys: loadPinnedKeys(url) });
+savePinnedKeys(url, refreshed.keys);
+const manager = new ProviderManager(refreshed.registry);
+```
+
+Adding proves only that the file and its signature belong together: whoever serves the URL chose the keys. That's why the app shows the repository and its key first, and trusts only those keys afterwards. Keep one `ProviderManager` per repository: ids are unique within a registry, not across them.
+
+| Code                 | Meaning                                                                                  |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| `NO_REPOSITORY_KEYS` | The file has no `repo` header naming its keys, so it can't be added as a repository      |
+| `KEY_CHANGED`        | The file verifies under the keys it names, but not under the pinned ones: don't trust it |
+| `SIGNATURE_MISMATCH` | It verifies under no key: changed after signing, or its signature isn't updated yet      |
+
+### `react-native-consumet/core`
+
+Apps that run only code from repositories import `react-native-consumet/core`. It has the managers, the registry schema and signing, the contexts and models, and `META.Anilist` and `META.TMDB`, but none of this library's providers, extractors or its own registry, so an app built on it carries no scraper code of its own.
+
+- **Metadata providers** need the provider passed in when they look up episodes or sources: `new META.Anilist(provider)`, `new META.Anilist.Manga(provider)`, `new META.TMDB(apiKey, provider)`. Without one, those calls throw; search, info and feeds work without.
+- **Extractors** come only from the registry: an extractor the registry doesn't list is missing, rather than falling back to the library's own.
+- **The root entry** (`react-native-consumet`) is everything in `core` plus the library's providers, extractors and registry, with `META.Anilist` defaulting to AniKoto, `Anilist.Manga` to MangaDex and `TMDB` to NetflixMirror.
 
 ## Usage Examples
 
