@@ -1,6 +1,6 @@
 {
   "headers": {
-    "GET https://net52.cc/mobile/home?app=1": {
+    "GET https://net89.cc/mobile/home?app=1": {
       "user-agent": "Mozilla/5.0 (Linux; Android 13; Pixel 5 Build/TQ3A.230901.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/144.0.7559.132 Safari/537.36 /OS.Gatu v3.0",
       "x-requested-with": "com.netmirror.app",
       "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
@@ -11,9 +11,9 @@
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:136.0) Gecko/20100101 Firefox/136.0 /OS.GatuNewTV v1.0",
       "accept": "application/json, text/plain, */*"
     },
-    "GET https://userver.net52.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42": {
+    "GET https://userver.net89.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42": {
       "user-agent": "Mozilla/5.0 (Linux; Android 13; Pixel 5 Build/TQ3A.230901.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/144.0.7559.132 Safari/537.36 /OS.Gatu v3.0",
-      "referer": "https://net52.cc/mobile/home?app=1",
+      "referer": "https://net89.cc/mobile/home?app=1",
       "cookie": "t_hash_t=0%3A%3A99"
     },
     "GET https://tv.imgcdn.kim/newtv/post.php?id=80057281": {
@@ -28,69 +28,69 @@
       "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:136.0) Gecko/20100101 Firefox/136.0 /OS.GatuNewTV v1.0",
       "accept": "application/json, text/plain, */*"
     },
-    "POST https://net52.cc/mobile/verify2.php": {
+    "POST https://net89.cc/mobile/verify2.php": {
       "user-agent": "Mozilla/5.0 (Linux; Android 13; Pixel 5 Build/TQ3A.230901.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/144.0.7559.132 Safari/537.36 /OS.Gatu v3.0",
       "x-requested-with": "XMLHttpRequest",
       "content-type": "application/x-www-form-urlencoded; charset=UTF-8",
-      "referer": "https://net52.cc/mobile/home",
-      "origin": "https://net52.cc",
+      "referer": "https://net89.cc/mobile/home",
+      "origin": "https://net89.cc",
       "cookie": "ext_name=ojplmecpdpgccookcobabopnaifgidhf; addhash=9f8e7d6c5b4a; t_hash_t=0%3A%3A99"
     },
-    "GET https://net52.cc/mobile/search.php?s=stranger%20things&t=1795780800": {
+    "GET https://net89.cc/mobile/search.php?s=stranger%20things&t=1795780800": {
       "user-agent": "Mozilla/5.0 (Linux; Android 13; Pixel 5 Build/TQ3A.230901.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/144.0.7559.132 Safari/537.36 /OS.Gatu v3.0",
-      "referer": "https://net52.cc/home",
-      "origin": "https://net52.cc",
+      "referer": "https://net89.cc/home",
+      "origin": "https://net89.cc",
       "accept": "application/json, text/plain, */*",
       "cookie": "t_hash_t=7c1d::verified; hd=on; ott=nf"
     }
   },
   "clean": [
-    "GET https://net52.cc/mobile/home?app=1",
+    "GET https://net89.cc/mobile/home?app=1",
     "GET https://tv.imgcdn.kim/newtv/search.php?s=stranger%20things",
-    "GET https://userver.net52.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42",
+    "GET https://userver.net89.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42",
     "GET https://tv.imgcdn.kim/newtv/post.php?id=80057281",
     "GET https://tv.imgcdn.kim/newtv/post.php?id=81398721"
   ],
   "failures": {
-    "GET https://net52.cc/mobile/home?app=1": [
-      "GET https://net52.cc/mobile/home?app=1",
+    "GET https://net89.cc/mobile/home?app=1": [
+      "GET https://net89.cc/mobile/home?app=1",
       "GET https://tv.imgcdn.kim/newtv/search.php?s=stranger%20things",
       "GET https://tv.imgcdn.kim/newtv/post.php?id=80057281",
       "GET https://tv.imgcdn.kim/newtv/post.php?id=81398721"
     ],
     "GET https://tv.imgcdn.kim/newtv/search.php?s=stranger%20things": [
-      "GET https://net52.cc/mobile/home?app=1",
+      "GET https://net89.cc/mobile/home?app=1",
       "GET https://tv.imgcdn.kim/newtv/search.php?s=stranger%20things",
-      "GET https://userver.net52.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42",
-      "POST https://net52.cc/mobile/verify2.php",
-      "POST https://net52.cc/mobile/verify2.php",
-      "GET https://net52.cc/mobile/search.php?s=stranger%20things&t=1795780800"
+      "GET https://userver.net89.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42",
+      "POST https://net89.cc/mobile/verify2.php",
+      "POST https://net89.cc/mobile/verify2.php",
+      "GET https://net89.cc/mobile/search.php?s=stranger%20things&t=1795780800"
     ],
-    "GET https://userver.net52.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42": [
-      "GET https://net52.cc/mobile/home?app=1",
+    "GET https://userver.net89.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42": [
+      "GET https://net89.cc/mobile/home?app=1",
       "GET https://tv.imgcdn.kim/newtv/search.php?s=stranger%20things",
-      "GET https://userver.net52.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42",
+      "GET https://userver.net89.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42",
       "GET https://tv.imgcdn.kim/newtv/post.php?id=80057281",
       "GET https://tv.imgcdn.kim/newtv/post.php?id=81398721"
     ],
     "GET https://tv.imgcdn.kim/newtv/post.php?id=80057281": [
-      "GET https://net52.cc/mobile/home?app=1",
+      "GET https://net89.cc/mobile/home?app=1",
       "GET https://tv.imgcdn.kim/newtv/search.php?s=stranger%20things",
-      "GET https://userver.net52.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42",
+      "GET https://userver.net89.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42",
       "GET https://tv.imgcdn.kim/newtv/post.php?id=80057281",
       "GET https://tv.imgcdn.kim/newtv/post.php?id=81398721"
     ],
     "GET https://tv.imgcdn.kim/newtv/post.php?id=81398721": [
-      "GET https://net52.cc/mobile/home?app=1",
+      "GET https://net89.cc/mobile/home?app=1",
       "GET https://tv.imgcdn.kim/newtv/search.php?s=stranger%20things",
-      "GET https://userver.net52.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42",
+      "GET https://userver.net89.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42",
       "GET https://tv.imgcdn.kim/newtv/post.php?id=80057281",
       "GET https://tv.imgcdn.kim/newtv/post.php?id=81398721"
     ],
     "*": [
-      "GET https://net52.cc/mobile/home?app=1",
+      "GET https://net89.cc/mobile/home?app=1",
       "GET https://tv.imgcdn.kim/newtv/search.php?s=stranger%20things",
-      "GET https://net52.cc/mobile/home?app=1"
+      "GET https://net89.cc/mobile/home?app=1"
     ]
   }
 }

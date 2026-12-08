@@ -10,7 +10,7 @@ import { loadProvider } from './helpers/flows';
 // NetMirror's flows (the netflixmirror entry; primemirror and disneymirror run the same bundle) on a
 // scripted site. The NewTV search, post and episode answers are trimmed recordings
 // (test/unit/fixtures/netmirror/, each noting its URL and date). The session pages (home, userver,
-// verify2.php) and the session API (search.php, post.php, episodes.php, playlist.php on net52.cc)
+// verify2.php) and the session API (search.php, post.php, episodes.php, playlist.php on net89.cc)
 // are synthetic: they mirror the fields src/providers/movies/netflixmirror/create-netflixmirror.ts reads.
 // The flows run on Jest's fake timers (the unlock waits 2 s between polls), from a fixed clock, and
 // with a fixed Math.random, since URLs carry both.
@@ -19,7 +19,7 @@ import { loadProvider } from './helpers/flows';
 const recorded = (file: string) =>
   JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/netmirror', file), 'utf8')).body;
 
-const BASE = 'https://net52.cc';
+const BASE = 'https://net89.cc';
 const NEWTV = 'https://tv.imgcdn.kim/newtv';
 const SERIES = '80057281';
 const OTHER = '81398721';
@@ -119,19 +119,19 @@ const routes = ({ userverLatency = 0, onPoll }: RouteOptions = {}): Route[] => {
       },
     },
     {
-      url: `https://userver.net52.cc/?hee5=${ADDHASH}&a=y&t=${RANDOM}`,
+      url: `https://userver.net89.cc/?hee5=${ADDHASH}&a=y&t=${RANDOM}`,
       reply: () => {
         if (userverLatency) jest.advanceTimersByTime(userverLatency);
         return { status: 302, data: '' };
       },
     },
     { method: 'POST', url: `${BASE}/mobile/verify2.php`, reply: poll },
-    { url: /^https:\/\/net52\.cc\/mobile\/search\.php\?s=stranger%20things&t=\d+$/, reply: { data: SESSION_SEARCH } },
-    { url: /^https:\/\/net52\.cc\/mobile\/post\.php\?id=80057281&t=\d+$/, reply: { data: SESSION_POST } },
-    { url: /^https:\/\/net52\.cc\/mobile\/episodes\.php\?s=80077209&series=80057281&t=\d+&page=1$/, reply: { data: SESSION_EPISODES } },
-    { url: /^https:\/\/net52\.cc\/mobile\/playlist\.php\?id=81599029&t=x&tm=\d+$/, reply: { data: PLAYLIST } },
+    { url: /^https:\/\/net89\.cc\/mobile\/search\.php\?s=stranger%20things&t=\d+$/, reply: { data: SESSION_SEARCH } },
+    { url: /^https:\/\/net89\.cc\/mobile\/post\.php\?id=80057281&t=\d+$/, reply: { data: SESSION_POST } },
+    { url: /^https:\/\/net89\.cc\/mobile\/episodes\.php\?s=80077209&series=80057281&t=\d+&page=1$/, reply: { data: SESSION_EPISODES } },
+    { url: /^https:\/\/net89\.cc\/mobile\/playlist\.php\?id=81599029&t=x&tm=\d+$/, reply: { data: PLAYLIST } },
     {
-      url: /^https:\/\/net52\.cc\/hls\/81599029(\/\d+p)?\.m3u8\?in=f1b2c3::nf$/,
+      url: /^https:\/\/net89\.cc\/hls\/81599029(\/\d+p)?\.m3u8\?in=f1b2c3::nf$/,
       reply: (request) => ({ data: request.url.includes('/480p.') ? AUDIO_MASTER : VIDEO_MASTER }),
     },
   ];

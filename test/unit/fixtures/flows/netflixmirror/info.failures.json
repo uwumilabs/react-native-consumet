@@ -1,11 +1,11 @@
 {
   "value": {
-    "GET https://net52.cc/mobile/home?app=1": "the output of the clean run",
+    "GET https://net89.cc/mobile/home?app=1": "the output of the clean run",
     "GET https://tv.imgcdn.kim/newtv/post.php?id=80057281": {
       "value": {
         "id": "80057281",
         "title": "Stranger Things",
-        "url": "https://net52.cc/mobile/post.php?id=80057281",
+        "url": "https://net89.cc/mobile/post.php?id=80057281",
         "type": "TV Series",
         "image": "https://imgcdn.kim/poster/v/80057281.jpg",
         "cover": "https://imgcdn.kim/poster/h/80057281.jpg",
@@ -25,7 +25,7 @@
             "title": "Chapter One: The Vanishing of Will Byers",
             "number": 1,
             "season": 1,
-            "url": "https://net52.cc/mobile/playlist.php?id=80077368",
+            "url": "https://net89.cc/mobile/playlist.php?id=80077368",
             "duration": "49m",
             "image": "https://imgcdn.kim/epimg/150/80077368.jpg"
           }
@@ -33,12 +33,12 @@
         "totalEpisodes": 1
       }
     },
-    "GET https://userver.net52.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42": "the output of the clean run",
+    "GET https://userver.net89.cc/?hee5=9f8e7d6c5b4a&a=y&t=0.42": "the output of the clean run",
     "GET https://tv.imgcdn.kim/newtv/episodes.php?id=80077209&series=80057281&page=1": {
       "value": {
         "id": "80057281",
         "title": "Stranger Things",
-        "url": "https://net52.cc/mobile/post.php?id=80057281",
+        "url": "https://net89.cc/mobile/post.php?id=80057281",
         "type": "TV Series",
         "image": "https://imgcdn.kim/poster/v/80057281.jpg",
         "cover": "https://imgcdn.kim/poster/h/80057281.jpg",
@@ -58,7 +58,7 @@
             "title": "Chapter One: The Vanishing of Will Byers",
             "number": 1,
             "season": 1,
-            "url": "https://net52.cc/mobile/playlist.php?id=80077368",
+            "url": "https://net89.cc/mobile/playlist.php?id=80077368",
             "duration": "49m",
             "image": "https://imgcdn.kim/epimg/150/80077368.jpg"
           }
@@ -70,7 +70,7 @@
       "value": {
         "id": "80057281",
         "title": "Stranger Things",
-        "url": "https://net52.cc/mobile/post.php?id=80057281",
+        "url": "https://net89.cc/mobile/post.php?id=80057281",
         "type": "TV Series",
         "image": "https://imgcdn.kim/poster/v/80057281.jpg",
         "cover": "https://imgcdn.kim/poster/h/80057281.jpg",
@@ -90,7 +90,7 @@
             "title": "Chapter One: The Vanishing of Will Byers",
             "number": 1,
             "season": 1,
-            "url": "https://net52.cc/mobile/playlist.php?id=80077368",
+            "url": "https://net89.cc/mobile/playlist.php?id=80077368",
             "duration": "49m",
             "image": "https://imgcdn.kim/epimg/150/80077368.jpg"
           }
@@ -102,7 +102,7 @@
       "value": {
         "id": "80057281",
         "title": "Stranger Things",
-        "url": "https://net52.cc/mobile/post.php?id=80057281",
+        "url": "https://net89.cc/mobile/post.php?id=80057281",
         "type": "TV Series",
         "image": "https://imgcdn.kim/poster/v/80057281.jpg",
         "cover": "https://imgcdn.kim/poster/h/80057281.jpg",
@@ -122,7 +122,7 @@
             "title": "Chapter One: The Vanishing of Will Byers",
             "number": 1,
             "season": 1,
-            "url": "https://net52.cc/mobile/playlist.php?id=80077368",
+            "url": "https://net89.cc/mobile/playlist.php?id=80077368",
             "duration": "49m",
             "image": "https://imgcdn.kim/epimg/150/80077368.jpg"
           }
@@ -131,7 +131,7 @@
       }
     },
     "*": {
-      "error": "NetflixMirror fetchMediaInfo failed: network error: GET https://net52.cc/mobile/home?app=1"
+      "error": "NetflixMirror fetchMediaInfo failed: network error: GET https://net89.cc/mobile/home?app=1"
     }
   }
 }
