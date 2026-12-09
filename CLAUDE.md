@@ -181,6 +181,9 @@ or installed before signing.
   each, the user's standing rule. They are what `yarn registry:prune` keeps registry files for
   (`SUPPORTED_MAJORS` in `scripts/registry-retention.js`), so after a major release, pruning drops
   the files only older majors load, without asking. Note it in docs/migrations/README.md.
+- **Parked providers:** the user chose to keep ReAnime exported with `isWorking: false` (its streams
+  don't play: see `src/providers/anime/reanime/reanime.md`). The PROV-3 test lists parked
+  providers in `PARKED` with the reason; any other exported provider must be working.
 - **Shape:** every anime and movie provider is a factory `createX(ctx, customBaseURL?)`; bundled
   classes are generated from it with `providerClass(Base, createX)` (`src/providers/provider-class.ts`),
   so a new method needs no wrapper change. Every extractor is a function `X(ctx)` returning `{ extract }`,
@@ -217,6 +220,12 @@ or installed before signing.
   - If a site's robots.txt blocks AI agents, don't disguise the requests: report it to the user.
   - The user has decided to keep FlameScans and MangaKakalot's search-box endpoint despite their
     robots.txt, so don't raise those again.
+- **Seeing what a site's page requests** (when its API or player changed): drive a real browser with
+  puppeteer-core, installed outside the repo, and record the page's responses. Use LibreWolf
+  (`/Applications/LibreWolf.app`), which the user has set up to block ads and trackers; Chrome works
+  too. Steps and a capture script: `src/providers/anime/reanime/reanime.md`. Use a throwaway
+  profile, and for a page that needs an account a throwaway one (disposable inbox, random
+  username), never personal details; commit none of it.
 - **Live tests** hit real sites: run them once, not in loops. Cloudflare escalates after repeated
   challenges from one IP.
 

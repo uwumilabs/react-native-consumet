@@ -10,26 +10,50 @@ import {
   type IAnimeEpisode,
   type MediaFormat,
 } from '../../../models';
+import { mapLimit } from '../../common/concurrency';
+import { providerError } from '../../common/errors';
 import { toMediaStatus } from '../../common/media-status';
 import { pickServer, serverName } from '../../common/servers';
-import { webViewJson } from '../helpers';
+import { PAGE_TTL_MS, ttlCache } from '../../common/ttl-cache';
+
+// How the site works, and how to check it again when it breaks: reanime.md in this folder.
+
+/** An anime's AniList and MAL ids by its ReAnime id: the site lists an episode's servers by them. */
+interface AnimeIds {
+  anilistId: number;
+  malId?: number;
+}
+
+/** A server the site's flix API lists: one per server name and audio. */
+interface FlixServer {
+  serverName: string;
+  dataLink: string;
+  dataType: 'sub' | 'dub' | string;
+}
+
+// Kept at the top level, so they outlive one provider instance (apps build one per query): info
+// leaves the ids here for servers, and servers leave the episode's list here for sources.
+const animeIds = ttlCache<AnimeIds>({ ttlMs: PAGE_TTL_MS, maxEntries: 32, keep: (ids) => !!ids?.anilistId });
+const serverLists = ttlCache<FlixServer[]>({ ttlMs: PAGE_TTL_MS, maxEntries: 16, keep: (list) => list.length > 0 });
+
+const EPISODES_PER_PAGE = 100;
 
 export function createReanime(ctx: ProviderContext, customBaseURL?: string) {
-  const { axios, load, enums, createCustomBaseUrl, extractors, NativeConsumet, PolyURL, USER_AGENT } = ctx;
-  const { makeGetRequestWithWebView } = NativeConsumet;
+  const { axios, enums, createCustomBaseUrl, extractors, PolyURL, USER_AGENT } = ctx;
   const { SubOrDub: SubOrDubEnum } = enums;
 
-  const baseUrl = createCustomBaseUrl('https://reanime.to', customBaseURL);
+  const baseUrl = createCustomBaseUrl('https://reanime.cz', customBaseURL);
   const apiBase = `${baseUrl}/api/v1`;
 
   const config: ProviderConfig = {
     name: 'ReAnime',
     languages: 'en',
     classPath: 'ANIME.ReAnime',
-    logo: 'https://reanime.to/favicon-32x32.png',
+    logo: 'https://reanime.cz/favicon-32x32.png',
     baseUrl,
     isNSFW: false,
-    isWorking: true,
+    // Its streams don't play yet: enc-dec.app's FlixCloud playlists keep the AES key relative (reanime.md).
+    isWorking: false,
     isDubAvailableSeparately: true,
   };
 
@@ -41,66 +65,30 @@ export function createReanime(ctx: ProviderContext, customBaseURL?: string) {
 
   const pickTitle = (t: any): string => t?.english || t?.romaji || t?.native || '';
   const pickCover = (c: any): string => c?.extra_large || c?.large || c?.medium || '';
+  const watchUrl = (animeId: string, epNumber: string | number, lang: string) =>
+    `${baseUrl}/watch/${animeId}?ep=${epNumber}&lang=${lang}`;
 
-  // WebView requests send no User-Agent: the WebView keeps its own (see makeGetRequestWithWebView).
-  const watchPageHtml = async (animeId: string, epNumber: number, lang: string): Promise<string> => {
-    const url = `${baseUrl}/watch/${animeId}?ep=${epNumber}&lang=${lang}`;
-    const res = await makeGetRequestWithWebView(url, { Referer: `${baseUrl}/` });
-    return res.html ?? '';
-  };
-
-  /** The episode's servers from the watch API; none when it doesn't answer with them. */
-  const fetchEpisodeLinks = async (
-    animeId: string,
-    epNumber: number
-  ): Promise<Array<{ serverName: string; dataLink: string }>> => {
-    const tz = encodeURIComponent('America/New_York');
-    const apiUrl = `${apiBase}/watch/${animeId}?ep=${epNumber}&tz=${tz}`;
-    const res = await makeGetRequestWithWebView(apiUrl, {
-      Accept: 'application/json',
-      Referer: `${baseUrl}/watch/${animeId}?ep=${epNumber}`,
-    });
-    try {
-      const parsed = webViewJson(res.html, apiUrl);
-      return Array.isArray(parsed.episode_links) ? parsed.episode_links : [];
-    } catch {
-      // No JSON: the servers are read from the watch page instead.
-      return [];
+  /** `<anime id>/<episode number>`, as fetchAnimeInfo builds episode ids. */
+  const parseEpisodeId = (episodeId: string) => {
+    const slash = episodeId.lastIndexOf('/');
+    const animeId = episodeId.slice(0, slash);
+    const epNumber = episodeId.slice(slash + 1);
+    if (slash <= 0 || !/^\d+(\.\d+)?$/.test(epNumber)) {
+      throw providerError(`[ReAnime] Not an episode id: ${episodeId} (expected <anime id>/<episode number>)`, {
+        kind: 'not-found',
+        provider: config.name,
+      });
     }
+    return { animeId, epNumber };
   };
 
-  const parseServersWithUrls = (html: string, subOrDub: SubOrDub): IEpisodeServer[] => {
-    const $ = load(html);
-    const seen = new Set<string>();
-    const servers: IEpisodeServer[] = [];
-    const targetLabel = subOrDub === SubOrDubEnum.DUB ? 'DUB:' : 'SUB:';
+  const idsOf = (anime: any): AnimeIds => ({
+    anilistId: Number(anime?.anilist_id) || 0,
+    malId: Number(anime?.mal_id) || undefined,
+  });
 
-    // cheerio decodes the iframe's src (HTML entities to characters)
-    const iframeSrc = $('#video-player').attr('src') ?? '';
-
-    $('span').each((_i, spanEl) => {
-      if ($(spanEl).text().trim() === targetLabel) {
-        $(spanEl)
-          .parent()
-          .find('button.server-btn-enhanced')
-          .each((_, btn) => {
-            const name = $(btn).text().trim();
-            if (!name || seen.has(name)) return;
-            seen.add(name);
-            // Only the active server ("bg-primary") has its URL on the page, in the iframe.
-            const url = $(btn).hasClass('bg-primary') ? iframeSrc : '';
-            servers.push({
-              name: serverName('flixcloud', name),
-              url,
-              label: name,
-              isDub: subOrDub === SubOrDubEnum.DUB,
-            });
-          });
-      }
-    });
-
-    return servers;
-  };
+  const loadAnime = async (id: string) =>
+    (await axios.get(`${apiBase}/anime/${id}`, { headers: hdrs(`${baseUrl}/anime/${id}`) })).data;
 
   const search = async (query: string, page: number = 1, limit: number = 20): Promise<ISearch<IAnimeResult>> => {
     const offset = (page - 1) * limit;
@@ -132,43 +120,44 @@ export function createReanime(ctx: ProviderContext, customBaseURL?: string) {
     };
   };
 
-  const fetchEpisodes = async (animeId: string): Promise<IAnimeEpisode[]> => {
-    const episodes: IAnimeEpisode[] = [];
-    let page = 1;
-    const limit = 100;
+  const toEpisode = (animeId: string, ep: any): IAnimeEpisode => ({
+    id: `${animeId}/${ep.episode_number}`,
+    number: ep.episode_number,
+    title: ep.title || `Episode ${ep.episode_number}`,
+    description: ep.description || undefined,
+    image: ep.thumbnail || undefined,
+    releaseDate: ep.aired || undefined,
+    isFiller: ep.is_filler ?? false,
+    isSubbed: ep.subbed ?? false,
+    isDubbed: ep.dubbed ?? false,
+    url: `${baseUrl}/watch/${animeId}?ep=${ep.episode_number}`,
+  });
 
-    while (true) {
-      const { data } = await axios.get(`${apiBase}/anime/${animeId}/episodes`, {
-        params: { page, limit },
+  const episodePage = async (animeId: string, page: number) =>
+    (
+      await axios.get(`${apiBase}/anime/${animeId}/episodes`, {
+        params: { page, limit: EPISODES_PER_PAGE },
         headers: hdrs(`${baseUrl}/anime/${animeId}`),
-      });
+      })
+    ).data;
 
-      const batch: any[] = data.data ?? [];
-      for (const ep of batch) {
-        episodes.push({
-          id: `${animeId}/${ep.episode_number}`,
-          number: ep.episode_number,
-          title: ep.title || `Episode ${ep.episode_number}`,
-          image: ep.thumbnail || undefined,
-          releaseDate: ep.aired || undefined,
-          isFiller: ep.is_filler ?? false,
-          isSubbed: ep.subbed ?? false,
-          isDubbed: ep.dubbed ?? false,
-          url: `${baseUrl}/watch/${animeId}?ep=${ep.episode_number}`,
-        });
-      }
-
-      if (batch.length < limit) break;
-      page++;
-    }
-
-    return episodes;
+  /** Every episode: the first page tells how many pages there are, and the rest load three at a time. */
+  const fetchEpisodes = async (animeId: string, firstPage: any): Promise<IAnimeEpisode[]> => {
+    const pages: number[] = [];
+    for (let page = 2; page <= (Number(firstPage?.totalPages) || 1); page++) pages.push(page);
+    const rest = await mapLimit(pages, 3, async (page) => (await episodePage(animeId, page)).data ?? []);
+    return [firstPage?.data ?? [], ...rest].flat().map((ep: any) => toEpisode(animeId, ep));
   };
 
   const fetchAnimeInfo = async (id: string): Promise<IAnimeInfo> => {
-    const { data: anime } = await axios.get(`${apiBase}/anime/${id}`, {
-      headers: hdrs(`${baseUrl}/anime/${id}`),
-    });
+    // The anime and its first page of episodes don't depend on each other.
+    const [animeLoad, firstPageLoad] = await Promise.allSettled([loadAnime(id), episodePage(id, 1)]);
+    if (animeLoad.status === 'rejected') throw animeLoad.reason;
+    if (firstPageLoad.status === 'rejected') throw firstPageLoad.reason;
+    const anime = animeLoad.value;
+
+    const ids = idsOf(anime);
+    if (ids.anilistId) animeIds.get(id, async () => ids);
 
     const info: IAnimeInfo = {
       id: anime.anime_id ?? id,
@@ -182,16 +171,34 @@ export function createReanime(ctx: ProviderContext, customBaseURL?: string) {
       releaseDate: anime.season_year ? String(anime.season_year) : undefined,
       genres: anime.genres ?? [],
       studios: (anime.studios ?? []).filter((s: any) => s.is_main).map((s: any) => s.name),
-      totalEpisodes: anime.episodes || anime.subbed || 0,
+      totalEpisodes: anime.episodes_total || anime.subbed || 0,
+      malId: ids.malId,
       sub: anime.subbed ?? 0,
       dub: anime.dubbed ?? 0,
       hasSub: (anime.subbed ?? 0) > 0,
       hasDub: (anime.dubbed ?? 0) > 0,
     };
 
-    info.episodes = await fetchEpisodes(id);
-
+    info.episodes = await fetchEpisodes(id, firstPageLoad.value);
     return info;
+  };
+
+  /** The episode's servers, for every audio, from the site's flix API. */
+  const listServers = async (animeId: string, epNumber: string): Promise<FlixServer[]> => {
+    const ids = await animeIds.get(animeId, async () => idsOf(await loadAnime(animeId)));
+    if (!ids.anilistId) {
+      throw providerError(`[ReAnime] ${animeId} has no AniList id, which the site lists servers by`, {
+        kind: 'not-found',
+        provider: config.name,
+      });
+    }
+    const url = `${baseUrl}/api/flix/${ids.anilistId}/${epNumber}${ids.malId ? `?mal=${ids.malId}` : ''}`;
+    return serverLists.get(url, async () => {
+      const { data } = await axios.get(url, {
+        headers: { ...hdrs(watchUrl(animeId, epNumber, 'sub')), Accept: '*/*' },
+      });
+      return Array.isArray(data?.servers) ? data.servers : [];
+    });
   };
 
   /** @param episodeId `<anime id>/<episode number>` */
@@ -199,29 +206,19 @@ export function createReanime(ctx: ProviderContext, customBaseURL?: string) {
     episodeId: string,
     subOrDub: SubOrDub = SubOrDubEnum.SUB
   ): Promise<IEpisodeServer[]> => {
-    const parts = episodeId.split('/');
-    const animeId = parts[0]!;
-    const epNumber = Number(parts[1]!);
+    const { animeId, epNumber } = parseEpisodeId(episodeId);
     const isDub = subOrDub === SubOrDubEnum.DUB;
+    const audio = isDub ? 'dub' : 'sub';
 
-    const episodeLinks = await fetchEpisodeLinks(animeId, epNumber);
-    if (episodeLinks.length > 0) {
-      return episodeLinks
-        .filter((l) => l.serverName && l.dataLink)
-        .map((l) => ({
-          name: serverName('flixcloud', l.serverName),
-          // The site asks FlixCloud for the dub with &a=1.
-          url: isDub ? `${l.dataLink}&a=1` : l.dataLink,
-          label: l.serverName,
-          isDub,
-        }));
-    }
-
-    const html = await watchPageHtml(animeId, epNumber, isDub ? 'dub' : 'sub');
-    const servers = parseServersWithUrls(html, subOrDub);
-
-    if (!servers.length) throw new Error('[ReAnime] No servers found — user may not be logged in');
-    return servers;
+    return (await listServers(animeId, epNumber))
+      .filter((s) => s.serverName && s.dataLink && s.dataType === audio)
+      .map((s) => ({
+        name: serverName('flixcloud', s.serverName),
+        // The site asks FlixCloud for the dub with &a=1; the sub and dub servers share a link.
+        url: isDub ? `${s.dataLink}${s.dataLink.includes('?') ? '&' : '?'}a=1` : s.dataLink,
+        label: s.serverName,
+        isDub,
+      }));
   };
 
   /**
@@ -234,14 +231,10 @@ export function createReanime(ctx: ProviderContext, customBaseURL?: string) {
     server?: string,
     subOrDub: SubOrDub = SubOrDubEnum.SUB
   ): Promise<ISource> => {
-    const [animeId, epNumber] = episodeId.split('/');
+    const { animeId, epNumber } = parseEpisodeId(episodeId);
     const lang = subOrDub === SubOrDubEnum.DUB ? 'dub' : 'sub';
-    const watchUrl = `${baseUrl}/watch/${animeId}?ep=${epNumber}&lang=${lang}`;
-
     const picked = pickServer(await fetchEpisodeServers(episodeId, subOrDub), server);
-    if (!picked.url) throw new Error(`[ReAnime] No embed URL for server "${picked.name}" — user may not be logged in`);
-
-    return extractors.FlixCloud(ctx).extract(new PolyURL(picked.url), watchUrl);
+    return extractors.FlixCloud(ctx).extract(new PolyURL(picked.url), watchUrl(animeId, epNumber, lang));
   };
 
   return {

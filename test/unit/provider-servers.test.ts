@@ -1,6 +1,6 @@
 import { SubOrDub } from '../../src/models';
 import type { createAniKoto as CreateAniKoto } from '../../src/providers/anime/anikoto/create-anikoto';
-import { createReanime } from '../../src/providers/anime/reanime/create-reanime';
+import type { createReanime as CreateReanime } from '../../src/providers/anime/reanime/create-reanime';
 import { createMultiMovies } from '../../src/providers/movies/multimovies/create-multimovies';
 import { createVegaMovies } from '../../src/providers/movies/vegamovies/create-vegamovies';
 import { createProviderContext } from '../../src/utils/create-provider-context';
@@ -60,30 +60,56 @@ describe('AniKoto servers', () => {
 });
 
 describe('ReAnime servers', () => {
-  const reanime = (pages: Record<string, string>) => {
-    const makeGetRequestWithWebView = jest.fn(async (url: string) => ({ html: pages[url.split('?')[0]!] ?? '' }));
-    return createReanime({ ...createProviderContext(), NativeConsumet: { makeGetRequestWithWebView } as any });
+  // Shaped like reanime.cz's answers on 2026-12-09: /api/v1/anime/<id> and /api/flix/<anilist>/<ep>.
+  const ANIME = { anime_id: 'show', anilist_id: 154587, mal_id: 52991 };
+  const FLIX = {
+    success: true,
+    servers: [
+      { serverName: 'HD-1', dataLink: 'https://flixcloud.example/e/abc?v=1', dataType: 'sub' },
+      { serverName: 'HD-1', dataLink: 'https://flixcloud.example/e/abc?v=1', dataType: 'dub' },
+      { serverName: 'HD-2', dataLink: 'https://flixcloud.example/e/abc?v=2', dataType: 'sub' },
+    ],
+  };
+  const reanime = () => {
+    const get = jest.fn(async (url: string) => {
+      if (url === 'https://reanime.cz/api/v1/anime/show') return { data: ANIME };
+      if (url === 'https://reanime.cz/api/flix/154587/1?mal=52991') return { data: FLIX };
+      throw new Error(`unexpected request ${url}`);
+    });
+    // A fresh module for each case: ReAnime keeps ids and server lists in module-level caches.
+    let createReanime!: typeof CreateReanime;
+    jest.isolateModules(() => {
+      ({ createReanime } = require('../../src/providers/anime/reanime/create-reanime'));
+    });
+    return { get, provider: createReanime({ ...createProviderContext(), axios: { get } as any }) };
   };
 
-  it("labels the watch API's servers with their names, and dub servers as the dub", async () => {
-    const provider = reanime({
-      'https://reanime.to/api/v1/watch/show': `<pre>${JSON.stringify({
-        episode_links: [{ serverName: 'Vidstream', dataLink: 'https://flixcloud.example/e/1?k=v' }],
-      })}</pre>`,
-    });
-    expect(await provider.fetchEpisodeServers('show/1', SubOrDub.DUB)).toEqual([
-      { name: 'flixcloud-vidstream', url: 'https://flixcloud.example/e/1?k=v&a=1', label: 'Vidstream', isDub: true },
+  it("lists the flix API's servers for the audio asked for, by the anime's AniList and MAL ids", async () => {
+    const { provider } = reanime();
+    expect(await provider.fetchEpisodeServers('show/1', SubOrDub.SUB)).toEqual([
+      { name: 'flixcloud-hd-1', url: 'https://flixcloud.example/e/abc?v=1', label: 'HD-1', isDub: false },
+      { name: 'flixcloud-hd-2', url: 'https://flixcloud.example/e/abc?v=2', label: 'HD-2', isDub: false },
     ]);
   });
 
-  it("labels the watch page's servers when the API lists none", async () => {
-    const provider = reanime({
-      'https://reanime.to/watch/show': `<iframe id="video-player" src="https://flixcloud.example/e/2"></iframe>
-        <div><span>SUB:</span><button class="server-btn-enhanced bg-primary"> Server 1 </button></div>`,
-    });
-    expect(await provider.fetchEpisodeServers('show/1', SubOrDub.SUB)).toEqual([
-      { name: 'flixcloud-server-1', url: 'https://flixcloud.example/e/2', label: 'Server 1', isDub: false },
+  it('asks FlixCloud for the dub with &a=1, as the site does', async () => {
+    const { provider } = reanime();
+    expect(await provider.fetchEpisodeServers('show/1', SubOrDub.DUB)).toEqual([
+      { name: 'flixcloud-hd-1', url: 'https://flixcloud.example/e/abc?v=1&a=1', label: 'HD-1', isDub: true },
     ]);
+  });
+
+  it('looks the ids and the server list up once for servers, then the other audio', async () => {
+    const { get, provider } = reanime();
+    await provider.fetchEpisodeServers('show/1', SubOrDub.SUB);
+    await provider.fetchEpisodeServers('show/1', SubOrDub.DUB);
+    expect(get).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects an id that is not <anime id>/<episode number>', async () => {
+    const { get, provider } = reanime();
+    await expect(provider.fetchEpisodeServers('show', SubOrDub.SUB)).rejects.toThrow('Not an episode id');
+    expect(get).not.toHaveBeenCalled();
   });
 });
 
