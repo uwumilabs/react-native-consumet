@@ -1,0 +1,71 @@
+{
+  "request": "GET https://anipm.pk/api/anime/ani/206425?routes=e4",
+  "recordedAt": "2026-12-09",
+  "note": "A title the site only has from AniList (betaOnly). Trimmed: 2 of its 6 episodes.",
+  "status": 200,
+  "body": {
+    "id": 206425,
+    "source": "anilist",
+    "slug": null,
+    "title": "Sousou no Frieren: ●● no Mahou Part 3",
+    "native": "葬送のフリーレン ～●●の魔法～ 3クール",
+    "romaji": null,
+    "poster": "/api/anime/cover?key=b0b6d8d0b57f9be7c374194933e5f2158ebbe7821893360862f77af0efa4343b",
+    "banner": null,
+    "year": 2026,
+    "score": 6.8,
+    "rating": null,
+    "duration": 1,
+    "status": "FINISHED",
+    "type": "ONA",
+    "genres": [
+      "Comedy",
+      "Fantasy"
+    ],
+    "studios": [
+      "TOHO animation STUDIO"
+    ],
+    "episodeCount": 6,
+    "subCount": 6,
+    "dubCount": 0,
+    "synopsis": null,
+    "malId": null,
+    "anilistId": "206425",
+    "season": "WINTER",
+    "startDate": {
+      "year": 2026
+    },
+    "betaOnly": true,
+    "relations": [],
+    "recommendations": [],
+    "episodes": [
+      {
+        "number": 1,
+        "sourceNumber": 1,
+        "embedId": null,
+        "title": "Episode 1",
+        "thumbnail": null,
+        "description": null,
+        "sub": true,
+        "dub": null,
+        "routeId": "e2.MjoTCcqy2Y3GQPQbvAJh7NhlWXI5cbTwDlLaKqlYLzX2GRHaKMXtNVREAng"
+      },
+      {
+        "number": 2,
+        "sourceNumber": 2,
+        "embedId": null,
+        "title": "Episode 2",
+        "thumbnail": null,
+        "description": null,
+        "sub": true,
+        "dub": null,
+        "routeId": "e2.01UEasGQHvx4JCKVtCbhD8S0JqZ4sUl0w92Zc47IBJf3XwABgx04EG23jN0"
+      }
+    ],
+    "hasDub": false,
+    "settlarId": null,
+    "settlarCanonicalId": null,
+    "nextAiring": null,
+    "routeId": "sousou-no-frieren-no-mahou-part-3-206425-zochel"
+  }
+}

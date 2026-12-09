@@ -1,0 +1,49 @@
+{
+  "request": "GET https://anipm.pk/api/anime/playback-bootstrap/settlar/6351?ep=1&lang=dub",
+  "recordedAt": "2026-12-09",
+  "note": "Trimmed: `core` (the series, as /api/anime/series/6351 gives it) dropped, anipmPackages.episodes cut to episode 1.",
+  "status": 200,
+  "body": {
+    "version": 1,
+    "source": "settlar",
+    "id": 6351,
+    "episode": 1,
+    "requestedLanguage": "dub",
+    "effectiveLanguage": "dub",
+    "availability": {
+      "sub": true,
+      "dub": true
+    },
+    "skip": {
+      "op": {
+        "start": 2.59,
+        "end": 90.03
+      },
+      "ed": {
+        "start": 1460,
+        "end": 1553.36
+      },
+      "dur": 1559.96,
+      "source": "archive",
+      "channel": "dub"
+    },
+    "settlarSelection": "2.8v-lJPa2BQ4f1TYZfMLkLceYKvB0PMWI8alnFLOt216cGI-vXgUc42UoR-oZJ8jFck61qo9GD-aAFO5mpFRoAkR50ZblLkRjBIvWFYx3RpV5Hvv1zcoylhqFN1kEwqhpnmLHuIMMP1eE-BYLB-apR8_XGDUYWNDohA6OyV6sS4WdRwcBMyucgnXt9-hy8IYRsVuZSUGfQUdXFyEbNd1tvmGItzwG9_ymnnsj0dKgnIB1mmNce4wUK5BBNZPpJ0sGiRukVouuNr6NCHgVv2c-soxozWD1829QTi2mX3N_AW0",
+    "anipmPackages": {
+      "anilistId": 154587,
+      "generatedAt": "2026-12-09T18:50:23.660Z",
+      "configured": true,
+      "episodes": {
+        "1": {
+          "key": "a154587e1",
+          "sub": true,
+          "dub": true,
+          "subhard": true,
+          "subhardFirst": true,
+          "subOwn": false,
+          "dubOwn": false
+        }
+      }
+    },
+    "episodeRouteId": "e1.hwmouXCXqUPTXWG2cIMsTKf8GWy30M3v8AxbBhnG1XuTiA"
+  }
+}

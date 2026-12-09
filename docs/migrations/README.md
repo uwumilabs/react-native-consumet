@@ -6,6 +6,7 @@ Every breaking or behaviour change since 1.6.0 that an app may need to handle, w
 
 | Change |
 | ------ |
+| New `ANIME.AniPm` (ani.pm), registry `anipm` 1.0.0, with the new `Settlar` extractor (registry `Settlar` 1.0.0). Its sources' `headers` name no `User-Agent`: settlar.io refuses the library's desktop-Chrome one, and the player's own gets through. |
 | `ANIME.ReAnime` moved to reanime.cz and lists servers from the site's own API, without the hidden WebView. It is `isWorking: false`: search, info and servers work, but its streams don't play yet ([notes](../../src/providers/anime/reanime/reanime.md)). |
 | The registry no longer lists the `MegaCloud` and `VidHide` extractors, which no registry provider uses. The library still exports both, and their published files stay for the releases that load them. |
 | **Breaking.** Library versions before 4.0.0 are not supported. The registry files only v2.0.0, v3.0.0 and v3.0.1 load are pruned (as are versions no release loads), so those releases can't download their registry providers or extractors. Supported releases are every release of the two newest major versions, whose files `yarn registry:prune` keeps. |

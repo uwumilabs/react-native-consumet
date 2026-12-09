@@ -74,8 +74,10 @@ ExoPlayer only; iOS's AVPlayer won't play HLS from them). Then set `isWorking: t
 ## Capturing what the watch page requests
 
 Use **LibreWolf** (`/Applications/LibreWolf.app`): it is set up to block ads, trackers and popups,
-which keeps the capture to the site's own calls. The 2026-12-09 capture used Chrome, which works
-too but records ad traffic as well. The LibreWolf steps below are not tried yet.
+which keeps the capture to the site's own calls. Chrome works too but records ad traffic as well.
+LibreWolf over WebDriver BiDi worked for the AniPm capture (2026-12-09), with two catches: in
+puppeteer's BiDi mode `req.resourceType()` and `req.postData()` throw (filter by URL and content type
+instead), and a script that crashes leaves its session open until LibreWolf restarts.
 
 1. Install puppeteer-core somewhere outside the repo:
    `mkdir -p /tmp/rea && cd /tmp/rea && npm init -y && npm i puppeteer-core`.
@@ -96,8 +98,9 @@ too but records ad traffic as well. The LibreWolf steps below are not tried yet.
      const page = await browser.newPage();
      const log = [];
      page.on('response', async (res) => {
-       const type = res.request().resourceType();
-       if (!['xhr', 'fetch', 'document'].includes(type)) return;
+       // resourceType() throws over WebDriver BiDi (LibreWolf): filter by URL there instead.
+       const type = (() => { try { return res.request().resourceType(); } catch { return 'unknown'; } })();
+       if (['image', 'stylesheet', 'font', 'media'].includes(type)) return;
        const entry = { status: res.status(), type, url: res.url(), frame: res.request().frame()?.url() };
        if (/json|mpegurl/.test(res.headers()['content-type'] || '')) entry.body = (await res.text().catch(() => '')).slice(0, 4000);
        log.push(entry);

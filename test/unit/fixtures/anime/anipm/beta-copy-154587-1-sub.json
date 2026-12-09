@@ -1,0 +1,10 @@
+{
+  "request": "GET https://anipm.pk/api/anime/beta-server/154587/copy?ep=1&lang=sub",
+  "recordedAt": "2026-12-09",
+  "note": "As recorded.",
+  "status": 200,
+  "body": {
+    "player": "https://embed.settlar.io/embed/v1?t=v1.eyJwIjoiYW5pLzE1NDU4Ny8xL3N1YiIsImUiOjE3OTY4NjMwOTIsImIiOiIxNTQ1ODctZnJpZXJlbi1iZXlvbmQtam91cm5leXMtZW5kIiwibiI6IkZyaWVyZW46IEJleW9uZCBKb3VybmV54oCZcyBFbmQifQ.IJ1EeJHeYsDfmPcYzKVpl82Jsh3JOHqlFGuF4F_ksLM",
+    "expires": 1796863092
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "request": "GET https://anipm.pk/api/anime/beta-server/206425/copy?ep=1&lang=dub",
+  "recordedAt": "2026-12-09",
+  "note": "The beta server has no dub for this title.",
+  "status": 404,
+  "body": {
+    "error": "no dub on the Beta server"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "request": "GET https://anipm.pk/api/anime/settlar/session?selection=<bootstrap settlarSelection>&provider=anipm&ep=1&channel=sub&telemetry=0",
+  "recordedAt": "2026-12-09",
+  "note": "As recorded.",
+  "status": 200,
+  "body": {
+    "embedUrl": "https://embed.settlar.io/embed/v1?t=2.0FqH8jCUSlmOv41z9OYKrW1Msl8RWjm3sHLxdcmSDza4we6p13jIle-EfPwWbj6_cINgvrKuH50x3xKTdrUKdl3bpXpw04HtpaKnHxJX8DdmoKUywOc86iGF2klxdVmf_gw0BrWvkJoowKD7R4DY-Q6SOeyT6FDFquPPNwfafqGI1jdxEja2a888tBX_TyEUE_3kyOU67ohnbk1gGWsRLRjM5EuafuLrVcYWSvoGhmOBkG6WkkjOUUB_YtNIw2-aN936m1FtkM8g1pdW3RGPE_YhAkoktD7rj_bLBCiTM3BKWGoPMRc",
+    "expiresAt": 1796862469,
+    "provider": "anipm"
+  }
+}

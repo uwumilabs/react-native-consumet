@@ -1,0 +1,268 @@
+{
+  "request": "GET https://anipm.pk/api/anime/catalog?q=frieren&beta=1&page=1",
+  "recordedAt": "2026-12-09",
+  "note": "All 5 results (one page). Trimmed: tags dropped, providerTitles cut to 3, synopsis shortened.",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": 6351,
+        "source": "settlar",
+        "slug": "frieren-beyond-journey-s-end-c6fbj",
+        "title": "Frieren: Beyond Journey’s End",
+        "native": "葬送のフリーレン",
+        "poster": "/api/anime/cover?key=8cf06d62c44d661d05c85dee2fb304d1505f70e07239e97402f181bc69319786",
+        "banner": null,
+        "year": 2023,
+        "score": 9.24,
+        "rating": "PG-13",
+        "duration": 24,
+        "status": "Finished",
+        "type": "TV",
+        "genres": [
+          "Adventure",
+          "Drama",
+          "Fantasy"
+        ],
+        "studios": [
+          "MADHOUSE"
+        ],
+        "episodeCount": 28,
+        "subCount": 28,
+        "dubCount": 28,
+        "synopsis": "The adventure is over but life goes on for an elf mage just beginning to learn what living is all about. Elf mage Frieren and her courageous fellow adventurers …",
+        "malId": 52991,
+        "anilistId": "154587",
+        "season": "fall",
+        "providerTitles": [
+          "Frieren: Beyond Journey’s End",
+          "Sousou no Frieren",
+          "葬送のフリーレン"
+        ],
+        "servers": {
+          "default": {
+            "eps": 28,
+            "sub": 28,
+            "dub": 28,
+            "hardSub": 28,
+            "hardDub": 0
+          },
+          "beta": {
+            "eps": 28,
+            "sub": 28,
+            "dub": 28,
+            "hardSub": 0,
+            "hardDub": 0
+          }
+        },
+        "routeId": "frieren-beyond-journeys-end-6351-bamloj"
+      },
+      {
+        "id": 8384,
+        "source": "settlar",
+        "slug": "frieren-beyond-journey-s-end-season-2-cp7ym",
+        "title": "Frieren: Beyond Journey's End Season 2",
+        "native": "葬送のフリーレン 第2期",
+        "poster": "/api/anime/cover?key=d78f1a661992375f619c1b1e4d48b8cbdfe991fdef9df8541361224d59297047",
+        "banner": null,
+        "year": 2026,
+        "score": 8.83,
+        "rating": "PG-13",
+        "duration": "24 min",
+        "status": "Finished",
+        "type": "TV",
+        "genres": [
+          "Adventure",
+          "Drama",
+          "Fantasy",
+          "Shounen"
+        ],
+        "studios": [
+          "Madhouse"
+        ],
+        "episodeCount": 10,
+        "subCount": 10,
+        "dubCount": 10,
+        "synopsis": "Following the First-Class Mage Exam, the trio—elven mage Frieren, warrior Stark, and first-class mage Fern—gains access to the dangerous Northern Plateau. As th…",
+        "malId": 59978,
+        "anilistId": "182255",
+        "season": "Winter",
+        "providerTitles": [
+          "Frieren: Beyond Journey's End Season 2",
+          "葬送のフリーレン 第2期",
+          "Sousou no Frieren 2nd Season"
+        ],
+        "servers": {
+          "default": {
+            "eps": 10,
+            "sub": 10,
+            "dub": 10,
+            "hardSub": 10,
+            "hardDub": 0
+          },
+          "beta": {
+            "eps": 10,
+            "sub": 10,
+            "dub": 10,
+            "hardSub": 0,
+            "hardDub": 0
+          }
+        },
+        "routeId": "frieren-beyond-journeys-end-season-2-8384-aikfrl"
+      },
+      {
+        "id": 6180,
+        "source": "settlar",
+        "slug": "sousou-no-frieren-marumaru-no-mahou-mini-anime-5pfgv",
+        "title": "Sousou no Frieren - Marumaru no Mahou (Mini Anime)",
+        "native": "葬送のフリーレン ~の魔法~",
+        "poster": "/api/anime/cover?key=b4b45fb10cef0be942a859da5dc6e259d0d34deeb69e970b0ea8a6a49ffc6c8f",
+        "banner": null,
+        "year": 2023,
+        "score": 7.36,
+        "rating": "PG-13",
+        "duration": null,
+        "status": "Finished",
+        "type": "ONA",
+        "genres": [
+          "Comedy",
+          "Fantasy"
+        ],
+        "studios": [
+          "TOHO animation STUDIO"
+        ],
+        "episodeCount": 23,
+        "subCount": 23,
+        "dubCount": null,
+        "synopsis": "Chibi shorts posted on the official YouTube account of TOHO animation and Twitter account of the main series. Note: Includes \"Tokubetsu-hen:「Shokutaku o Shiawas…",
+        "malId": 56885,
+        "anilistId": "170068",
+        "season": "Fall",
+        "providerTitles": [
+          "Sousou no Frieren - Marumaru no Mahou (Mini Anime)",
+          "葬送のフリーレン ~の魔法~"
+        ],
+        "servers": {
+          "default": {
+            "eps": 23,
+            "sub": 23,
+            "dub": 0,
+            "hardSub": 0,
+            "hardDub": 0
+          },
+          "beta": {
+            "eps": 12,
+            "sub": 12,
+            "dub": 0,
+            "hardSub": 0,
+            "hardDub": 0
+          }
+        },
+        "routeId": "sousou-no-frieren-marumaru-no-mahou-mini-anime-6180-kjztxi"
+      },
+      {
+        "id": 206425,
+        "source": "anilist",
+        "slug": null,
+        "title": "Sousou no Frieren: ●● no Mahou Part 3",
+        "native": "葬送のフリーレン ～●●の魔法～ 3クール",
+        "romaji": null,
+        "poster": "/api/anime/cover?key=b0b6d8d0b57f9be7c374194933e5f2158ebbe7821893360862f77af0efa4343b",
+        "banner": null,
+        "year": 2026,
+        "score": 6.8,
+        "rating": null,
+        "duration": 1,
+        "status": "FINISHED",
+        "type": "ONA",
+        "genres": [
+          "Comedy",
+          "Fantasy"
+        ],
+        "studios": [
+          "TOHO animation STUDIO"
+        ],
+        "episodeCount": 6,
+        "subCount": 6,
+        "dubCount": 0,
+        "synopsis": null,
+        "malId": null,
+        "anilistId": "206425",
+        "season": "WINTER",
+        "startDate": {
+          "year": 2026
+        },
+        "betaOnly": true,
+        "servers": {
+          "default": null,
+          "beta": {
+            "eps": 6,
+            "sub": 6,
+            "dub": 0,
+            "hardSub": 0,
+            "hardDub": 0
+          }
+        },
+        "routeId": "sousou-no-frieren-no-mahou-part-3-206425-zochel"
+      },
+      {
+        "id": 189513,
+        "source": "anilist",
+        "slug": null,
+        "title": "Sousou no Frieren: ●● no Mahou Part 2",
+        "native": "葬送のフリーレン ～●●の魔法～ 2クール",
+        "romaji": null,
+        "poster": "/api/anime/cover?key=6704dfd4bcc07ae2fbf6129fc9842ecf82a3d943400695c257264c9c32ac3ef0",
+        "banner": null,
+        "year": 2025,
+        "score": 7.1,
+        "rating": null,
+        "duration": 1,
+        "status": "FINISHED",
+        "type": "ONA",
+        "genres": [
+          "Comedy",
+          "Fantasy"
+        ],
+        "studios": [
+          "TOHO animation STUDIO"
+        ],
+        "episodeCount": 6,
+        "subCount": 6,
+        "dubCount": 0,
+        "synopsis": null,
+        "malId": null,
+        "anilistId": "189513",
+        "season": "SPRING",
+        "startDate": {
+          "year": 2025
+        },
+        "betaOnly": true,
+        "servers": {
+          "default": null,
+          "beta": {
+            "eps": 6,
+            "sub": 6,
+            "dub": 0,
+            "hardSub": 0,
+            "hardDub": 0
+          }
+        },
+        "routeId": "sousou-no-frieren-no-mahou-part-2-189513-jzpeyc"
+      }
+    ],
+    "page": 1,
+    "lastPage": 1,
+    "total": 5,
+    "hasNextPage": false,
+    "availability": {
+      "rows": 5,
+      "sourced": 5,
+      "unavailable": 0,
+      "music": 0,
+      "unreleased": 0,
+      "no-known-source": 0,
+      "no-episodes": 0
+    }
+  }
+}

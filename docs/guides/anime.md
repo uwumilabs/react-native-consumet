@@ -67,6 +67,7 @@ serverDisplayName('hubcloud-cf-storage'); // 'HubCloud · CF Storage'
 | --------- | ----------------- | ----------------------- | -------------------------------------------- |
 | AniKoto   | `ANIME.AniKoto`   | `anikoto` (stable)      |                                              |
 | AnimePahe | `ANIME.AnimePahe` | `animepahe` (stable)    | [AnimePahe](../providers/anime/animepahe.md) |
+| AniPm     | `ANIME.AniPm`     | `anipm` (beta)          |                                              |
 | ReAnime   | `ANIME.ReAnime`   | not in the registry     | parked: its streams don't play yet ([notes](../../src/providers/anime/reanime/reanime.md)) |
 
 AnimeKai, AnimeUnity, Anify, AnimeDrive, Marin, KickAssAnime and AnimeSuge were removed: their sites or APIs are gone. Zoro and AniNeko were removed after 4.0.0 (see [Migrations](../migrations/README.md)).

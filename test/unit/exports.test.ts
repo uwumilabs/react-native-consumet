@@ -73,7 +73,7 @@ describe('public exports', () => {
     expect((Consumet as Record<string, unknown>)[name]).toBeDefined();
   });
 
-  it.each(['FlixCloud', 'Gofile', 'HubCloud', 'Kwik', 'MegaCloud', 'MegaPlay', 'StreamWish', 'VidHide'])(
+  it.each(['FlixCloud', 'Gofile', 'HubCloud', 'Kwik', 'MegaCloud', 'MegaPlay', 'Settlar', 'StreamWish', 'VidHide'])(
     'exports the extractor factory %s',
     (name) => {
       const factory = (Consumet as Record<string, any>)[name];

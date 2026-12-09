@@ -4,5 +4,6 @@ export { HubCloud } from './hubcloud';
 export { Kwik } from './kwik';
 export { MegaCloud } from './megacloud';
 export { MegaPlay } from './megaplay';
+export { Settlar } from './settlar';
 export { StreamWish } from './streamwish';
 export { VidHide } from './vidhide';

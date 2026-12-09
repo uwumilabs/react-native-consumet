@@ -29,6 +29,14 @@
       "distFile": "dist/bundles/extractors/megaplay.js"
     },
     {
+      "name": "Settlar",
+      "version": "1.0.0",
+      "minContextVersion": 1,
+      "distFile": "dist/bundles/extractors/settlar.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extractors/settlar/1.0.0.js",
+      "sha256": "1b0c8dc267272d3ab48879075312a551f7884f28149038dee49b6728262305ff"
+    },
+    {
       "name": "Gofile",
       "version": "1.1.2",
       "minContextVersion": 1,
@@ -110,6 +118,38 @@
       "haveMultiServers": true,
       "sha256": "e09e9ce9b989505cbddc035f7c7e4982eca936c8a43c1ebab3120a867ab6ca56",
       "distFile": "dist/bundles/providers/anime/anikoto/create-anikoto.js"
+    },
+    {
+      "id": "anipm",
+      "name": "AniPm",
+      "description": "Anime from ani.pm, subbed and dubbed, with soft or burned-in subtitles and a beta server",
+      "version": "1.0.0",
+      "minContextVersion": 1,
+      "author": {
+        "name": "RNConsumet Team",
+        "url": "https://github.com/uwumilabs"
+      },
+      "category": "anime",
+      "factoryName": "createAniPm",
+      "baseUrl": "https://anipm.pk",
+      "logo": "https://anipm.pk/favicon-32x32.png",
+      "languages": [
+        "en"
+      ],
+      "nsfw": false,
+      "status": "beta",
+      "recommended": true,
+      "extractors": [
+        "Settlar"
+      ],
+      "subbed": true,
+      "dubbed": true,
+      "isSourceEmbed": true,
+      "haveMultiServers": true,
+      "distFile": "dist/bundles/providers/anime/anipm/create-anipm.js",
+      "lastUpdated": "2026-12-09T18:57:46Z",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/anipm/1.0.0.js",
+      "sha256": "94f0107ec21c6e2234f36b0a7d94be66b885da336e140f0b92a41d801b4025eb"
     },
     {
       "id": "vegamovies",

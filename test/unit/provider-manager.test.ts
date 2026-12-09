@@ -38,7 +38,7 @@ describe('registry ids and prototypes (EXT-2)', () => {
 
   it('autocompletes exactly the anime and movie ids of the bundled registry', () => {
     // Each Record must name every member of its union, so these lists follow the types.
-    const anime: Record<KnownAnimeProviderId, true> = { animepahe: true, anikoto: true };
+    const anime: Record<KnownAnimeProviderId, true> = { animepahe: true, anikoto: true, anipm: true };
     const movies: Record<KnownMovieProviderId, true> = {
       vegamovies: true,
       netflixmirror: true,

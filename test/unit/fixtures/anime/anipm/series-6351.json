@@ -1,0 +1,136 @@
+{
+  "request": "GET https://anipm.pk/api/anime/series/6351?routes=e4",
+  "recordedAt": "2026-12-09",
+  "note": "Frieren: Beyond Journey’s End. Trimmed: 3 of its 28 episodes, 1 of 2 relations, tags dropped, texts shortened.",
+  "status": 200,
+  "body": {
+    "id": 6351,
+    "source": "settlar",
+    "slug": "frieren-beyond-journey-s-end-c6fbj",
+    "title": "Frieren: Beyond Journey’s End",
+    "native": "葬送のフリーレン",
+    "poster": "/api/anime/cover?key=8cf06d62c44d661d05c85dee2fb304d1505f70e07239e97402f181bc69319786",
+    "banner": "/api/anime/cover?key=fada490b901ef6c62d5bf33588e396e91e18cff828da97e3e5987e8ea15e25c6",
+    "year": 2023,
+    "score": 9.24,
+    "rating": "PG-13",
+    "duration": 24,
+    "status": "Finished",
+    "type": "TV",
+    "genres": [
+      "Adventure",
+      "Drama",
+      "Fantasy"
+    ],
+    "studios": [
+      "MADHOUSE"
+    ],
+    "episodeCount": 28,
+    "subCount": 28,
+    "dubCount": 28,
+    "synopsis": "The adventure is over but life goes on for an elf mage just beginning to learn what living is all about. Elf mage Frieren and her courageous fellow adventurers …",
+    "malId": 52991,
+    "anilistId": "154587",
+    "season": "fall",
+    "providerTitles": [
+      "Frieren: Beyond Journey’s End",
+      "Sousou no Frieren",
+      "葬送のフリーレン"
+    ],
+    "rank": 2860,
+    "iid": null,
+    "sid": "6351",
+    "episodes": [
+      {
+        "number": 1,
+        "sourceNumber": 1,
+        "embedId": null,
+        "title": "The Journey's End",
+        "thumbnail": "/api/anime/art/still/154587/1",
+        "description": "The world celebrates the Demon King's defeat at the hands of the Hero and his companions. Now that t…",
+        "sub": true,
+        "dub": true,
+        "subExact": true,
+        "dubExact": true,
+        "runtimeSeconds": 1560,
+        "rating": "8.0",
+        "aired": "2023-09-29",
+        "runtime": 26,
+        "routeId": "e1.hwmouXCXqUPTXWG2cIMsTKf8GWy30M3v8AxbBhnG1XuTiA"
+      },
+      {
+        "number": 2,
+        "sourceNumber": 2,
+        "embedId": null,
+        "title": "It Didn't Have to Be Magic...",
+        "thumbnail": "/api/anime/art/still/154587/2",
+        "description": "Frieren instructs Fern in the use of magic while deciphering a grimoire for Heiter.…",
+        "sub": true,
+        "dub": true,
+        "subExact": true,
+        "dubExact": true,
+        "runtimeSeconds": 1560,
+        "rating": "8.3",
+        "aired": "2023-09-29",
+        "runtime": 26,
+        "routeId": "e1.lFv5ozKAb8VwdgwG-93sWodLFMr4kUsmUE2i08aWyOfTQQ"
+      },
+      {
+        "number": 3,
+        "sourceNumber": 3,
+        "embedId": null,
+        "title": "Killing Magic",
+        "thumbnail": "/api/anime/art/still/154587/3",
+        "description": "While retracing the path she took on her adventure with her former traveling companions, Frieren con…",
+        "sub": true,
+        "dub": true,
+        "subExact": true,
+        "dubExact": true,
+        "runtimeSeconds": 1470,
+        "rating": "8.7",
+        "aired": "2023-09-29",
+        "runtime": 25,
+        "routeId": "e1.rJ5mdFxd0CrMDQRk-WBvap6JeYw0qfKtaE2l0N-gkuQsCw"
+      }
+    ],
+    "hasDub": true,
+    "relations": [
+      {
+        "id": 6180,
+        "anilistId": "170068",
+        "source": "settlar",
+        "relation": "SIDE_STORY",
+        "title": "Sousou no Frieren: ●● no Mahou",
+        "type": "ONA",
+        "year": 2023,
+        "poster": "/api/anime/cover?key=b4b45fb10cef0be942a859da5dc6e259d0d34deeb69e970b0ea8a6a49ffc6c8f",
+        "episodeCount": 12,
+        "score": 7.36,
+        "status": "FINISHED",
+        "branch": null,
+        "startDate": {
+          "year": 2023,
+          "month": 10,
+          "day": 11
+        },
+        "malId": "56885",
+        "subCount": 23,
+        "dubCount": 0,
+        "season": "Fall",
+        "routeId": "sousou-no-frieren-marumaru-no-mahou-mini-anime-6180-kjztxi",
+        "episodeRouteId": "e1.YVxRWLaX9g41GSn9wv1e1P0VeL5VzAIAqEBqyZgt3oVsAQ"
+      }
+    ],
+    "recommendations": [],
+    "nextAiring": null,
+    "heroBackdrop": "/banners/t/rBOnrVlck7BIlGeWVlzYiZeg4l2.webp",
+    "logo": "/logos/t/yQuc8JcBxRWXfRHrNUSM47gCXOo.webp",
+    "startDate": {
+      "year": 2023,
+      "month": 9,
+      "day": 29
+    },
+    "dubLag": null,
+    "routeId": "frieren-beyond-journeys-end-6351-bamloj"
+  }
+}

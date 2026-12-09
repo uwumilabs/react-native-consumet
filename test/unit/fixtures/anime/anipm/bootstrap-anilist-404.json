@@ -1,0 +1,9 @@
+{
+  "request": "GET https://anipm.pk/api/anime/playback-bootstrap/anilist/206425?ep=1&lang=sub",
+  "recordedAt": "2026-12-09",
+  "note": "Titles the site only has from AniList have no bootstrap: only the beta server plays them.",
+  "status": 404,
+  "body": {
+    "error": "playback bootstrap unavailable"
+  }
+}

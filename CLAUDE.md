@@ -119,6 +119,15 @@ or installed before signing.
 - **File hosts wrap files in HTML.** FastDL's `dl.php?link=<url>` is a "Download Now" page, not the
   file. Return the file URL, and check that a direct source is media (`curl -r 0-15`, or ffprobe)
   rather than HTML.
+- **Cloudflare blocks by client, not only by challenge.** settlar.io (AniPm's player) answers Node,
+  curl, and ffmpeg sending the library's desktop-Chrome `USER_AGENT` with a 403 "you have been
+  blocked" page, but lets the app's OkHttp and ffmpeg's own User-Agent through. A 403 in jest or
+  curl isn't proof the device fails: try it in the app's runtime (`debugger-evaluate`), and leave
+  `USER_AGENT` out of the player headers for such hosts.
+- **Emulator screenshots can show playing video as black.** An AniPm stream on
+  `c2.goldfish.h264.decoder` stayed black in `screencap` and argent screenshots while
+  `dumpsys media.metrics` counted frames decoded at playback speed and `dumpsys audio` showed the
+  app's AudioTrack `started` (2026-12-09). Check those before blaming the stream for a black frame.
 
 ## Testing on devices
 

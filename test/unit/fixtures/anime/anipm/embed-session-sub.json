@@ -1,0 +1,40 @@
+{
+  "request": "GET https://embed.settlar.io/api/embed/session?t=<token of a settlar/session embedUrl> (read on the Android emulator: Cloudflare refuses Node and curl)",
+  "recordedAt": "2026-12-09",
+  "note": "Trimmed: 3 of its 13 subtitle tracks, their .ass alternatives dropped.",
+  "status": 200,
+  "body": {
+    "sessionId": "viewer",
+    "expiresAt": 1796862840,
+    "title": "Frieren: Beyond Journey’s End — Episode 1",
+    "provider": "anipm",
+    "source": "https://media.settlar.io/v1/object/v2.aA1rufVi_K890yBt.YdSvGrtCpJ2eM55D-K4fVfogK5X6qrAiKGzsO5U7mROPB3grWPR2jkb7PXYG12LvO3EgQxsQ2jqPM-Pg5wMDbxujZ9MobNNEs7kLG9No2taYl0ZYUiTI-JZK6OeLLTi52JFIP06INY0uWBWSw65BypMTRpIO77FmjeZpFTbzT9wauxClc4TVSaJV4hqZB_ZLVt1KyxcBoeptj0XK7HO3vSyWWAf316k8XXc-qzcdo5-dZzXTZRcXjTlJ8gUHsqMz8o2Ln4TrkNbcNXvoLJexmwmTUcBUAAx9ISOGbbuYeIZ0yWBnG7aZCw2-C7nLryLOqEJA-IVo3H65HnbSERseD_xSlb6wvTzythZYvqpTCk7s0vESmazbAuptWT8jIHpVFp9a5hD0G1ahfCAfoLZmcbGC.YSqwX6hInt37UQt_aZzs_w",
+    "kind": "hls",
+    "audioLang": "ja",
+    "subtitles": [
+      {
+        "url": "https://media.settlar.io/v1/object/v2.eLOfnZEfqKw9A9JV.rRPlzT7Lp2LI17QhzjhJqxs3EomFT2wWZ4Q9OatxjCG8Lq6znlpCifQen2prz4O1qXlnGkq7o24Akl3YWVen1-1iMVQDQkFGoO1yK5j8ZvynJQP6ArGutbclsYd9upngsi1hYZypPW9-WBpyIfj0CAOfWDrgxMFLj_SNUgDjBDjPZ216ONzsJCxjOUuveoQcFZG7079AGI0vbqXISuMJ9seeN-hrVC4Fel4XoD1L8pougfBEBuyTo31SyB1AcyYtmCGNxeoPWT6WsUJ7LhNXTuwvWqL-l68iA6Y1h_LZZgLnudFvjsRzQqlK2TzSTitymL23_wtlZUqzG4HKevILKoS-jFdapgBsrbePi8nyHJ98Z1ectxo9nX_VfhgGROLwXzi0nxbUQH0.RKQRXCHdBZawQlSVIXuvYg",
+        "label": "English [keenoe]",
+        "srclang": "en",
+        "default": false,
+        "autoSelect": false,
+        "pick": "ass"
+      },
+      {
+        "url": "https://media.settlar.io/v1/object/v2.AJSY58GOHghPYEoZ.i3Ap4ojCp_AaChPU_IhVPFHpKoEIgZ4BfVUSuuLsDWjeEwYgEnun5KLoWklFZmdRZQ0u4SGovMexd0dWa1-__XXCZS0oFjDbSNkKElcBYcnmDTYpYXTyWDijwJLWah5_NRLXsZmTSgOJLKsXpeb6OOI6bxI18mBPdIbU142XpP8ewXk4K7zbGj7w7hdtU9ylqty4_Rq_Qzz89BaX22akv8hmwbNt26WdPsoSQYvWfFCmSpO_ziQUTqh_OdVK_BvhuutzmBeyyGOcTaMbJHGg7YEC2RGbWvWSKCSyVOCqfeMZmD9yWW27gcrkerojFR0TWeXPA3zgtGFUagULvc4eAMqcFUX8pXkapLhBYx0Zofzn9jA4KoMPDw3nYuMNAcLG.OuLG-j_TzBT7G7C_CG42iw",
+        "label": "English",
+        "srclang": "en",
+        "default": true,
+        "pick": "plain"
+      },
+      {
+        "url": "https://media.settlar.io/v1/object/v2.bvKQnHRVBw58ieke.VZ3tF_MlMhBonYyNX8-fcXFW7ggblo4aOlZMbPTSP90fTBCH1NPcXriYid_v_7uV6lgjWiLWuxFOUsfLptYM6k92QkdUPOZBdhR_gh1M2K9DD8o2Tn1jT5ZxpsXNTBrYcuaSlstX9Y_ASmp4n1YBXkbEdG5VAsyOZvNrwq8u5F7jYGH9Qj2zW587H5RAmbCjSQKxZyDrATrtqj3rpgT-ekzIZ9toZY0DXazdoDXxajqjWfCf0ylAXkKzIuFK1dNikMU9oyqeSQpIWZQu7PG9ZJ661T2sAqQzYmuVvPDgL5LpRPFX2F3Tx6U4HsEi1pHPqRgfldplQ5d8XsBxFsHnHzVl7-_GZIdxAWw73n3xnoKCZQPO-9bjqHer1uZ07h6v8tr-9A_UR5w.DccuTgOpVWNiACGbb4hj0A",
+        "label": "English [CR - Rapta]",
+        "srclang": "en",
+        "default": false,
+        "autoSelect": false
+      }
+    ],
+    "keyProof": "IB3zSLbTPvv-OkS8sEpBJK"
+  }
+}
