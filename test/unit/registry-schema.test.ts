@@ -75,7 +75,7 @@ describe('registry schema (REG-4)', () => {
     const manager = new ProviderManager(legacy as any);
     expect(manager.getAvailableExtensions()).toHaveLength(registry.extensions.length);
     expect(manager.getAvailableExtensions().every((e) => isCompatibleEntry(e))).toBe(true);
-    expect(manager.getExtractorManager().getExtractorMetadata('megacloud-hd-1')?.name).toBe('MegaCloud');
+    expect(manager.getExtractorManager().getExtractorMetadata('megaplay-hd-1')?.name).toBe('MegaPlay');
   });
 
   it('ignores fields it does not know, such as the ones apps store with a downloaded registry', () => {

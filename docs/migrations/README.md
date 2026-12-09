@@ -6,6 +6,7 @@ Every breaking or behaviour change since 1.6.0 that an app may need to handle, w
 
 | Change |
 | ------ |
+| The registry no longer lists the `MegaCloud` and `VidHide` extractors, which no registry provider uses. The library still exports both, and their published files stay for the releases that load them. |
 | **Breaking.** Library versions before 4.0.0 are not supported. The registry files only v2.0.0, v3.0.0 and v3.0.1 load are pruned (as are versions no release loads), so those releases can't download their registry providers or extractors. Supported releases are every release of the two newest major versions, whose files `yarn registry:prune` keeps. |
 | **Breaking.** `META.Anilist` episodes (`fetchAnimeInfo`, `fetchEpisodesListById`) from a provider that keeps counting from the previous season, as AnimePahe does, are numbered from 1 in the season: The Apothecary Diaries' third season is 1–10, not 49–58, as on AniKoto. ani.zip's air dates show how far ahead the provider runs. `uniqueId` is unchanged for episodes ani.zip matched, and episodes it didn't now use the season's number too (`$ep=11`, not `$ep=59`). Filler flags are looked up by the season's number. A count that overlaps AniDB's numbers (AnimePahe's Oshi no Ko season 2 runs 12–24) is matched by air date, so its first episodes no longer take the titles of AniDB episodes 12 and 13. `absoluteNumber` still has the running count. |
 

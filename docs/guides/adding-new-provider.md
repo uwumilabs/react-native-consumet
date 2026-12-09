@@ -291,7 +291,7 @@ Add a new entry to the `extensions` array:
   "languages": ["en"],
   "nsfw": false,
   "status": "beta", // or stable, alpha, deprecated
-  "extractors": ["MegaCloud"], // List of extractors your provider uses
+  "extractors": ["MegaPlay"], // List of extractors your provider uses
   "subbed": true, // For anime providers
   "dubbed": true, // For anime providers
   "isSourceEmbed": true, // true if the provider uses embed links that require extractors

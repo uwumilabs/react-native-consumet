@@ -52,7 +52,8 @@ const PLATFORMS: Record<NetMirrorOtt, NetMirrorPlatform> = {
     path: 'pv/',
     cookieOtt: 'pv',
     seriesYearIsFirstAired: true,
-    poster: (id) => (id.length > 10 ? `https://imgcdn.kim/pv/v/350/${id}.jpg` : `https://imgcdn.kim/pv/341/${id}.jpg`),
+    // The CDN's v/350 size is gone for most titles; 341 is there for every id, landscape as all Prime art is.
+    poster: (id) => `https://imgcdn.kim/pv/341/${id}.jpg`,
     cover: (id) => `https://imgcdn.kim/pv/1920/${id}.jpg`,
     episodeImage: (id) => `https://imgcdn.kim/pvepimg/${id}.jpg`,
   },
