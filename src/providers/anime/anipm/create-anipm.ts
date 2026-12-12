@@ -10,6 +10,7 @@ import {
   type SubOrDub,
   type ProviderContext,
   type ProviderConfig,
+  type ProviderCapabilities,
 } from '../../../models';
 import { errorStatus, providerError } from '../../common/errors';
 import { toMediaStatus } from '../../common/media-status';
@@ -375,6 +376,7 @@ export function createAniPm(ctx: ProviderContext, customBaseURL?: string) {
 
   return {
     ...config,
+    capabilities: { aniZipEpisodes: true } as ProviderCapabilities,
     search,
     fetchAnimeInfo,
     fetchEpisodeServers,

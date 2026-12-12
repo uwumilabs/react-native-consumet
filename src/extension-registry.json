@@ -123,7 +123,7 @@
       "id": "anipm",
       "name": "AniPm",
       "description": "Anime from ani.pm, subbed and dubbed, with soft or burned-in subtitles and a beta server",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "minContextVersion": 1,
       "author": {
         "name": "RNConsumet Team",
@@ -147,9 +147,9 @@
       "isSourceEmbed": true,
       "haveMultiServers": true,
       "distFile": "dist/bundles/providers/anime/anipm/create-anipm.js",
-      "lastUpdated": "2026-12-09T18:57:46Z",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/anipm/1.0.0.js",
-      "sha256": "94f0107ec21c6e2234f36b0a7d94be66b885da336e140f0b92a41d801b4025eb"
+      "lastUpdated": "2026-12-12T13:16:17Z",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/anipm/1.0.1.js",
+      "sha256": "3f01c41136d9796a470e56a2c00dda16bfe84dbb79b33e936463a79df916a665"
     },
     {
       "id": "vegamovies",
