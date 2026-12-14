@@ -51,6 +51,30 @@
       "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extractors/hubcloud/1.2.3.js",
       "sha256": "6ba813daa2a35bd0e777378658dc95d945d12338afc1e01ece420f16cd68a7f3",
       "distFile": "dist/bundles/extractors/hubcloud.js"
+    },
+    {
+      "name": "VidHide",
+      "version": "1.2.0",
+      "minContextVersion": 1,
+      "distFile": "dist/bundles/extractors/vidhide.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extractors/vidhide/1.2.0.js",
+      "sha256": "e11fb666fc276b949c8297e2989d673d33ba3024c1bdea584495823c3c1a7116"
+    },
+    {
+      "name": "GdMirror",
+      "version": "1.0.0",
+      "minContextVersion": 1,
+      "distFile": "dist/bundles/extractors/gdmirror.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extractors/gdmirror/1.0.0.js",
+      "sha256": "08cb78ce1351586d40982be124d92c1e4f7e29ed698f32c1c32a634da432be3d"
+    },
+    {
+      "name": "Cineverse",
+      "version": "1.0.0",
+      "minContextVersion": 1,
+      "distFile": "dist/bundles/extractors/cineverse.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extractors/cineverse/1.0.0.js",
+      "sha256": "9b3b23b47bf7fc773ea900212791e938fdc818e48cb58fae3c03e5757b4e9b40"
     }
   ],
   "extensions": [
@@ -266,6 +290,36 @@
       "haveMultiServers": false,
       "sha256": "a0b34e29127a440c511f1c7005e01c536b9335e39ff9f77bc75fad540bc03b27",
       "distFile": "dist/bundles/providers/movies/netflixmirror/create-netflixmirror.js"
+    },
+    {
+      "id": "multimovies",
+      "name": "MultiMovies",
+      "description": "Movies, TV series and anime from MultiMovies, multi-audio, through its GD mirror and Cineverse players",
+      "version": "2.0.0",
+      "minContextVersion": 1,
+      "author": {
+        "name": "RNConsumet Team",
+        "url": "https://github.com/uwumilabs"
+      },
+      "category": "movies",
+      "factoryName": "createMultiMovies",
+      "baseUrl": "https://m1.multimovies.bar",
+      "logo": "https://m1.multimovies.bar/assets/img/logo.png",
+      "languages": [
+        "all"
+      ],
+      "nsfw": false,
+      "status": "beta",
+      "extractors": [
+        "GdMirror",
+        "Cineverse"
+      ],
+      "isSourceEmbed": true,
+      "haveMultiServers": true,
+      "distFile": "dist/bundles/providers/movies/multimovies/create-multimovies.js",
+      "lastUpdated": "2026-12-14T12:14:34Z",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/multimovies/2.0.0.js",
+      "sha256": "bc5bee12b79aaf0e85399ec4cc83b8e10c96f9327390b7ca09505ff63e906897"
     },
     {
       "id": "mangadex",

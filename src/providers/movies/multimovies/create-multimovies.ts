@@ -69,6 +69,8 @@ function scriptObject(html: string, name: string): any {
  */
 export function createMultiMovies(ctx: ProviderContext, customBaseURL?: string) {
   const { load, extractors, enums, axios, createCustomBaseUrl, PolyURL, USER_AGENT } = ctx;
+  const { GdMirror, Cineverse } = extractors;
+  const READERS = { GdMirror, Cineverse } as Record<string, typeof GdMirror>;
   const { TvType: TvTypeEnum } = enums;
 
   const baseUrl = createCustomBaseUrl('https://m1.multimovies.bar', customBaseURL);
@@ -281,8 +283,7 @@ export function createMultiMovies(ctx: ProviderContext, customBaseURL?: string) 
       });
     }
     const picked = pickServer(servers, server);
-    const extract = (extractors as Record<string, any>)[picked.extractor];
-    return extract(ctx).extract(new PolyURL(picked.url), `${baseUrl}/`);
+    return READERS[picked.extractor]!(ctx).extract(new PolyURL(picked.url), `${baseUrl}/`);
   };
 
   const fetchPopular = (page: number = 1) => listPage(`${baseUrl}/trending?page=${page}`, page);

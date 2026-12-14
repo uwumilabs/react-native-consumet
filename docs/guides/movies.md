@@ -52,7 +52,7 @@ On bundled classes, `languages`, `baseUrl`, `logo` and `classPath` may be protec
 | PrimeMirror   | `MOVIES.PrimeMirror`   | `primemirror` (beta)       | same API as NetflixMirror                             |
 | DisneyMirror  | `MOVIES.DisneyMirror`  | `disneymirror` (beta)      | same API as NetflixMirror                             |
 | VegaMovies    | `MOVIES.VegaMovies`    | `vegamovies` (alpha)       |                                                       |
-| MultiMovies   | `MOVIES.MultiMovies`   | not in the registry        | [MultiMovies](../providers/movies/multimovies.md)     |
+| MultiMovies   | `MOVIES.MultiMovies`   | `multimovies` (beta)       | [MultiMovies](../providers/movies/multimovies.md)     |
 | MultiStream   | `MOVIES.MultiStream`   | not in the registry        |                                                       |
 
 `MOVIES.MultiStream` gets its titles from TMDB: pass your own TMDB API key as its third argument, `new MOVIES.MultiStream(ctx?, customBaseURL?, apiKey?)`. Without one it uses a shared key and logs a warning (see [Meta](./meta.md)). The older `new MOVIES.MultiStream(customBaseURL?)` still works, with the shared key. `customBaseURL` is ignored: MultiStream has no site of its own, its streams come from several embed sites (111movies, vidsrc, videasy, hexa). Its server names start with the site's (`111movies-…`, `vidsrc-…`, `videasy-neon-org`, `hexa-…`), and `fetchEpisodeSources(episodeId, mediaId, server)` asks only the sites `server` can name; without a server it asks every site and plays the first server.
