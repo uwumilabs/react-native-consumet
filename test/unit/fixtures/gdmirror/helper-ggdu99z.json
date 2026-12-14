@@ -1,0 +1,35 @@
+{
+  "request": "POST https://pro.theneozen.com/embedhelper2.php sid=ggdu99z",
+  "recordedAt": "2026-12-14",
+  "note": "The mirrors of Jujutsu Kaisen S01E01 \"BDRip 1080p x265\"; encrypted* fields trimmed. Its EarnVids file (52x28ai7sy75) had been deleted.",
+  "status": 200,
+  "body": {
+    "sources": {
+      "smwh": {
+        "siteUrl": "https://hanerix.com/e/",
+        "embed_suffix": null,
+        "friendlyName": "streamhg"
+      },
+      "flls": {
+        "siteUrl": "https://morencius.com/v/",
+        "embed_suffix": null,
+        "friendlyName": "earnvids"
+      },
+      "mxdp": {
+        "siteUrl": "https://mixdrop.ag/e/",
+        "embed_suffix": null,
+        "friendlyName": "mixdrop"
+      },
+      "strmtp": {
+        "siteUrl": "https://streamtape.site/e/",
+        "embed_suffix": "/",
+        "friendlyName": "streamtape"
+      }
+    },
+    "mresult": "eyJzbXdoIjoidjhrNG01NjBnY3JhIiwiZmxscyI6IjUyeDI4YWk3c3k3NSIsIm14ZHAiOiJ6MTl3ZHZ3enR2M2V3MCIsInN0cm10cCI6ImVnMzZWWmdLb3FJMmtqIn0=",
+    "sid": "ggdu99z",
+    "dl_icon": true,
+    "domain_blocked": false,
+    "domain_block_reason": ""
+  }
+}

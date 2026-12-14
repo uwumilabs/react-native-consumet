@@ -1,0 +1,9 @@
+{
+  "request": "GET https://streams.theneozen.com/myseriesapi?tmdbid=95479&season=1&epname=1&key=e11a7debaaa4f5d25b671706ffe4d2acb56efbd4 (no Referer)",
+  "recordedAt": "2026-12-14",
+  "note": "What the API answers without a Referer from its own pages, or with a wrong key.",
+  "status": 200,
+  "body": {
+    "error": "Invalid dg"
+  }
+}

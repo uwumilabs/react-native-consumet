@@ -1,7 +1,6 @@
 import { SubOrDub } from '../../src/models';
 import type { createAniKoto as CreateAniKoto } from '../../src/providers/anime/anikoto/create-anikoto';
 import type { createReanime as CreateReanime } from '../../src/providers/anime/reanime/create-reanime';
-import { createMultiMovies } from '../../src/providers/movies/multimovies/create-multimovies';
 import { createVegaMovies } from '../../src/providers/movies/vegamovies/create-vegamovies';
 import { createProviderContext } from '../../src/utils/create-provider-context';
 
@@ -113,33 +112,6 @@ describe('ReAnime servers', () => {
   });
 });
 
-describe('MultiMovies servers', () => {
-  it("labels each mirror with the name the site's embed helper gives its host", async () => {
-    const get = jest.fn(async () => ({
-      data: '<li id="player-option-1" data-post="7" data-nume="1" data-type="movie"></li>',
-    }));
-    const post = jest.fn(async (url: string) => {
-      if (url.endsWith('/wp-admin/admin-ajax.php')) {
-        return { data: { embed_url: '<iframe src="https://mirrors.example/embed/abc"></iframe>' } };
-      }
-      const paths = { ew: '/v/abc', sw: '/e/abc' };
-      return {
-        data: {
-          mresult: Buffer.from(JSON.stringify(paths)).toString('base64'),
-          siteUrls: { ew: 'https://earnvids.example', sw: 'https://streamhg.example' },
-          siteFriendlyNames: { ew: 'EarnVids', sw: 'StreamHG' },
-        },
-      };
-    });
-    const provider = createMultiMovies({ ...createProviderContext(), axios: { get, post } as any });
-
-    expect(await provider.fetchEpisodeServers('movies/film')).toEqual([
-      { name: 'vidhide-earnvids', url: 'https://earnvids.example/v/abc', label: 'EarnVids' },
-      { name: 'streamwish-streamhg', url: 'https://streamhg.example/e/abc', label: 'StreamHG' },
-    ]);
-  });
-});
-
 describe('VegaMovies servers', () => {
   const PAGE = 'https://hubcloud.example/drive/abc';
   const GOFILE_PAGE = 'https://gofile.io/d/abc';
@@ -179,35 +151,5 @@ describe('VegaMovies servers', () => {
       { url: PIXELDRAIN, server: 'hubcloud-pixeldrain', quality: '1080p', isM3U8: false },
     ]);
     expect(headers).toEqual({ Referer: 'https://hubcloud.example' });
-  });
-});
-
-describe('MultiMovies search', () => {
-  const BASE = 'https://multimovies.center';
-  const result = (path: string) =>
-    `<div class="result-item"><article><div class="thumbnail"><a href="${BASE}/${path}/"></a></div>` +
-    `<div class="details"><div class="title"><a>${path}</a></div></div></article></div>`;
-  const season = (n: number) =>
-    `<div class="se-c"><span class="se-t">${n}</span><ul class="episodios"><li><div class="numerando">${n} - 1</div>` +
-    `<div class="episodiotitle"><a href="${BASE}/episodes/show-${n}x1/">E1</a></div></li></ul></div>`;
-
-  it("counts only series' seasons, and a page that fails leaves the count out", async () => {
-    const get = jest.fn(async (url: string) => {
-      if (url.includes('?s=')) {
-        return { data: `<div class="search-page">${result('tvshows/good')}${result('tvshows/broken')}${result('movies/film')}</div>` };
-      }
-      if (url === `${BASE}/tvshows/good`) return { data: `<div id="seasons">${season(1)}${season(2)}</div>` };
-      throw new Error(`unexpected request ${url}`);
-    });
-    const provider = createMultiMovies({ ...createProviderContext(), axios: { get } as any });
-
-    const { results } = await provider.search('query');
-
-    expect(results.map((r) => [r.id, r.seasons])).toEqual([
-      ['tvshows/good', 2],
-      ['tvshows/broken', undefined],
-      ['movies/film', undefined],
-    ]);
-    expect(get.mock.calls.map(([url]) => url)).not.toContain(`${BASE}/movies/film`);
   });
 });

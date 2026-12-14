@@ -1,0 +1,11 @@
+{
+  "request": "GET https://streams.theneozen.com/myseriesapi?tmdbid=95479&season=1&epname=99&key=e11a7debaaa4f5d25b671706ffe4d2acb56efbd4 (Referer: the embed URL)",
+  "recordedAt": "2026-12-14",
+  "note": "An episode the API has no files for.",
+  "status": 200,
+  "body": {
+    "success": false,
+    "message": "Invalid ID or no results found",
+    "data": []
+  }
+}

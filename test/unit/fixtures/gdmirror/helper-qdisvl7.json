@@ -1,0 +1,25 @@
+{
+  "request": "POST https://pro.theneozen.com/embedhelper2.php sid=qdisvl7&UserFavSite=&currentDomain=[\"streams.theneozen.com\",\"pro.theneozen.com\"]",
+  "recordedAt": "2026-12-14",
+  "note": "The mirrors of Jujutsu Kaisen S01E01 \"1080p AMZN WEB DL\"; the encrypted* fields of each host (for its status check) are trimmed. mresult is base64 of {\"smwh\":\"hnt3g2oazoek\",\"flls\":\"15tca2110ijs\"}.",
+  "status": 200,
+  "body": {
+    "sources": {
+      "smwh": {
+        "siteUrl": "https://hanerix.com/e/",
+        "embed_suffix": null,
+        "friendlyName": "streamhg"
+      },
+      "flls": {
+        "siteUrl": "https://morencius.com/v/",
+        "embed_suffix": null,
+        "friendlyName": "earnvids"
+      }
+    },
+    "mresult": "eyJzbXdoIjoiaG50M2cyb2F6b2VrIiwiZmxscyI6IjE1dGNhMjExMGlqcyJ9",
+    "sid": "qdisvl7",
+    "dl_icon": true,
+    "domain_blocked": false,
+    "domain_block_reason": ""
+  }
+}

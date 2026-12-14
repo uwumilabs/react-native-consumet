@@ -1,0 +1,25 @@
+{
+  "request": "POST https://pro.theneozen.com/embedhelper2.php sid=wmaa2h9",
+  "recordedAt": "2026-12-14",
+  "note": "The mirrors of Jujutsu Kaisen 0; encrypted* fields trimmed. mresult is base64 of {\"smwh\":\"v87t7g22k4fm\",\"flls\":\"vf8625bsp515\"}.",
+  "status": 200,
+  "body": {
+    "sources": {
+      "smwh": {
+        "siteUrl": "https://hanerix.com/e/",
+        "embed_suffix": null,
+        "friendlyName": "streamhg"
+      },
+      "flls": {
+        "siteUrl": "https://morencius.com/v/",
+        "embed_suffix": null,
+        "friendlyName": "earnvids"
+      }
+    },
+    "mresult": "eyJzbXdoIjoidjg3dDdnMjJrNGZtIiwiZmxscyI6InZmODYyNWJzcDUxNSJ9",
+    "sid": "wmaa2h9",
+    "dl_icon": true,
+    "domain_blocked": false,
+    "domain_block_reason": ""
+  }
+}

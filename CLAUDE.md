@@ -109,7 +109,13 @@ or installed before signing.
   and serve it as `image/png` from an image CDN (MegaPlay's `?s=tcdn` server, on tiktokcdn).
   ffprobe then sees one `png` video stream and no audio, and ExoPlayer's TS sniffing fails because
   the packets don't line up from the start. Check the first bytes of a segment (`curl -r 0-15`;
-  plain TS starts with `0x47`) and prefer servers that serve plain TS.
+  plain TS starts with `0x47`) and prefer servers that serve plain TS. StreamHG (hanerix.com,
+  multimoviesshg) does the same, so GdMirror and Cineverse skip it.
+- **Playlists and segments with odd names.** Some CDNs serve the HLS master as `.txt` and fMP4
+  segments as `.woff`/`.woff2` (Cineverse's VidShared). Players take the type from `isM3U8`;
+  ffmpeg needs `-f hls -allowed_extensions ALL -extension_picky 0` to open them.
+- **Stream URLs tied to the network.** EarnVids' URLs carry the requester's `asn=`, and some CDNs
+  rotate domains within the hour: extract on the device that plays, and never cache stream URLs.
 - **Audio in separate renditions.** When a master lists the audio as `#EXT-X-MEDIA:TYPE=AUDIO` with
   a `URI`, its variant playlists are video only. Don't return them as quality sources (apps pick the
   highest quality and play it silent); return the master, as the MegaPlay extractor does. A
@@ -137,16 +143,12 @@ or installed before signing.
 
   | Task | Skill |
   |---|---|
-  | Start, reload or debug the app; Metro; build failures | `argent-react-native-app-workflow` |
-  | Boot or connect a device | `argent-android-emulator-setup`, `argent-ios-simulator-setup` |
-  | Tap, type, scroll or screenshot | `argent-device-interact` |
-  | Check a change on screen | `argent-test-ui-flow` |
-  | Before/after visual check | `argent-screenshot-diff` |
+  | Start, reload or debug the app; Metro; JS logs, evaluate JS, component tree, network | `argent-metro-debugger` |
+  | Boot or connect an emulator, simulator or device; SDK/AVD trouble | `argent-targets` |
+  | Tap, type, screenshot; check a change on screen; screenshot diff; screen video; permissions | `argent-ui-testing` |
   | Record a replayable flow or e2e test | `argent-create-e2e` |
-  | JS logs, evaluate JS, component tree, network requests | `argent-metro-debugger` |
-  | Perf | `argent-react-native-optimization` first (it measures with `argent-react-native-profiler`) |
-  | Native CPU, hangs, memory, iOS launch time | `argent-native-profiler` |
-  | Screen video | `argent-screen-recording` |
+  | Perf: re-renders, JS CPU, native CPU, hangs, memory, launch time | `argent-profiler` |
+  | Design variants for the user to pick | `argent-lens` |
 
   - When the `mcp__argent__*` tools aren't loaded, call the same tools through the CLI:
     `argent run <tool> --udid <id> --x 0.5 --y 0.5` or `--args '<json>'`.
@@ -154,6 +156,10 @@ or installed before signing.
   - Use argent rather than raw `adb input`, `simctl` or osascript for taps and gestures. adb stays
     for what argent has no tool for: logcat, `reverse`, `forward`, installs.
 - **Android (emulator):**
+  - A hung quickboot snapshot leaves the emulator `offline` in `adb devices` while its process
+    runs. Stop it with `adb -s emulator-5554 emu kill` (not `kill -9`) and boot without the
+    snapshot: argent's `boot-device` (it passes `-no-snapshot-load`; add `--sound true` for audio)
+    or `emulator -avd Pixel_10 -no-snapshot-load`. Never wipe its data to fix a boot.
   - The example app (`consumet.example`) loads its JS from Metro. If the emulator can't reach
     `10.0.2.2:8081`, run `adb reverse tcp:8081 tcp:8081` and set the app's debug host to
     `localhost:8081` (dev menu, or `debug_http_host` in its shared preferences).
@@ -172,6 +178,11 @@ or installed before signing.
     background, store the result on `globalThis`, and poll it.
   - Code given to `debugger-evaluate` is compiled at runtime: write it with plain `function`s and
     `.then`. An `async` arrow with rest parameters there returned `undefined`.
+  - To play a stream in the app's player without the UI: walk the fiber roots of
+    `__REACT_DEVTOOLS_GLOBAL_HOOK__` for a `PlayerModal`'s `player` prop and call
+    `player.show({ url, headers, isM3U8 })` (then `player.close()`). The log shows
+    `[<tab>] video loaded` or `video error`; confirm frames with `dumpsys media.metrics`
+    (`latency.n`, width) and the app's AudioTrack `started` in `dumpsys audio`.
   - AniList allows 30 requests a minute at present: don't run node live tests and device checks
     against it at the same time.
 - **Debugging a registry bundle on the device:** put an instrumented copy into

@@ -1,0 +1,17 @@
+{
+  "request": "GET https://streams.theneozen.com/mymovieapi?imdbid=tt14331144&key=e11a7debaaa4f5d25b671706ffe4d2acb56efbd4 (Referer: the embed URL)",
+  "recordedAt": "2026-12-14",
+  "note": "Jujutsu Kaisen 0: one file.",
+  "status": 200,
+  "body": {
+    "success": true,
+    "message": "ok",
+    "data": [
+      {
+        "filename": "Jujutsu Kaisen 0 2021 1080P Hevc 10Bit Bluray Multi Audio Esub",
+        "fileslug": "wmaa2h9",
+        "fsize": "2.27 GB"
+      }
+    ]
+  }
+}

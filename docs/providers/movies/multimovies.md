@@ -6,25 +6,25 @@ const multimovies = new MOVIES.MultiMovies();
 
 The constructor takes an optional provider context and base URL, `new MOVIES.MultiMovies(ctx?, customBaseURL?)`; the older `new MOVIES.MultiMovies(customBaseURL?)` still works. See the [movies guide](../../guides/movies.md).
 
+MultiMovies (m1.multimovies.bar) lists movies and series from TMDB. Ids are the site's page paths: `movie/<slug>-<id>`, `series/<slug>-<id>`, and for an episode `series/<slug>-<id>/season/<n>/episode/<n>`. Its players are third-party embeds; the provider lists the ones the library has an extractor for: **GD mirror** (`GdMirror`, plain HLS through EarnVids, tried first) and **Cineverse** (`Cineverse`, HLS with separate audio tracks).
+
 <h2>Methods</h2>
 
 - [search](#search)
 - [fetchMediaInfo](#fetchmediainfo)
-- [fetchEpisodeSources](#fetchepisodesources)
 - [fetchEpisodeServers](#fetchepisodeservers)
+- [fetchEpisodeSources](#fetchepisodesources)
 - [fetchPopular](#fetchpopular)
 - [fetchByGenre](#fetchbygenre)
 
 ### search
 
-> Note: This method is a subclass of the [`BaseParser`](../../../src/models/base-parser.ts) class. meaning it is available across most categories.
-
 <h4>Parameters</h4>
 
-| Parameter       | Type     | Description                                                                 |
-| --------------- | -------- | --------------------------------------------------------------------------- |
-| query           | `string` | query to search for. (_In this case, We're searching for `jujutsu kaisen`_) |
-| page (optional) | `number` | page number (default: 1)                                                    |
+| Parameter       | Type     | Description                                                                         |
+| --------------- | -------- | ----------------------------------------------------------------------------------- |
+| query           | `string` | query to search for                                                                 |
+| page (optional) | `number` | page number (default: 1). The site answers a search with one page; later pages are empty |
 
 ```ts
 multimovies.search('jujutsu kaisen').then((data) => {
@@ -32,24 +32,25 @@ multimovies.search('jujutsu kaisen').then((data) => {
 });
 ```
 
-returns a promise which resolves into an array of movies/tv series. (_[`Promise<ISearch<IMovieResult[]>>`](../../../src/models/types.ts)_)\
+returns a promise which resolves into an array of movies and series. (_[`Promise<ISearch<IMovieResult>>`](../../../src/models/types.ts)_)\
 output:
 
 ```js
 {
   currentPage: 1,
   hasNextPage: false,
+  totalResults: 4,
   results: [
     {
-      id: 'movies/jujutsu-kaisen-0/', //media id
-      title: 'Jujutsu Kaisen 0',
-      url: 'https://multimovies.lat/movies/jujutsu-kaisen-0/',
-      image: 'https://multimovies.lat/wp-content/uploads/2023/04/23oJaeBh0FDk2mQ2P240PU9Xxfh-150x150.jpg',
-      rating: 7.8,
-      releaseDate: '2021',
-      description: 'Yuta Okkotsu is a nervous high school student who is suffering from a serious problem—his childhood friend Rika has turned into a curse and won’t leave him alone. Since Rika is no ordinary curse, ...',
-      type: 'Movie'
+      id: 'series/jujutsu-kaisen-5069',
+      title: 'Jujutsu Kaisen',
+      url: 'https://m1.multimovies.bar/series/jujutsu-kaisen-5069',
+      image: 'https://image.tmdb.org/t/p/w500/aIyREVCO5FqS2vPpk35ofW32YPx.jpg',
+      releaseDate: '2026',
+      rating: 8.6,
+      type: 'TV Series'
     },
+    {...},
   ]
 }
 ```
@@ -58,119 +59,44 @@ output:
 
 <h4>Parameters</h4>
 
-| Parameter | Type     | Description                                                                                                                     |
-| --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| mediaId   | `string` | takes media id or url as a parameter. (_media id or url can be found in the media search results as shown on the above method_) |
+| Parameter | Type     | Description                                    |
+| --------- | -------- | ---------------------------------------------- |
+| mediaId   | `string` | a media id from the search results, or its URL |
 
 ```ts
-multimovies.fetchMediaInfo('tvshows/jujutsu-kaisen/').then((data) => {
+multimovies.fetchMediaInfo('series/jujutsu-kaisen-5069').then((data) => {
   console.log(data);
 });
 ```
 
-returns a promise which resolves into an anime info object (including the episodes). (_[`Promise<IMovieInfo>`](../../../src/models/types.ts)_)\
+returns a promise which resolves into an object of media info, with every season's episodes (a movie is its own single episode). (_[`Promise<IMovieInfo>`](../../../src/models/types.ts)_)\
 output:
 
 ```js
 {
-  id: 'tvshows/jujutsu-kaisen/', //media id
+  id: 'series/jujutsu-kaisen-5069',
   title: 'Jujutsu Kaisen',
-  url: 'https://multimovies.lat/tvshows/jujutsu-kaisen/',
-  cover: 'https://image.tmdb.org/t/p/original/nIHp6fz2MX33blJKYa9BSbhct7W.jpg',
-  image: 'https://multimovies.lat/wp-content/uploads/2024/01/fHpKWq9ayzSk8nSwqRuaAUemRKh-200x300.jpg',
-  description: '',
+  url: 'https://m1.multimovies.bar/series/jujutsu-kaisen-5069',
+  image: 'https://image.tmdb.org/t/p/original/aIyREVCO5FqS2vPpk35ofW32YPx.jpg',
+  cover: 'https://image.tmdb.org/t/p/w780/3wymoL9HYpllpFrcD8VCvemktGg.jpg',
+  description: '...',
   type: 'TV Series',
-  releaseDate: 'Oct. 03, 2020',
-  trailer: {
-    id: 'f8JWhakG2Pc',
-    url: 'https://www.youtube.com/embed/f8JWhakG2Pc?autoplay=0&autohide=1'
-  },
-  genres: [
-    'Action & Adventure',
-    'Animation',...
-  ],
-  characters: [
-    {
-      url: 'https://multimovies.lat/cast/junya-enoki/',
-      image: 'https://image.tmdb.org/t/p/w92/vBnNL3Jqy0zkS3ZgsXZmvDM9Dfz.jpg',
-      name: 'Junya Enoki',
-      character: 'Yuji Itadori (voice)'
-    },
-    {...},
-      ...
-  ],
-  country: '',
-  duration: '',
-  rating: 9.4,
-  recommendations: [
-    {
-      id: 'tvshows/knuckles/',
-      title: 'Knuckles',
-      image: 'https://multimovies.lat/wp-content/uploads/2024/04/w88Obs6wAdhlmYziKXz8EsKDmJs-185x278.jpg',
-      type: 'Movie'
-    },
-    {...},
-    ...
-    ],
+  releaseDate: '2026',
+  genres: ['Animation', 'Anime'],
+  rating: 8.6,
+  trailer: { id: 'f8JWhakG2Pc', url: 'https://www.youtube.com/embed/f8JWhakG2Pc' },
   episodes: [
-   {
-      id: 'episodes/jujutsu-kaisen-1x1/',  //episode id
+    {
+      id: 'series/jujutsu-kaisen-5069/season/1/episode/1',
       season: 1,
       number: 1,
       title: 'Ryomen Sukuna',
-      url: 'https://multimovies.lat/episodes/jujutsu-kaisen-1x1/',
-      releaseDate: 'Oct. 03, 2020',
-      image: 'https://multimovies.lat/wp-content/uploads/2023/04/veG3J8KaBudM8omuGi58fYOMDTz-300x170.jpg'
+      description: 'After visiting his beloved grandfather in the hospital, ...',
+      url: 'https://m1.multimovies.bar/series/jujutsu-kaisen-5069/season/1/episode/1',
+      image: 'https://image.tmdb.org/t/p/w500/3wymoL9HYpllpFrcD8VCvemktGg.jpg',
+      duration: '24m'
     },
-
-    {...},
-    ...
-  ]
-}
-```
-
-### fetchEpisodeSources
-
-<h4>Parameters</h4>
-
-| Parameter         | Type                                                                                                   | Description                                                                                                                                               |
-| ----------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| episodeId         | `string`                                                                                               | takes episode id as a parameter. (_episode id can be found in the media info object_)                                                                     |
-| server (optional) | `string` | a server name from `fetchEpisodeServers` (`vidhide-earnvids`), or the start of one. _default: the first server_ |
-
-```ts
-multimovies.fetchEpisodeSources('episodes/jujutsu-kaisen-1x1/').then((data) => {
-  console.log(data);
-});
-```
-
-returns a promise which resolves into an array of episode sources and subtitles. (_[`Promise<ISource>`](../../../src/models/types.ts)_)\
-output:
-
-```js
-{
-  headers: { Referer: 'https://hlswish.com/e/v8k4m560gcra' },
-  sources: [
-    {
-      quality: 'default',
-      url: 'https://wydwcbdskx.cdn-centaurus.com/hls2/01/04908/v8k4m560gcra_,l,n,h,.urlset/master.m3u8?t=__wsgELMAIU3gmmoU1Ql5pHJej0EusGAtojLX_3N7r4&s=1734874347&e=129600&f=24540091&srv=Gy4KXLg7mXRDXE7k&i=0.4&sp=500&p1=Gy4KXLg7mXRDXE7k&p2=Gy4KXLg7mXRDXE7k&asn=138296',
-      isM3U8: true
-    },
-    {
-      quality: 'backup',
-      url: 'https://wydwcbdskx.cdn-centaurus.com/hls2/01/04908/v8k4m560gcra_,l,n,h,.urlset/master.m3u8?t=__wsgELMAIU3gmmoU1Ql5pHJej0EusGAtojLX_3N7r4&s=1734874347&e=129600&f=24540091&srv=Gy4KXLg7mXRDXE7k&i=0.4&sp=500&p1=Gy4KXLg7mXRDXE7k&p2=Gy4KXLg7mXRDXE7k&asn=138296',
-      isM3U8: true
-    }
-  ],
-  subtitles: [
-    {
-      lang: 'thumbnails',
-      url: 'https://streamwish.com/dl?op=get_slides&length=1437&url=https://akumachi.com/v8k4m560gcra0000.jpg'
-    },
-    {
-      lang: 'English',
-      url: 'https://Gy4KXLg7mXRDXE7k.premilkyway.com/vtt/01/04908/v8k4m560gcra_eng.vtt'
-    }
+    {...}, // seasons 1 to 3, 59 episodes
   ]
 }
 ```
@@ -179,30 +105,71 @@ output:
 
 <h4>Parameters</h4>
 
-| Parameter | Type     | Description                                                                                                   |
-| --------- | -------- | ------------------------------------------------------------------------------------------------------------- |
-| episodeId | `string` | take an episode id or url as a parameter. (_episode id or episode url can be found in the media info object_) |
-| mediaId   | `string` | the media id. (_the `id` of the media info object_)                                                           |
+| Parameter | Type     | Description                                          |
+| --------- | -------- | ---------------------------------------------------- |
+| episodeId | `string` | an episode id from `fetchMediaInfo`, or a movie's id |
 
 ```ts
-multimovies.fetchEpisodeServers('vincenzo-2021-episode-1', 'vincenzo-2021').then((data) => {
+multimovies.fetchEpisodeServers('series/jujutsu-kaisen-5069/season/1/episode/1').then((data) => {
   console.log(data);
 });
 ```
 
-returns a promise which resolves into an array of episode servers. (_[`Promise<IEpisodeServer[]>`](../../../src/models/types.ts)_)\
+returns a promise which resolves into the episode's servers, GD mirror first. (_[`Promise<IEpisodeServer[]>`](../../../src/models/types.ts)_)\
 output:
 
 ```js
 [
-  { name: 'vidhide-earnvids', url: 'https://vidhidehub.com/v/52x28ai7sy75' },
-  { name: 'streamwish-streamhg', url: 'https://hlswish.com/e/v8k4m560gcra' },
-  { name: 'streamwish-oneupload', url: 'https://oneupload.to/embed-x4ehvd3l0fm2' },
-  { name: 'streamwish-vid-guard', url: 'https://listeamed.net/e/NMRLEprjYAY5XaG' },
-];
+  {
+    name: 'gdmirror-gd-mirror',
+    url: 'https://streams.theneozen.com/embed/tv/95479/1/1?key=e11a7debaaa4f5d25b671706ffe4d2acb56efbd4',
+    label: 'GD mirror'
+  },
+  {
+    name: 'cineverse-cineverse',
+    url: 'https://rozgarlelo.modiplay.xyz/embed/tmdb/tv?id=95479&s=1&e=1',
+    label: 'Cineverse'
+  }
+]
 ```
 
-<p align="end">(<a href="../../guides/movies.md">back to movie providers list</a>)</p>
+### fetchEpisodeSources
+
+<h4>Parameters</h4>
+
+| Parameter          | Type     | Description                                                                                             |
+| ------------------ | -------- | ------------------------------------------------------------------------------------------------------- |
+| episodeId          | `string` | an episode id from `fetchMediaInfo`, or a movie's id                                                    |
+| mediaId (optional) | `string` | not used                                                                                                |
+| server (optional)  | `string` | a server name from `fetchEpisodeServers` (`gdmirror`, `cineverse`), or the start of one. _default: the first server_ |
+
+```ts
+multimovies.fetchEpisodeSources('series/jujutsu-kaisen-5069/season/1/episode/1').then((data) => {
+  console.log(data);
+});
+```
+
+returns a promise which resolves into the episode's sources and subtitles. (_[`Promise<ISource>`](../../../src/models/types.ts)_) Stream URLs expire and are tied to the network that asked for them: extract on the device that plays.\
+output (GD mirror: one source per file the site has, each an HLS master whose audio tracks are listed in it):
+
+```js
+{
+  headers: { Referer: 'https://morencius.com/' },
+  sources: [
+    {
+      url: 'https://<cdn>.acek-cdn.com/hls2/01/07744/60eqvk57ltyy_,l,n,h,.urlset/master.m3u8?t=...',
+      isM3U8: true,
+      quality: '1080p AMZN WEB-DL',
+      server: 'earnvids',
+      size: 352404316
+    }
+  ],
+  subtitles: [{ url: 'https://.../60eqvk57ltyy_eng.vtt', lang: 'English' }, ...],
+  embedURL: 'https://streams.theneozen.com/embed/tv/95479/1/1?key=...'
+}
+```
+
+Cineverse answers with one HLS master (`master.txt`, its segments named `.woff2`), its audio tracks (Hindi, English, Japanese) in separate renditions, and VTT subtitles; set the player's type from `isM3U8`.
 
 ### fetchPopular
 
@@ -212,72 +179,23 @@ multimovies.fetchPopular().then((data) => {
 });
 ```
 
-returns a promise which resolves into an array of movies. (_[`Promise<ISearch<IMovieResult>>`](../../../src/models/types.ts)_)\
-output:
-
-```js
-{
-  currentPage: 1,
-  hasNextPage: true,
-  results: [
-    {
-      id: 'post-30719',
-      title: 'Jawan',
-      url: 'https://multimovies.lat/movies/jawan/',
-      image: 'https://multimovies.lat/wp-content/uploads/2024/09/jFt1gS4BGHlK8xt76Y81Alp4dbt-185x278.jpg',
-      type: 'Movie',
-      rating: '6.9',
-      releaseDate: 'Sep. 07, 2023'
-    },
-    {
-      id: 'post-5231',
-      title: 'Naruto (Hindi Dubbed)',
-      url: 'https://multimovies.lat/tvshows/naruto-hindi-dubbed/',
-      image: 'https://multimovies.lat/wp-content/uploads/2023/04/xppeysfvDKVx775MFuH8Z9BlpMk-185x278.jpg',
-      type: 'TV Series',
-      rating: '8.355',
-      releaseDate: 'Oct. 03, 2002'
-    },
-    {...}
-  ]
-}
-```
+returns a promise which resolves into a page of the site's trending titles, 30 a page, in the shape `search` gives. (_[`Promise<ISearch<IMovieResult>>`](../../../src/models/types.ts)_)
 
 ### fetchByGenre
 
+<h4>Parameters</h4>
+
+| Parameter       | Type     | Description                       |
+| --------------- | -------- | --------------------------------- |
+| genre           | `string` | a genre slug, e.g. `action`       |
+| page (optional) | `number` | page number (default: 1)          |
+
 ```ts
-multimovies.fetchByGenre('action').then((data) => {
+multimovies.fetchByGenre('action', 2).then((data) => {
   console.log(data);
 });
 ```
 
-returns a promise which resolves into an array of movies. (_[`Promise<ISearch<IMovieResult>>`](../../../src/models/types.ts)_)\
-output:
+returns a promise which resolves into a page of the genre's titles, 30 a page, in the shape `search` gives. (_[`Promise<ISearch<IMovieResult>>`](../../../src/models/types.ts)_)
 
-```js
-
-{
-  currentPage: 1,
-  hasNextPage: true,
-  results: [
-    {
-      id: 'post-71528',
-      title: 'Marco',
-      url: 'https://multimovies.lat/movies/marco/',
-      image: 'https://multimovies.lat/wp-content/uploads/2024/12/il3ao5gcF6fZNqo1o9o7lusmEyU-185x278.jpg',
-      type: 'Movie',
-      rating: '8.3',
-      releaseDate: 'Dec. 20, 2024'
-    },
-    {
-      id: 'post-70068',
-      title: 'Pushpa 2 – The Rule',
-      url: 'https://multimovies.lat/movies/pushpa-2-the-rule/',
-      image: 'https://multimovies.lat/wp-content/uploads/2024/12/1T21FblunT0y8fz7YaW8JMYgUKm-185x278.jpg',
-      type: 'Movie',
-      rating: '6.6',
-      releaseDate: 'Dec. 04, 2024'
-    },
-    {...}
-  ]}
-```
+<p align="end">(<a href="../../guides/movies.md">back to movie providers list</a>)</p>

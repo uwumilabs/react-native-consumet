@@ -73,13 +73,22 @@ describe('public exports', () => {
     expect((Consumet as Record<string, unknown>)[name]).toBeDefined();
   });
 
-  it.each(['FlixCloud', 'Gofile', 'HubCloud', 'Kwik', 'MegaCloud', 'MegaPlay', 'Settlar', 'StreamWish', 'VidHide'])(
-    'exports the extractor factory %s',
-    (name) => {
-      const factory = (Consumet as Record<string, any>)[name];
-      expect(typeof factory(Consumet.defaultExtractorContext).extract).toBe('function');
-    }
-  );
+  it.each([
+    'Cineverse',
+    'FlixCloud',
+    'GdMirror',
+    'Gofile',
+    'HubCloud',
+    'Kwik',
+    'MegaCloud',
+    'MegaPlay',
+    'Settlar',
+    'StreamWish',
+    'VidHide',
+  ])('exports the extractor factory %s', (name) => {
+    const factory = (Consumet as Record<string, any>)[name];
+    expect(typeof factory(Consumet.defaultExtractorContext).extract).toBe('function');
+  });
 
   it('exports the parser base classes that bundled providers extend', () => {
     expect(new Consumet.MOVIES.NetflixMirror()).toBeInstanceOf(Consumet.MovieParser);

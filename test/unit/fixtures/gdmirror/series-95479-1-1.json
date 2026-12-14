@@ -1,0 +1,22 @@
+{
+  "request": "GET https://streams.theneozen.com/myseriesapi?tmdbid=95479&season=1&epname=1&key=e11a7debaaa4f5d25b671706ffe4d2acb56efbd4 (Referer: the embed URL)",
+  "recordedAt": "2026-12-14",
+  "note": "Jujutsu Kaisen S01E01: two files.",
+  "status": 200,
+  "body": {
+    "success": true,
+    "message": "ok",
+    "data": [
+      {
+        "filename": "Jujutsu Kaisen S01E01 Ryomen Sukuna 1080p AMZN WEB DL Multi Audio",
+        "fileslug": "qdisvl7",
+        "fsize": "336.08 MB"
+      },
+      {
+        "filename": "Jujutsu Kaisen S01E01 [BDRip 1080p x265 10bit] [Multi Audio] ESub",
+        "fileslug": "ggdu99z",
+        "fsize": "312.40 MB"
+      }
+    ]
+  }
+}

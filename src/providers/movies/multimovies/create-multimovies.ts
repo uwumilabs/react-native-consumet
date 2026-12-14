@@ -1,6 +1,7 @@
 import type { CheerioAPI } from 'cheerio';
 import {
   type IMovieInfo,
+  type IMovieEpisode,
   type IEpisodeServer,
   type ISource,
   type IMovieResult,
@@ -8,30 +9,75 @@ import {
   type ProviderContext,
   type ProviderConfig,
 } from '../../../models';
+import { mapLimit } from '../../common/concurrency';
+import { providerError } from '../../common/errors';
+import { emptySearch } from '../../common/search';
 import { pickServer, serverName } from '../../common/servers';
-import { pageId, pageUrl, querySlug } from '../site-paths';
+import { PAGE_TTL_MS, ttlCache } from '../../common/ttl-cache';
+import { pageId, pageUrl } from '../site-paths';
 
-// The site's mirror list names hosts by their brand: EarnVids runs the VidHide player, and the
-// others (StreamHG among them) the StreamWish one.
-const VIDHIDE_HOSTS = ['EarnVids'];
+/** A player the site lists, as `watchConfig.initialServers` gives it. */
+interface SitePlayer {
+  name?: string;
+  url?: string;
+  type?: string;
+}
 
 /**
- * MultiMovies (multimovies.center), a DooPlay (WordPress) site. Media and episode ids are page
- * paths such as `tvshows/jujutsu-kaisen` and `episodes/jujutsu-kaisen-1x1`.
+ * The extractor that reads each of the site's players, by the player's name lower-cased, in the
+ * order servers are listed; others aren't listed. GD mirror comes first: its streams are plain TS
+ * HLS that every player opens, while Cineverse's are fMP4 segments named `.woff2` behind a `.txt`
+ * playlist.
+ */
+const EXTRACTOR_FOR: Record<string, string> = {
+  'gd mirror': 'GdMirror',
+  'cineverse': 'Cineverse',
+};
+const SERVER_ORDER = Object.keys(EXTRACTOR_FOR);
+
+// Kept at the top level, so they outlive one provider instance (apps build one per query): a page's
+// players, which servers read and sources read again.
+const playerLists = ttlCache<SitePlayer[]>({ ttlMs: PAGE_TTL_MS, maxEntries: 16, keep: (list) => list.length > 0 });
+
+/** The JSON object assigned to `name` in a page's inline script (`const watchConfig = {...};`). */
+function scriptObject(html: string, name: string): any {
+  const start = new RegExp(`(?:const|let|var)\\s+${name}\\s*=\\s*\\{`).exec(html);
+  if (!start) return undefined;
+  const open = start.index + start[0].length - 1;
+  let depth = 0;
+  let inString = false;
+  for (let i = open; i < html.length; i++) {
+    const ch = html[i];
+    if (inString) {
+      if (ch === '\\') i++;
+      else if (ch === '"') inString = false;
+    } else if (ch === '"') inString = true;
+    else if (ch === '{') depth++;
+    else if (ch === '}' && --depth === 0) {
+      try {
+        return JSON.parse(html.slice(open, i + 1));
+      } catch {
+        return undefined;
+      }
+    }
+  }
+  return undefined;
+}
+
+/**
  * @param customBaseURL site URL to use instead of the default
  */
 export function createMultiMovies(ctx: ProviderContext, customBaseURL?: string) {
-  const { load, extractors, enums, axios, createCustomBaseUrl, PolyURL, USER_AGENT, CryptoJS } = ctx;
-  const { StreamWish, VidHide } = extractors;
+  const { load, extractors, enums, axios, createCustomBaseUrl, PolyURL, USER_AGENT } = ctx;
   const { TvType: TvTypeEnum } = enums;
 
-  const baseUrl = createCustomBaseUrl('https://multimovies.center', customBaseURL);
+  const baseUrl = createCustomBaseUrl('https://m1.multimovies.bar', customBaseURL);
 
   const config: ProviderConfig = {
     name: 'MultiMovies',
     languages: 'all',
     classPath: 'MOVIES.MultiMovies',
-    logo: `${baseUrl}/wp-content/uploads/2024/01/cropped-CompressJPEG.online_512x512_image.png`,
+    logo: `${baseUrl}/assets/img/logo.png`,
     baseUrl,
     isNSFW: false,
     isWorking: true,
@@ -39,238 +85,211 @@ export function createMultiMovies(ctx: ProviderContext, customBaseURL?: string) 
 
   const supportedTypes = new Set([TvTypeEnum.MOVIE, TvTypeEnum.TVSERIES]);
 
-  const getPage = async (url: string): Promise<CheerioAPI> => load((await axios.get(url)).data);
+  const getHtml = async (url: string): Promise<string> =>
+    (await axios.get(url, { headers: { 'User-Agent': USER_AGENT, 'Referer': `${baseUrl}/` } })).data;
 
-  const typeOf = (id: string) => (id.startsWith('tvshows/') ? TvTypeEnum.TVSERIES : TvTypeEnum.MOVIE);
+  const typeOf = (id: string) => (id.startsWith('series/') ? TvTypeEnum.TVSERIES : TvTypeEnum.MOVIE);
 
-  /** How many seasons a series has: search results don't show it, so its page's episodes are counted. */
-  const countSeasons = async (id: string): Promise<number | undefined> => {
-    try {
-      const { episodes = [] } = await fetchMediaInfo(id);
-      return new Set(episodes.map((episode) => episode.season).filter((season) => season != null)).size;
-    } catch {
-      // A page that doesn't load leaves the result without a count rather than failing the search.
-      return undefined;
-    }
-  };
-
-  const search = async (query: string, page: number = 1): Promise<ISearch<IMovieResult>> => {
-    const $ = await getPage(`${baseUrl}/${page === 1 ? '' : `page/${page}/`}?s=${querySlug(query, '+')}`);
-    const results = await Promise.all(
-      $('.search-page .result-item article')
-        .toArray()
-        .map(async (el): Promise<IMovieResult> => {
-          const card = $(el);
-          const href = card.find('.thumbnail a').attr('href') ?? '';
-          const id = pageId(href, baseUrl);
-          const type = typeOf(id);
-          return {
+  /** The title cards of a search or list page. */
+  const cards = ($: CheerioAPI): IMovieResult[] =>
+    $('article.poster-card')
+      .toArray()
+      .flatMap((el): IMovieResult[] => {
+        const card = $(el);
+        const href = card.find('a.poster-art').attr('href') ?? '';
+        const id = pageId(href, baseUrl);
+        if (!/^(series|movie)\//.test(id)) return [];
+        let saved: any = {};
+        try {
+          saved = JSON.parse(card.find('[data-save-title]').attr('data-save-title') ?? '{}');
+        } catch {
+          // The card's other parts still give the title.
+        }
+        const rating = parseFloat(
+          card
+            .find('.poster-rating')
+            .text()
+            .replace(/[^\d.]/g, '')
+        );
+        return [
+          {
             id,
-            title: card.find('.details .title a').text().trim(),
-            url: href,
-            image: card.find('.thumbnail img').attr('src') ?? '',
-            rating: parseFloat(card.find('.meta .rating').text().replace('IMDb ', '')) || 0,
-            releaseDate: card.find('.meta .year').text().trim(),
-            seasons: type === TvTypeEnum.TVSERIES ? await countSeasons(id) : undefined,
-            description: card.find('.contenido p').text().trim(),
-            type,
-          };
-        })
-    );
-    return { currentPage: page, hasNextPage: $('div.pagination').find('#nextpagination').length > 0, results };
+            title: saved.title || card.find('a.poster-art').attr('aria-label') || card.find('img').attr('alt') || '',
+            url: pageUrl(id, baseUrl),
+            image: saved.poster || card.find('img').attr('src') || '',
+            releaseDate: saved.year ? String(saved.year) : card.find('.poster-meta').text().split('·')[0]!.trim(),
+            rating: Number.isFinite(rating) ? rating : undefined,
+            type: typeOf(id),
+          },
+        ];
+      });
+
+  /** A list page: its cards, and whether a next page exists (its pagination's `rel="next"` link). */
+  const listPage = async (url: string, page: number): Promise<ISearch<IMovieResult>> => {
+    const $ = load(await getHtml(url));
+    return { currentPage: page, hasNextPage: $('nav.pagination a[rel="next"]').length > 0, results: cards($) };
   };
 
-  /** @param mediaId media id or page URL */
+  /**
+   * @param page the site answers a search with one page (up to 30 titles), so later pages are empty
+   */
+  const search = async (query: string, page: number = 1): Promise<ISearch<IMovieResult>> => {
+    if (page > 1) return emptySearch(page);
+    const $ = load(await getHtml(`${baseUrl}/search?q=${encodeURIComponent(query)}`));
+    const results = cards($);
+    return { currentPage: 1, hasNextPage: false, totalResults: results.length, results };
+  };
+
+  /** A title's JSON-LD record (TVSeries or Movie). */
+  const linkedData = ($: CheerioAPI) => {
+    for (const el of $('script[type="application/ld+json"]').toArray()) {
+      try {
+        const data = JSON.parse($(el).text());
+        if (data && (data['@type'] === 'TVSeries' || data['@type'] === 'Movie')) return data;
+      } catch {
+        // Another record, or a broken one: keep looking.
+      }
+    }
+    return {};
+  };
+
+  /** The trailer the page's VideoObject record links, as `{ id, url }` for a YouTube embed. */
+  const trailerOf = ($: CheerioAPI): IMovieInfo['trailer'] => {
+    for (const el of $('script[type="application/ld+json"]').toArray()) {
+      try {
+        const data = JSON.parse($(el).text());
+        const url: unknown = data?.['@type'] === 'VideoObject' ? data.embedUrl || data.contentUrl : undefined;
+        if (typeof url === 'string' && url) {
+          return { id: /(?:embed\/|v=)([\w-]{6,})/.exec(url)?.[1] ?? '', url };
+        }
+      } catch {
+        // Not JSON: keep looking.
+      }
+    }
+    return undefined;
+  };
+
+  /** The episode cards of a series page (one season). */
+  const episodesOf = ($: CheerioAPI): IMovieEpisode[] =>
+    $('.cinejoy-ep-card')
+      .toArray()
+      .flatMap((el): IMovieEpisode[] => {
+        const card = $(el);
+        const [, season, number] = /^ep-item-(\d+)-(\d+)$/.exec(card.attr('id') ?? '') ?? [];
+        const href = card.find('a.cinejoy-ep-name').attr('href') ?? card.find('a.cinejoy-ep-thumb-link').attr('href');
+        if (!season || !number || !href) return [];
+        const image = card.find('img.cinejoy-ep-img').attr('src');
+        return [
+          {
+            id: pageId(href, baseUrl),
+            season: Number(season),
+            number: Number(number),
+            title: card.find('.cinejoy-ep-name').text().trim() || card.find('img.cinejoy-ep-img').attr('alt') || '',
+            description: card.find('.cinejoy-ep-desc').text().trim() || undefined,
+            url: pageUrl(href, baseUrl),
+            image: image && !image.startsWith('/assets/') ? image : undefined,
+            duration: card.find('.cinejoy-ep-badge-time').text().trim() || undefined,
+          },
+        ];
+      });
+
+  /**
+   * The title with its episodes: a movie is its own single episode; a series page lists one season,
+   * and the other seasons load, three at a time, from `?season=<n>`.
+   * @param mediaId media id or page URL
+   */
   const fetchMediaInfo = async (mediaId: string): Promise<IMovieInfo> => {
-    const url = pageUrl(mediaId, baseUrl);
+    const url = pageUrl(mediaId, baseUrl).replace(/[?#].*$/, '');
     const id = pageId(url, baseUrl);
-    const $ = await getPage(url);
-    const trailer = $('div#trailer .embed iframe');
-    const trailerUrl = trailer.attr('data-litespeed-src') ?? trailer.attr('src');
+    const html = await getHtml(url);
+    const $ = load(html);
+    const data = linkedData($);
+    const item = scriptObject(html, 'watchItem') ?? {};
+    const genres = Array.isArray(data.genre) ? data.genre : typeof data.genre === 'string' ? [data.genre] : [];
+    const rating = parseFloat(data.aggregateRating?.ratingValue);
 
     const info: IMovieInfo = {
       id,
-      title: $('.sheader > .data > h1').text(),
+      title: data.name || item.title || $('h1').first().text().trim(),
       url,
-      cover: $('div#info .galeria').first().find('.g-item a').attr('href')?.trim() ?? '',
-      image: $('.sheader > .poster > img').attr('src') ?? $('.sheader > .poster > img').attr('data-src'),
-      description: $('div#info div[itemprop="description"] p').text(),
+      image: item.poster || (Array.isArray(data.image) ? data.image[0] : data.image) || undefined,
+      cover: item.backdrop || undefined,
+      description: typeof data.description === 'string' ? data.description.trim() : undefined,
       type: typeOf(id),
-      releaseDate: $('.sheader > .data > .extra > span.date').text().trim(),
-      trailer: { id: trailerUrl?.split('embed/')[1]?.split('?')[0]!, url: trailerUrl },
-      genres: $('.sgeneros a')
-        .map((_, el) => $(el).text().trim())
-        .get(),
-      characters: $('div#cast .persons .person')
-        .toArray()
-        .map((el) => {
-          const person = $(el);
-          const image = person.find('.img > a > img');
-          return {
-            url: person.find('.img > a').attr('href'),
-            image: image.attr('data-src') ?? image.attr('src'),
-            name: person.find('.data > .name > a').text(),
-            character: person.find('.data > .caracter').text(),
-          };
-        }) as IMovieInfo['characters'],
-      country: $('.sheader > .data > .extra > span.country').text(),
-      duration: $('.sheader > .data > .extra > span.runtime').text(),
-      rating: parseFloat($('.starstruck-rating span.dt_rating_vgs[itemprop="ratingValue"]').text()),
-      recommendations: $('div#single_relacionados  article')
-        .toArray()
-        .map((el) => {
-          const recommendationId = pageId($(el).find('a').attr('href') ?? '', baseUrl);
-          const image = $(el).find('a img');
-          return {
-            id: recommendationId,
-            title: image.attr('alt')!,
-            image: image.attr('data-src') ?? image.attr('src'),
-            type: typeOf(recommendationId),
-          };
-        }),
+      releaseDate: typeof data.datePublished === 'string' ? data.datePublished.slice(0, 4) : undefined,
+      genres,
+      rating: Number.isFinite(rating) ? rating : undefined,
+      duration: typeof data.duration === 'string' ? data.duration : undefined,
+      trailer: trailerOf($),
     };
 
     if (info.type !== TvTypeEnum.TVSERIES) {
-      info.episodes = [{ id, title: info.title as string, url, image: info.cover || info.image }];
+      info.episodes = [{ id, title: String(info.title), url, image: info.cover || info.image }];
       return info;
     }
 
-    info.episodes = [];
-    $('#seasons .se-c').each((_, seasonEl) => {
-      const season = parseInt($(seasonEl).find('.se-t').text().trim());
-      $(seasonEl)
-        .find('.episodios li')
-        .each((__, el) => {
-          const episode = $(el);
-          const link = episode.find('.episodiotitle a');
-          const image = episode.find('.imagen img');
-          info.episodes!.push({
-            id: pageId(link.attr('href') ?? '', baseUrl),
-            season,
-            // "1 - 3": season 1, episode 3
-            number: parseInt(episode.find('.numerando').text().trim().split('-')[1]!),
-            title: link.text().trim(),
-            url: link.attr('href')?.trim() ?? '',
-            releaseDate: String(new Date(episode.find('.episodiotitle .date').text().trim()).getFullYear()),
-            image: image.attr('data-src')?.trim() ?? image.attr('src')?.trim(),
-          });
-        });
-    });
+    const shown = Number($('select.cinejoy-season-select option[selected]').attr('value')) || 1;
+    const others = $('select.cinejoy-season-select option')
+      .toArray()
+      .map((el) => Number($(el).attr('value')))
+      .filter((season) => Number.isInteger(season) && season > 0 && season !== shown);
+    const rest = await mapLimit(others, 3, async (season) =>
+      episodesOf(load(await getHtml(`${url}?season=${season}`)))
+    );
+    info.episodes = [...episodesOf($), ...rest.flat()].sort(
+      (a, b) => (a.season ?? 0) - (b.season ?? 0) || (a.number ?? 0) - (b.number ?? 0)
+    );
     return info;
   };
 
-  /** The sources of a server's embed URL, read by the extractor its name starts with. */
-  const extractSources = async (embed: string, server: string = '', fileId?: string): Promise<ISource> => {
-    const embedUrl = new PolyURL(embed);
-    const headers = { Referer: embedUrl.origin };
-    if (server.toLowerCase().startsWith('vidhide')) {
-      return {
-        headers,
-        ...(await VidHide(ctx).extract(embedUrl)),
-        download: fileId ? `https://gdmirrorbot.nl/file/${fileId}` : '',
-      };
-    }
-    return {
-      headers,
-      ...(await StreamWish(ctx).extract(embedUrl, embedUrl.origin)),
-      download: fileId ? `${embedUrl.href.replace('/e/', '/f/')}/${fileId}` : '',
-    };
+  /** An episode or movie page's players, as the page's `watchConfig` lists them. */
+  const loadPlayers = (episodeId: string): Promise<SitePlayer[]> => {
+    const url = pageUrl(episodeId, baseUrl);
+    return playerLists.get(url, async () => {
+      const watchConfig = scriptObject(await getHtml(url), 'watchConfig');
+      return Array.isArray(watchConfig?.initialServers) ? watchConfig.initialServers : [];
+    });
   };
 
+  /** The page's players this provider can read: those EXTRACTOR_FOR names an extractor for. */
+  const playable = (players: SitePlayer[]) =>
+    players
+      .flatMap((player): Array<IEpisodeServer & { extractor: string }> => {
+        const label = String(player.name ?? '').trim();
+        const extractor = EXTRACTOR_FOR[label.toLowerCase()];
+        if (!extractor || !player.url) return [];
+        return [{ name: serverName(extractor.toLowerCase(), label), url: player.url, label, extractor }];
+      })
+      .sort((a, b) => SERVER_ORDER.indexOf(a.label!.toLowerCase()) - SERVER_ORDER.indexOf(b.label!.toLowerCase()));
+
   /**
-   * Reads an episode or movie page's player: the site's own StreamWish player, or a gdmirror
-   * player whose embed helper lists the file's mirror hosts. `fileId` is the player's file id,
-   * which the hosts' download pages take.
+   * @param episodeId an episode id (`series/<slug>/season/<n>/episode/<n>`) or a movie id
    */
-  const loadServers = async (url: string): Promise<{ servers: IEpisodeServer[]; fileId: string }> => {
-    const $ = await getPage(url);
-    const option = $('#player-option-1');
-    const [post, nume, type] = ['data-post', 'data-nume', 'data-type'].map((name) => option.attr(name));
-    if (!post || !nume || !type) throw new Error('Missing player configuration');
-
-    const headers = { 'User-Agent': USER_AGENT, 'Content-Type': 'application/x-www-form-urlencoded' };
-    const { data: player } = await axios.post(
-      `${baseUrl}/wp-admin/admin-ajax.php`,
-      `action=doo_player_ajax&post=${post}&nume=${nume}&type=${type}`,
-      { headers }
-    );
-    const embed: string | undefined =
-      player?.embed_url?.match(/<iframe[^>]+src="([^"]+)"[^>]*>/i)?.[1] || player?.embed_url;
-    if (!embed) throw new Error('No player found');
-    const fileId = embed.split('/').pop() ?? '';
-
-    // The site's own player and dhcplay are StreamWish players.
-    const ownPlayer = /multimovies|dhcplay/.exec(embed)?.[0];
-    if (ownPlayer) return { servers: [{ name: serverName('streamwish', ownPlayer), url: embed }], fileId };
-    if (!fileId) throw new Error('No player ID found');
-
-    const { data: mirrors } = await axios.post(
-      'https://pro.gtxgamer.site/embedhelper.php',
-      `sid=${encodeURIComponent(fileId)}`,
-      { headers }
-    );
-    if (!mirrors) throw new Error('No stream data found');
-    const paths: Record<string, string> = JSON.parse(
-      CryptoJS.enc.Base64.parse(mirrors.mresult).toString(CryptoJS.enc.Utf8)
-    );
-    const servers = Object.keys(paths)
-      .filter((site) => site in mirrors.siteUrls)
-      .map((site) => {
-        const host: string = mirrors.siteFriendlyNames[site];
-        return {
-          name: serverName(VIDHIDE_HOSTS.includes(host) ? 'vidhide' : 'streamwish', host),
-          url: mirrors.siteUrls[site] + paths[site],
-          label: host,
-        };
-      });
-    return { servers, fileId };
-  };
+  const fetchEpisodeServers = async (episodeId: string, _mediaId?: string): Promise<IEpisodeServer[]> =>
+    playable(await loadPlayers(episodeId)).map(({ name, url, label }) => ({ name, url, label }));
 
   /**
-   * @param episodeId episode id, or a server's embed URL from fetchEpisodeServers
-   * @param server a server name from fetchEpisodeServers, or the start of one; the first server when
-   * omitted. For an embed URL, `vidhide` reads it with the VidHide extractor, anything else with StreamWish.
+   * @param episodeId an episode id or a movie id
+   * @param server a server name from fetchEpisodeServers, or the start of one; the first server when omitted
    */
   const fetchEpisodeSources = async (episodeId: string, _mediaId?: string, server?: string): Promise<ISource> => {
-    if (episodeId.startsWith('http')) return extractSources(episodeId, server);
-    const { servers, fileId } = await loadServers(pageUrl(episodeId, baseUrl));
+    const servers = playable(await loadPlayers(episodeId));
+    if (!servers.length) {
+      throw providerError("[MultiMovies] None of this page's players has an extractor yet", {
+        kind: 'not-found',
+        provider: config.name,
+      });
+    }
     const picked = pickServer(servers, server);
-    return extractSources(picked.url, picked.name, fileId);
+    const extract = (extractors as Record<string, any>)[picked.extractor];
+    return extract(ctx).extract(new PolyURL(picked.url), `${baseUrl}/`);
   };
 
-  /** @param episodeId episode id or page URL */
-  const fetchEpisodeServers = async (episodeId: string, _mediaId?: string): Promise<IEpisodeServer[]> =>
-    (await loadServers(pageUrl(episodeId, baseUrl))).servers;
-
-  const fetchArticles = async (url: string, page: number): Promise<ISearch<IMovieResult>> => {
-    const $ = await getPage(url);
-    return {
-      currentPage: page,
-      hasNextPage: $('div.pagination').find('#nextpagination').length > 0,
-      results: $('.items > article')
-        .toArray()
-        .map((el) => {
-          const card = $(el);
-          const href = card.find('div.poster > a').attr('href');
-          const id = pageId(href ?? '', baseUrl);
-          return {
-            id,
-            title: card.find('div.data > h3').text(),
-            url: href,
-            image: card.find('div.poster > img').attr('data-src') ?? '',
-            type: typeOf(id),
-            rating: card.find('div.poster > div.rating').text(),
-            releaseDate: card.find('div.data > span').text(),
-          };
-        }),
-    };
-  };
-
-  const fetchPopular = (page: number = 1) => fetchArticles(`${baseUrl}/trending/page/${page}/`, page);
+  const fetchPopular = (page: number = 1) => listPage(`${baseUrl}/trending?page=${page}`, page);
 
   /** @param genre genre slug, e.g. `action` */
   const fetchByGenre = (genre: string, page: number = 1) =>
-    fetchArticles(`${baseUrl}/genre/${genre}/page/${page}`, page);
+    listPage(`${baseUrl}/genre/${encodeURIComponent(genre)}?page=${page}`, page);
 
   return {
     ...config,

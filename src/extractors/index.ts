@@ -1,4 +1,6 @@
+export { Cineverse } from './cineverse';
 export { FlixCloud } from './flixcloud';
+export { GdMirror } from './gdmirror';
 export { Gofile } from './gofile';
 export { HubCloud } from './hubcloud';
 export { Kwik } from './kwik';

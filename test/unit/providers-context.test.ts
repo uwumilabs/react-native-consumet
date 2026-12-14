@@ -77,7 +77,6 @@ function stubProviderContext(...extractorNames: string[]) {
 describe('factories hand their context to their extractors (PROV-2)', () => {
   it.each([
     ['createAniKoto', createAniKoto, 'MegaPlay', 'https://megaplay.test/stream/s-2/abc/sub'],
-    ['createMultiMovies', createMultiMovies, 'StreamWish', 'https://streamwish.test/e/abc'],
   ] as const)('%s calls %s with its context', async (_name, factory, extractor, embed) => {
     const { ctx, extractors } = stubProviderContext(extractor);
 
@@ -99,12 +98,15 @@ describe('factories hand their context to their extractors (PROV-2)', () => {
     expect(source.sources).toEqual([{ url: 'https://cdn.test/Kwik.m3u8', isM3U8: true, quality: '720p' }]);
   });
 
-  it('createMultiMovies calls VidHide with its context', async () => {
-    const { ctx, extractors } = stubProviderContext('VidHide');
+  it("createMultiMovies calls the picked player's extractor with its context", async () => {
+    const { ctx: base, extractors } = stubProviderContext('GdMirror');
+    const page = '<script>const watchConfig = {"initialServers":[{"name":"GD mirror","url":"https://gd.test/e/1"}]};</script>';
+    const ctx = { ...base, axios: { ...base.axios, get: jest.fn(async () => ({ data: page })) } } as any;
 
-    await createMultiMovies(ctx).fetchEpisodeSources('https://vidhide.test/e/abc', undefined, 'vidhide' as any);
+    const source = await createMultiMovies(ctx).fetchEpisodeSources('movie/film-1');
 
-    expect(extractors.VidHide).toHaveBeenCalledWith(ctx);
+    expect(extractors.GdMirror).toHaveBeenCalledWith(ctx);
+    expect(source.sources[0]!.url).toBe('https://cdn.test/GdMirror.m3u8');
   });
 });
 

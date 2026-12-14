@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { VidHide } from '../../src/extractors/vidhide';
 import { PolyURL } from '../../src/utils/url-polyfill';
 
@@ -40,6 +42,31 @@ describe('VidHide (PROV-1)', () => {
     };
     await expect(VidHide(ctx).extract(new PolyURL('https://vidhide.example/e/abc'))).rejects.toThrow(
       'No packed script found'
+    );
+  });
+
+  it("returns an EarnVids player's caption tracks, naming unlabelled ones by their language code", async () => {
+    const page = readFileSync(join(__dirname, 'fixtures/gdmirror/earnvids-15tca2110ijs.html'), 'utf8');
+    const get = jest.fn().mockResolvedValueOnce({ data: page }).mockResolvedValueOnce({ data: '#EXTM3U\n' });
+    const ctx: any = { axios: { get }, USER_AGENT: 'test-agent', PolyURL };
+
+    const { subtitles } = await VidHide(ctx).extract('https://morencius.com/v/15tca2110ijs');
+
+    // The thumbnails track isn't a caption track.
+    expect(subtitles).toHaveLength(13);
+    expect(subtitles!.slice(0, 3)).toEqual([
+      { lang: 'deu', url: 'https://yBYPq7qTAXaZkdT2.acek-cdn.com/vtt/01/07744/15tca2110ijs_deu.vtt' },
+      { lang: 'English', url: 'https://yBYPq7qTAXaZkdT2.acek-cdn.com/vtt/01/07744/15tca2110ijs_eng.vtt' },
+      { lang: 'Español', url: 'https://yBYPq7qTAXaZkdT2.acek-cdn.com/vtt/01/07744/15tca2110ijs_spa.vtt' },
+    ]);
+  });
+
+  it('says when the file was deleted', async () => {
+    const page = readFileSync(join(__dirname, 'fixtures/gdmirror/earnvids-deleted.html'), 'utf8');
+    const ctx: any = { axios: { get: jest.fn().mockResolvedValue({ data: page }) }, USER_AGENT: 'test-agent', PolyURL };
+
+    await expect(VidHide(ctx).extract('https://morencius.com/v/52x28ai7sy75')).rejects.toThrow(
+      'VidHide: the file was deleted'
     );
   });
 });
