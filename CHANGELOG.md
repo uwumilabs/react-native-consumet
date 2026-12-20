@@ -1,5 +1,21 @@
 # Changelog
 
+## [5.4.0](https://github.com/uwumilabs/react-native-consumet/compare/v5.3.0...v5.4.0) (2026-12-20)
+
+### Features
+
+* **anipm:** add the ani.pm anime provider and the settlar extractor, in the registry ([c0d699a](https://github.com/uwumilabs/react-native-consumet/commit/c0d699a9f9ea4d53d72c1759db999f0bf6fbc004))
+* **multimovies:** move to m1.multimovies.bar with the new gd mirror and cineverse extractors ([24477f6](https://github.com/uwumilabs/react-native-consumet/commit/24477f6970d9b25a99425ec01009e9557ce8626c))
+* **registry:** publish multimovies 2.0.0 with the gdmirror, cineverse and vidhide extractors ([b1fb520](https://github.com/uwumilabs/react-native-consumet/commit/b1fb5209f1f7190096728549af4fc0b768153476))
+
+### Bug Fixes
+
+* **anipm:** give each episode its own image and title from ani.zip, as anikoto does ([cd5781e](https://github.com/uwumilabs/react-native-consumet/commit/cd5781e7d6c7110200fd9766cdf76e7226ef84d4))
+* **meta:** match no anilist season the provider lacks instead of the season before it ([f9689a6](https://github.com/uwumilabs/react-native-consumet/commit/f9689a615bdd4f1440b2c60f5b6e7332287685a7))
+* move reanime to reanime.cz and park it, and drop the unused megacloud and vidhide extractors ([3fba072](https://github.com/uwumilabs/react-native-consumet/commit/3fba072c42305a8416e4b124ffa4ea90ed530990))
+* **netflixmirror:** give prime posters the image size every title still has ([b51255b](https://github.com/uwumilabs/react-native-consumet/commit/b51255b68e305ac08a8dac935f38ee49fc31d478))
+* **netflixmirror:** move the mirrors to net89.cc, as net52.cc is gone ([5577ba8](https://github.com/uwumilabs/react-native-consumet/commit/5577ba8437d008f7f8759dff65631c9101e7fb24))
+
 ## [5.3.0](https://github.com/uwumilabs/react-native-consumet/compare/v5.2.0...v5.3.0) (2026-12-07)
 
 ### Features
