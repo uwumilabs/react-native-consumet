@@ -232,6 +232,21 @@ const providerType = (format?: string) => (format === 'TV_SHORT' ? 'tv' : format
 const titleNumbers = (title?: string) => new Set((title ?? '').replace(/\([^)]*\)/g, '').match(/\d+/g) ?? []);
 
 /**
+ * The numbers every AniList title of the entry carries ("DAN DA DAN Season 3" and "Dandadan 3rd Season": {3}). A
+ * result without one of them is another entry, so it's no match however close the rest of its title: a season the
+ * provider doesn't have yet would otherwise get the one before. A number only one title writes in digits ("Mushoku
+ * Tensei II" beside "Season 2") only ranks (see matchScore).
+ */
+const requiredNumbers = (title: ITitle) => {
+  const [first, ...others] = [title.english, title.romaji].filter(Boolean).map((name) => titleNumbers(name));
+  return [...(first ?? [])].filter((n) => others.every((numbers) => numbers.has(n)));
+};
+const hasNumbers = (result: IAnimeResult, numbers: string[]) => {
+  const found = titleNumbers(typeof result.title === 'string' ? result.title : undefined);
+  return numbers.every((n) => found.has(n));
+};
+
+/**
  * How well a provider search result matches the AniList entry. Title similarity alone ranks "Jujutsu Kaisen (TV)"
  * above "Jujutsu Kaisen 0 Movie" for "JUJUTSU KAISEN 0", since the part in parentheses is ignored. So a result also
  * gains when its type is the AniList format, loses when only one of the two is a movie, and loses when its numbers
@@ -515,9 +530,10 @@ class Anilist extends AnimeParser {
         | ISearch<IAnimeResult>
         | undefined;
       const score = ({ result, similarity }: TitleMatch<IAnimeResult>) => matchScore(result, similarity, title, format);
+      const numbers = requiredNumbers(title);
       const match = bestTitleMatch(
         [title.english, title.romaji],
-        (search?.results ?? []).filter((result) => audioRank(result) > 0),
+        (search?.results ?? []).filter((result) => audioRank(result) > 0 && hasNumbers(result, numbers)),
         MIN_ANIME_TITLE_SIMILARITY,
         {
           normalize: animeTitle,

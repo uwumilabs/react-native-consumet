@@ -25,7 +25,7 @@ const matchedId = async (media: { format: string; title: { romaji: string; engli
   jest.spyOn(metaHttp, 'get').mockRejectedValue(new Error('offline'));
   const provider = fakeProvider();
   await new Anilist(provider).fetchEpisodesListById('1');
-  return provider.fetchAnimeInfo.mock.calls[0]![0];
+  return provider.fetchAnimeInfo.mock.calls[0]?.[0];
 };
 
 afterEach(() => jest.restoreAllMocks());
@@ -41,6 +41,21 @@ describe('Anilist provider matching', () => {
     expect(await matchedId({ format: 'TV', title: { romaji: 'Jujutsu Kaisen', english: 'JUJUTSU KAISEN' } })).toBe(
       'jujutsu-kaisen-tv-8ssye'
     );
+  });
+
+  it("matches nothing for a season the provider doesn't have, rather than another season", async () => {
+    expect(
+      await matchedId({
+        format: 'TV',
+        title: { romaji: 'Jujutsu Kaisen 3rd Season', english: 'JUJUTSU KAISEN Season 3' },
+      })
+    ).toBeUndefined();
+  });
+
+  it('ranks rather than rules out by a number only one of the titles writes in digits', async () => {
+    expect(
+      await matchedId({ format: 'TV', title: { romaji: 'Jujutsu Kaisen II', english: 'JUJUTSU KAISEN Season 2' } })
+    ).toBe('jujutsu-kaisen-2nd-season-hk2c9');
   });
 
   it('picks the numbered season for a later season', async () => {
