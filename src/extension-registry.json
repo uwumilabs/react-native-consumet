@@ -179,24 +179,24 @@
       "id": "vegamovies",
       "name": "VegaMovies",
       "description": "Bollywood, Hollywood and Dual Audio Movies and TV shows streaming from VegaMovies",
-      "version": "1.4.3",
+      "version": "1.4.4",
       "minContextVersion": 1,
       "author": {
         "name": "RNConsumet Team",
         "url": "https://github.com/uwumilabs"
       },
       "category": "movies",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/vegamovies/1.4.3.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/vegamovies/1.4.4.js",
       "factoryName": "createVegaMovies",
-      "baseUrl": "https://vegamovies.lease",
-      "logo": "https://vegamovies.lease/images/favicon-32x32.png",
+      "baseUrl": "https://vegamoviez.im",
+      "logo": "https://vegamoviez.im/images/favicon-32x32.png",
       "languages": [
         "all"
       ],
       "nsfw": false,
       "status": "alpha",
       "recommended": true,
-      "lastUpdated": "2026-11-29T00:00:00Z",
+      "lastUpdated": "2026-12-29T15:32:08Z",
       "extractors": [
         "HubCloud",
         "Gofile"
@@ -204,98 +204,98 @@
       "isSourceEmbed": false,
       "isSourceDirect": true,
       "haveMultiServers": true,
-      "sha256": "5cd5c8bdf1c186af206bfc0359539082ebcf390f73d59b6728821483ba3c3a59",
+      "sha256": "ea745d07c4736a11eac081e7da904a6a7a8d5a1b416c585b4588da3a547b6563",
       "distFile": "dist/bundles/providers/movies/vegamovies/create-vegamovies.js"
     },
     {
       "id": "netflixmirror",
       "name": "NetflixMirror",
       "description": "Movies and TV shows from the Netflix catalog via NetMirror",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "minContextVersion": 1,
       "author": {
         "name": "RNConsumet Team",
         "url": "https://github.com/uwumilabs"
       },
       "category": "movies",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/netflixmirror/1.0.10.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/netflixmirror/1.0.11.js",
       "factoryName": "createNetflixMirror",
-      "baseUrl": "https://net89.cc",
-      "logo": "https://net89.cc/img/nf2/icon_x192.png",
+      "baseUrl": "https://net90.cc",
+      "logo": "https://net90.cc/img/nf2/icon_x192.png",
       "languages": [
         "all"
       ],
       "nsfw": false,
       "status": "beta",
-      "lastUpdated": "2026-12-09T15:48:17Z",
+      "lastUpdated": "2026-12-29T15:32:08Z",
       "extractors": [],
       "isSourceEmbed": false,
       "isSourceDirect": true,
       "haveMultiServers": false,
-      "sha256": "a0b34e29127a440c511f1c7005e01c536b9335e39ff9f77bc75fad540bc03b27",
+      "sha256": "bbd1a41096b4a81650fd19722350cb739f748299fc8beb21b1f0ee897054f1b0",
       "distFile": "dist/bundles/providers/movies/netflixmirror/create-netflixmirror.js"
     },
     {
       "id": "primemirror",
       "name": "PrimeMirror",
       "description": "Movies and TV shows from the Prime Video catalog via NetMirror",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "minContextVersion": 1,
       "author": {
         "name": "RNConsumet Team",
         "url": "https://github.com/uwumilabs"
       },
       "category": "movies",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/primemirror/1.0.10.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/primemirror/1.0.11.js",
       "factoryName": "createPrimeMirror",
-      "baseUrl": "https://net89.cc",
-      "logo": "https://net89.cc/img/nf2/icon_x192.png",
+      "baseUrl": "https://net90.cc",
+      "logo": "https://net90.cc/img/nf2/icon_x192.png",
       "languages": [
         "all"
       ],
       "nsfw": false,
       "status": "beta",
-      "lastUpdated": "2026-12-09T15:48:17Z",
+      "lastUpdated": "2026-12-29T15:32:08Z",
       "extractors": [],
       "isSourceEmbed": false,
       "isSourceDirect": true,
       "haveMultiServers": false,
-      "sha256": "a0b34e29127a440c511f1c7005e01c536b9335e39ff9f77bc75fad540bc03b27",
+      "sha256": "bbd1a41096b4a81650fd19722350cb739f748299fc8beb21b1f0ee897054f1b0",
       "distFile": "dist/bundles/providers/movies/netflixmirror/create-netflixmirror.js"
     },
     {
       "id": "disneymirror",
       "name": "DisneyMirror",
       "description": "Movies and TV shows from the Disney+ catalog via NetMirror",
-      "version": "1.0.10",
+      "version": "1.0.11",
       "minContextVersion": 1,
       "author": {
         "name": "RNConsumet Team",
         "url": "https://github.com/uwumilabs"
       },
       "category": "movies",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/disneymirror/1.0.10.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/disneymirror/1.0.11.js",
       "factoryName": "createDisneyMirror",
-      "baseUrl": "https://net89.cc",
-      "logo": "https://net89.cc/img/nf2/icon_x192.png",
+      "baseUrl": "https://net90.cc",
+      "logo": "https://net90.cc/img/nf2/icon_x192.png",
       "languages": [
         "all"
       ],
       "nsfw": false,
       "status": "beta",
-      "lastUpdated": "2026-12-09T15:48:17Z",
+      "lastUpdated": "2026-12-29T15:32:08Z",
       "extractors": [],
       "isSourceEmbed": false,
       "isSourceDirect": true,
       "haveMultiServers": false,
-      "sha256": "a0b34e29127a440c511f1c7005e01c536b9335e39ff9f77bc75fad540bc03b27",
+      "sha256": "bbd1a41096b4a81650fd19722350cb739f748299fc8beb21b1f0ee897054f1b0",
       "distFile": "dist/bundles/providers/movies/netflixmirror/create-netflixmirror.js"
     },
     {
       "id": "multimovies",
       "name": "MultiMovies",
       "description": "Movies, TV series and anime from MultiMovies, multi-audio, through its GD mirror and Cineverse players",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "minContextVersion": 1,
       "author": {
         "name": "RNConsumet Team",
@@ -303,8 +303,8 @@
       },
       "category": "movies",
       "factoryName": "createMultiMovies",
-      "baseUrl": "https://m1.multimovies.bar",
-      "logo": "https://m1.multimovies.bar/assets/img/logo.png",
+      "baseUrl": "https://m1.multimovies.living",
+      "logo": "https://m1.multimovies.living/assets/img/logo.png",
       "languages": [
         "all"
       ],
@@ -317,9 +317,9 @@
       "isSourceEmbed": true,
       "haveMultiServers": true,
       "distFile": "dist/bundles/providers/movies/multimovies/create-multimovies.js",
-      "lastUpdated": "2026-12-14T12:14:34Z",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/multimovies/2.0.0.js",
-      "sha256": "bc5bee12b79aaf0e85399ec4cc83b8e10c96f9327390b7ca09505ff63e906897"
+      "lastUpdated": "2026-12-29T15:32:08Z",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/multimovies/2.0.1.js",
+      "sha256": "c3eb16ea96cb572b8703c8998a08459086c61bf77e35f78dd7e7a0f8a231498a"
     },
     {
       "id": "mangadex",

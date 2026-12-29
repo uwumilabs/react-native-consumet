@@ -11,8 +11,8 @@ const master = fixture('master.txt');
 
 const ORIGIN = 'https://rozgarlelo.modiplay.xyz';
 const EMBED = `${ORIGIN}/embed/tmdb/tv?id=95479&s=1&e=1`;
-const REFERER = 'https://m1.multimovies.bar/';
-const PROXY = `${ORIGIN}/proxy.php?p=vsembed&c=zgvpd&title=JUJUTSU+KAISEN+S01E01&site_ref=https%3A%2F%2Fm1.multimovies.bar%2F&noredirect=1`;
+const REFERER = 'https://m1.multimovies.living/';
+const PROXY = `${ORIGIN}/proxy.php?p=vsembed&c=zgvpd&title=JUJUTSU+KAISEN+S01E01&site_ref=https%3A%2F%2Fm1.multimovies.living%2F&noredirect=1`;
 const MASTER = 'https://s1.primequantdesk.cfd/vchx7x7g/play/sqtn7/master.txt';
 
 /** A proxy page for another server: the active frame's URL with that server's `p` and `c`. */

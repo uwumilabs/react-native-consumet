@@ -6,7 +6,7 @@ const multimovies = new MOVIES.MultiMovies();
 
 The constructor takes an optional provider context and base URL, `new MOVIES.MultiMovies(ctx?, customBaseURL?)`; the older `new MOVIES.MultiMovies(customBaseURL?)` still works. See the [movies guide](../../guides/movies.md).
 
-MultiMovies (m1.multimovies.bar) lists movies and series from TMDB. Ids are the site's page paths: `movie/<slug>-<id>`, `series/<slug>-<id>`, and for an episode `series/<slug>-<id>/season/<n>/episode/<n>`. Its players are third-party embeds; the provider lists the ones the library has an extractor for: **GD mirror** (`GdMirror`, plain HLS through EarnVids, tried first) and **Cineverse** (`Cineverse`, HLS with separate audio tracks).
+MultiMovies (m1.multimovies.living) lists movies and series from TMDB. Ids are the site's page paths: `movie/<slug>-<id>`, `series/<slug>-<id>`, and for an episode `series/<slug>-<id>/season/<n>/episode/<n>`. Its players are third-party embeds; the provider lists the ones the library has an extractor for: **GD mirror** (`GdMirror`, plain HLS through EarnVids, tried first) and **Cineverse** (`Cineverse`, HLS with separate audio tracks).
 
 <h2>Methods</h2>
 
@@ -44,7 +44,7 @@ output:
     {
       id: 'series/jujutsu-kaisen-5069',
       title: 'Jujutsu Kaisen',
-      url: 'https://m1.multimovies.bar/series/jujutsu-kaisen-5069',
+      url: 'https://m1.multimovies.living/series/jujutsu-kaisen-5069',
       image: 'https://image.tmdb.org/t/p/w500/aIyREVCO5FqS2vPpk35ofW32YPx.jpg',
       releaseDate: '2026',
       rating: 8.6,
@@ -76,7 +76,7 @@ output:
 {
   id: 'series/jujutsu-kaisen-5069',
   title: 'Jujutsu Kaisen',
-  url: 'https://m1.multimovies.bar/series/jujutsu-kaisen-5069',
+  url: 'https://m1.multimovies.living/series/jujutsu-kaisen-5069',
   image: 'https://image.tmdb.org/t/p/original/aIyREVCO5FqS2vPpk35ofW32YPx.jpg',
   cover: 'https://image.tmdb.org/t/p/w780/3wymoL9HYpllpFrcD8VCvemktGg.jpg',
   description: '...',
@@ -92,7 +92,7 @@ output:
       number: 1,
       title: 'Ryomen Sukuna',
       description: 'After visiting his beloved grandfather in the hospital, ...',
-      url: 'https://m1.multimovies.bar/series/jujutsu-kaisen-5069/season/1/episode/1',
+      url: 'https://m1.multimovies.living/series/jujutsu-kaisen-5069/season/1/episode/1',
       image: 'https://image.tmdb.org/t/p/w500/3wymoL9HYpllpFrcD8VCvemktGg.jpg',
       duration: '24m'
     },

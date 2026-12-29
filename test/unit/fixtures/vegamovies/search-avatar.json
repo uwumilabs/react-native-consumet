@@ -1,5 +1,5 @@
 {
-  "request": "GET https://vegamovies.lease/search.php?q=avatar&page=1",
+  "request": "GET https://vegamoviez.im/search.php?q=avatar&page=1",
   "recordedAt": "2026-11-27",
   "note": "redirected to vegamovies.latino; trimmed to the first two hits and the paging fields",
   "status": 200,

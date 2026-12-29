@@ -3,7 +3,7 @@ const pathOf = (url: string): string => url.replace(/^https?:\/\/[^/]+/i, '').re
 
 /**
  * The id of a page on a movie site: its path below `baseUrl`, without slashes around it
- * (`https://vegamovies.lease/download-breaking-bad-season-1-5/` ->
+ * (`https://vegamoviez.im/download-breaking-bad-season-1-5/` ->
  * `download-breaking-bad-season-1-5`). Only the path counts, so a custom base URL and links to the
  * site's other domains give the same ids.
  */

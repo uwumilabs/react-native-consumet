@@ -56,7 +56,7 @@ const DOWNLOAD_HOSTS = ['vcloud', 'hubcloud', 'nexdrive', 'fastdl'];
 const hostRank = (href: string) => DOWNLOAD_HOSTS.findIndex((host) => href.includes(host));
 
 // FastDL links come from the site's nexdrive pages, and FastDL wants a Referer from there.
-const NEXDRIVE_URL = 'https://nexdrive.fit/';
+const NEXDRIVE_URL = 'https://nexdrive.beer/';
 
 // Kept at the top level, so they outlive one provider instance (apps build one per query): a link
 // page's (nexdrive) HTML by URL, when it links to a host, so servers, then sources, load it once.
@@ -94,7 +94,7 @@ const downloadLink = ($: CheerioAPI, block: Cheerio<AnyNode>): string | undefine
 };
 
 /**
- * VegaMovies (vegamovies.lease), a download site: an "episode" is a download link (a V-Cloud,
+ * VegaMovies (vegamoviez.im), a download site: an "episode" is a download link (a V-Cloud,
  * HubCloud, nexdrive or FastDL page), and each server a host that file can be fetched from, named
  * after the page that lists it: `hubcloud-<host>` (`hubcloud-cf-storage`), `fastdl`, `filepress`.
  * @param customBaseURL site URL to use instead of the default
@@ -104,7 +104,7 @@ export function createVegaMovies(ctx: ProviderContext, customBaseURL?: string) {
   const { HubCloud, Gofile } = extractors;
   const { TvType: TvTypeEnum } = enums;
 
-  const baseUrl = createCustomBaseUrl('https://vegamovies.lease', customBaseURL);
+  const baseUrl = createCustomBaseUrl('https://vegamoviez.im', customBaseURL);
 
   const config: ProviderConfig = {
     name: 'VegaMovies',

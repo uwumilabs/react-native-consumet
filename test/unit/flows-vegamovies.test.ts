@@ -15,7 +15,7 @@ import { describeFlows, pinned, type FlowCase } from './helpers/flow-cases';
 
 const fixture = (file: string) => fs.readFileSync(path.join(__dirname, 'fixtures/vegamovies', file), 'utf8');
 
-const BASE = 'https://vegamovies.lease';
+const BASE = 'https://vegamoviez.im';
 const MOVIE_ID = 'download-avatar-aang-the-last-airbender-2026-hindi-dubbed-full-movie-480p-720p-1080p-web-dl';
 const NEXDRIVE = 'https://nexdrive.beer/genxfm784776498154/';
 const NEXDRIVE_720 = 'https://nexdrive.beer/genxfm784776498153/';

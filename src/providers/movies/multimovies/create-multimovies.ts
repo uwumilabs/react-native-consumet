@@ -73,7 +73,7 @@ export function createMultiMovies(ctx: ProviderContext, customBaseURL?: string) 
   const READERS = { GdMirror, Cineverse } as Record<string, typeof GdMirror>;
   const { TvType: TvTypeEnum } = enums;
 
-  const baseUrl = createCustomBaseUrl('https://m1.multimovies.bar', customBaseURL);
+  const baseUrl = createCustomBaseUrl('https://m1.multimovies.living', customBaseURL);
 
   const config: ProviderConfig = {
     name: 'MultiMovies',

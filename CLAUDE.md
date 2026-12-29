@@ -226,6 +226,7 @@ or installed before signing.
   and pin its round trips. Record them before changing a provider, never after. When a change adds
   output on purpose (new fields), update only the value goldens (`<flow>.json`,
   `<flow>.failures.json`) to the build's output, and check their diff adds nothing else.
+- **A site's domain moves** (VegaMovies, MultiMovies and the NetMirror trio on 2026-12-29): the factory's default, the registry entry's `baseUrl` and `logo`, then the domain everywhere in `test/unit`, including the flow tests' route regexes, which escape the dot (`net90\.cc`) so a plain find and replace misses them. Flow tests run `dist/bundles`, so `yarn build` before `jest`. Check where the old domain's 301 chain ends (`curl -I`), and what host the new pages link to (VegaMovies' download pages moved from `nexdrive.fit` to `nexdrive.beer` with it).
 - **Tests:** `test/` is outside ESLint (it reads `.prettierignore`); rules about the source, such as
   providers importing axios only for types, are ESLint rules, not tests. TypeScript 6 adds no
   `@types` globals, so helpers outside `*.test.ts` (checked by `yarn typecheck`) import `jest` and

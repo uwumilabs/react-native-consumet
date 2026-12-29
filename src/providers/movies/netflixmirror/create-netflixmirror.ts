@@ -177,7 +177,7 @@ function createNetMirror(ctx: ProviderContext, platform: NetMirrorPlatform, cust
       ctxAxios.post<T>(url, data, { ...options, withCredentials: false }),
   };
   const { TvType: TvTypeEnum } = enums;
-  const baseUrl = createCustomBaseUrl('https://net89.cc', customBaseURL);
+  const baseUrl = createCustomBaseUrl('https://net90.cc', customBaseURL);
 
   const config: ProviderConfig = {
     name: platform.name,

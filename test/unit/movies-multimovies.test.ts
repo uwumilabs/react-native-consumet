@@ -4,11 +4,11 @@ import { TvType } from '../../src/models';
 import type { createMultiMovies as CreateMultiMovies } from '../../src/providers/movies/multimovies/create-multimovies';
 import { createProviderContext } from '../../src/utils/create-provider-context';
 
-// Trimmed pages from m1.multimovies.bar, recorded 2026-12-14 (each file notes its URL).
+// Trimmed pages from m1.multimovies.living, recorded 2026-12-14 (each file notes its URL).
 const fixture = (name: string) =>
   fs.readFileSync(path.join(__dirname, 'fixtures/movies/multimovies', `${name}.html`), 'utf8');
 
-const BASE = 'https://m1.multimovies.bar';
+const BASE = 'https://m1.multimovies.living';
 const PAGES: Record<string, string> = {
   [`${BASE}/search?q=jujutsu`]: fixture('search'),
   [`${BASE}/series/jujutsu-kaisen-5069`]: fixture('series'),

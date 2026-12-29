@@ -50,7 +50,7 @@ describe('GdMirror', () => {
     // Both files' mirrors answer with the recorded EarnVids page.
     const { get, post, ctx } = episodeSite({ qdisvl7: EARNVIDS_PAGE, ggdu99z: EARNVIDS_PAGE });
 
-    const source = await GdMirror(ctx).extract(TV_EMBED, 'https://m1.multimovies.bar/');
+    const source = await GdMirror(ctx).extract(TV_EMBED, 'https://m1.multimovies.living/');
 
     // One master per file: the files list their audio languages as separate renditions.
     expect(source.sources).toEqual([
@@ -72,7 +72,7 @@ describe('GdMirror', () => {
 
     // The API answers only with its embed as the Referer; the embed page gets the site's.
     expect(get).toHaveBeenCalledWith(SERIES_API, expect.objectContaining({ headers: expect.objectContaining({ Referer: TV_EMBED }) }));
-    expect(get).toHaveBeenCalledWith(TV_EMBED, { headers: { Referer: 'https://m1.multimovies.bar/' } });
+    expect(get).toHaveBeenCalledWith(TV_EMBED, { headers: { Referer: 'https://m1.multimovies.living/' } });
     expect(post.mock.calls.map(([url, data]) => [url, new URLSearchParams(data).get('sid')])).toEqual([
       [HELPER, 'qdisvl7'],
       [HELPER, 'ggdu99z'],
