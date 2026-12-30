@@ -2,7 +2,8 @@ import { load } from 'cheerio';
 import { hlsVariants } from '../../src/extractors/hls';
 import { unpackScripts } from '../../src/extractors/packer';
 import { serverName } from '../../src/providers/common/servers';
-import { cardPage, pageUrl, siteEpisodeId, toEpisodeId } from '../../src/providers/anime/anikoto/hianime';
+import { cardPage, pageUrl } from '../../src/providers/anime/anikoto/hianime';
+import { siteEpisodeId, toEpisodeId } from '../../src/providers/anime/helpers';
 
 describe('hlsVariants', () => {
   const MASTER = 'https://cdn.test/hls/abc/master.m3u8?t=1';
@@ -80,7 +81,9 @@ describe('hianime-style listings', () => {
     expect(pageUrl('https://site.test/tv', 0)).toBe('https://site.test/tv?page=1');
     expect(pageUrl('https://site.test/search?keyword=a', 2)).toBe('https://site.test/search?keyword=a&page=2');
   });
+});
 
+describe('anime helpers', () => {
   it('builds and reads $episode$ ids', () => {
     expect(toEpisodeId('one-piece-100', '2142')).toBe('one-piece-100$episode$2142');
     expect(siteEpisodeId('one-piece-100$episode$2142$both')).toBe('2142');

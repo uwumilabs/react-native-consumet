@@ -21,6 +21,14 @@
       "distFile": "dist/bundles/extractors/kwik.js"
     },
     {
+      "name": "Krussdomi",
+      "version": "1.0.0",
+      "minContextVersion": 1,
+      "distFile": "dist/bundles/extractors/krussdomi.js",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extractors/krussdomi/1.0.0.js",
+      "sha256": "c163673ce066f335bbd44a747c2f848a910ce867d375e07270a4e59a1f2c8143"
+    },
+    {
       "name": "MegaPlay",
       "version": "1.1.1",
       "minContextVersion": 1,
@@ -115,14 +123,13 @@
       "id": "anikoto",
       "name": "AniKoto",
       "description": "High-quality anime streaming from AniKoto with multiple servers and subtitles",
-      "version": "1.2.5",
+      "version": "1.2.7",
       "minContextVersion": 1,
       "author": {
         "name": "RNConsumet Team",
         "url": "https://github.com/uwumilabs"
       },
       "category": "anime",
-      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/anikoto/1.2.5.js",
       "factoryName": "createAniKoto",
       "baseUrl": "https://anikototv.bz",
       "logo": "https://anikototv.bz/favicon-32x32.png",
@@ -132,7 +139,6 @@
       "nsfw": false,
       "status": "stable",
       "recommended": true,
-      "lastUpdated": "2026-12-05T14:53:23Z",
       "extractors": [
         "MegaPlay"
       ],
@@ -140,8 +146,10 @@
       "dubbed": true,
       "isSourceEmbed": true,
       "haveMultiServers": true,
-      "sha256": "e09e9ce9b989505cbddc035f7c7e4982eca936c8a43c1ebab3120a867ab6ca56",
-      "distFile": "dist/bundles/providers/anime/anikoto/create-anikoto.js"
+      "distFile": "dist/bundles/providers/anime/anikoto/create-anikoto.js",
+      "lastUpdated": "2026-12-30T08:22:55Z",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/anikoto/1.2.7.js",
+      "sha256": "92f3cf6ce5dbf6476d54e5aa9c6893d6fdf794a1a9842e7f23a9dde071b50ab8"
     },
     {
       "id": "anipm",
@@ -174,6 +182,68 @@
       "lastUpdated": "2026-12-12T13:16:17Z",
       "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/anipm/1.0.1.js",
       "sha256": "3f01c41136d9796a470e56a2c00dda16bfe84dbb79b33e936463a79df916a665"
+    },
+    {
+      "id": "anisuge",
+      "name": "AniSuge",
+      "description": "Anime from anisuge.tv, subbed and dubbed, with multiple servers and soft subtitles",
+      "version": "1.0.0",
+      "minContextVersion": 1,
+      "author": {
+        "name": "RNConsumet Team",
+        "url": "https://github.com/uwumilabs"
+      },
+      "category": "anime",
+      "factoryName": "createAniSuge",
+      "baseUrl": "https://anisuge.tv",
+      "logo": "https://anisuge.tv/animesuge/images/favicon.png",
+      "languages": [
+        "en"
+      ],
+      "nsfw": false,
+      "status": "beta",
+      "extractors": [
+        "MegaPlay"
+      ],
+      "subbed": true,
+      "dubbed": true,
+      "isSourceEmbed": true,
+      "haveMultiServers": true,
+      "distFile": "dist/bundles/providers/anime/anisuge/create-anisuge.js",
+      "lastUpdated": "2026-12-30T08:03:35Z",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/anisuge/1.0.0.js",
+      "sha256": "bcb8cd2e353b4e7145f9a770b10592d7e2052a33f83f1cf5e1b8daa34e598c55"
+    },
+    {
+      "id": "kaa",
+      "name": "Kaa",
+      "description": "Anime from kaa.al, subbed and dubbed, with multiple servers and soft subtitles",
+      "version": "1.0.0",
+      "minContextVersion": 1,
+      "author": {
+        "name": "RNConsumet Team",
+        "url": "https://github.com/uwumilabs"
+      },
+      "category": "anime",
+      "factoryName": "createKaa",
+      "baseUrl": "https://kaa.al",
+      "logo": "https://kaa.al/img/logo.png",
+      "languages": [
+        "en"
+      ],
+      "nsfw": false,
+      "status": "beta",
+      "extractors": [
+        "Krussdomi"
+      ],
+      "subbed": true,
+      "dubbed": true,
+      "isSourceEmbed": true,
+      "haveMultiServers": true,
+      "distFile": "dist/bundles/providers/anime/kaa/create-kaa.js",
+      "lastUpdated": "2026-12-30T08:03:35Z",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/kaa/1.0.0.js",
+      "sha256": "295d8ddfca8e3245fca70e896f2e84ac25e08e7fcab06e849254de03f47d067d"
     },
     {
       "id": "vegamovies",
@@ -471,6 +541,31 @@
       "distFile": "dist/bundles/providers/manga/flamescans.js",
       "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/flamescans/1.0.0.js",
       "sha256": "cfb0e5cd3775d33c90a28b907fb14dd9f4b935a9a1585fd90a8a4fa2f74af54c"
+    },
+    {
+      "id": "weebcentral",
+      "name": "WeebCentral",
+      "description": "Manga chapters from Weeb Central",
+      "version": "1.0.0",
+      "minContextVersion": 1,
+      "author": {
+        "name": "RNConsumet Team",
+        "url": "https://github.com/uwumilabs"
+      },
+      "category": "manga",
+      "factoryName": "createWeebCentral",
+      "baseUrl": "https://weebcentral.com",
+      "logo": "https://weebcentral.com/favicon.ico",
+      "languages": [
+        "en"
+      ],
+      "nsfw": false,
+      "status": "beta",
+      "extractors": [],
+      "distFile": "dist/bundles/providers/manga/weebcentral.js",
+      "lastUpdated": "2026-12-30T08:12:58Z",
+      "main": "https://raw.githubusercontent.com/uwumilabs/react-native-consumet/refs/heads/main/registry/extensions/weebcentral/1.0.0.js",
+      "sha256": "a368080d717e3140ad8298d3bacc4b007d65e3bd12303aad8c5cc714a6ccb6bb"
     }
   ]
 }

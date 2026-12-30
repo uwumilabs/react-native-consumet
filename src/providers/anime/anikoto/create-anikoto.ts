@@ -17,7 +17,8 @@ import { mapLimit } from '../../common/concurrency';
 import { toMediaStatus } from '../../common/media-status';
 import { pickServer, serverName } from '../../common/servers';
 import { PAGE_TTL_MS, ttlCache } from '../../common/ttl-cache';
-import { IST_TZ_OFFSET, cardPage, linkedGenres, pageUrl, siteEpisodeId, toEpisodeId } from './hianime';
+import { cardPage, linkedGenres, pageUrl } from './hianime';
+import { siteEpisodeId, toEpisodeId } from '../helpers';
 
 // Kept at the top level, so they outlive one provider instance (apps build one per query), by
 // request URL: an episode's server list (`/ajax/server/list`) when it lists servers, and the embed
@@ -151,54 +152,41 @@ export function createAniKoto(ctx: ProviderContext, customBaseURL?: string) {
 
   /**
    * The anime airing on a day.
-   * @param date `YYYY-MM-DD`; airing times are in IST (UTC+5:30)
+   *
+   * Not offered: the site's schedule endpoints (`/ajax/schedule`, `/ajax/schedule/page`) answer
+   * with a PHP error string ("[object Object]") since 2026-12-30, and `/schedule` renders an empty
+   * `#schedule-page`. Nothing to scrape until the site's own backend is fixed.
    */
-  const fetchSchedule = async (date: string): Promise<IAnimeResult[]> => {
-    const res = await axios.get(`${config.baseUrl}/ajax/schedule/date?date=${date}&tzOffset=${IST_TZ_OFFSET}`, {
-      headers: ajaxHeaders(),
-    });
-    const $ = load(res.data?.result || res.data);
-    const results: IAnimeResult[] = [];
-
-    $('a.item').each((_, el) => {
-      const item = $(el);
-      const href = item.attr('href') || '';
-      const id = href.match(/\/watch\/([^/?#]+)/)?.[1] ?? href;
-      const title = item.find('.title.d-title, .title').text().trim();
-      if (id && title) {
-        results.push({
-          id,
-          title,
-          url: href,
-          time: item.find('.time').text().trim(),
-          episodeText: item.find('.ep span').text().trim(),
-        });
-      }
-    });
-
-    return results;
-  };
 
   const fetchSpotlight = async (): Promise<IAnimeResult[]> => {
     const { data } = await axios.get(`${config.baseUrl}/home`, { headers: defaultHeaders });
     const $ = load(data);
     const results: IAnimeResult[] = [];
 
-    $('.swiper-slide.item').each((_, el) => {
+    $('.swiper-container .swiper-slide').each((_, el) => {
       const slide = $(el);
-      const title = slide.find('.title.d-title, .title').text().trim();
+      const titleEl = slide.find('.ak-title, .d-title').first();
+      const title = titleEl.text().trim();
       const href = slide.find('a[href*="/watch/"]').first().attr('href') || '';
       const id = href.match(/\/watch\/([^/?#]+)/)?.[1] ?? '';
-      if (id && title) {
-        results.push({
-          id,
-          title,
-          japaneseTitle: slide.find('.title.d-title').attr('data-jp') || undefined,
-          description: slide.find('.synopsis').text().trim() || undefined,
-          image: slide.find('img').attr('src') || '',
-          url: href.startsWith('http') ? href : `${config.baseUrl}${href}`,
-        });
-      }
+      if (!id || !title) return;
+
+      // The detail line reads "TV", "2026", "7.84", "13 eps": the only number in 0–10 is the score.
+      const details = slide
+        .find('.ak-detail .it')
+        .map((__, it) => $(it).text().trim())
+        .get();
+      const rating = details.map(Number).find((value) => Number.isFinite(value) && value > 0 && value <= 10);
+
+      results.push({
+        id,
+        title,
+        japaneseTitle: titleEl.attr('data-jp') || undefined,
+        description: slide.find('.ak-desc').first().text().trim() || undefined,
+        image: slide.find('.cover img, img').first().attr('src') || '',
+        url: href.startsWith('http') ? href : `${config.baseUrl}${href}`,
+        ...(rating !== undefined ? { rating } : {}),
+      });
     });
 
     return results;
@@ -444,7 +432,6 @@ export function createAniKoto(ctx: ProviderContext, customBaseURL?: string) {
     fetchSpecial,
     fetchGenres,
     genreSearch,
-    fetchSchedule,
     fetchSpotlight,
     fetchSearchSuggestions,
     fetchAnimeInfo,

@@ -72,7 +72,7 @@ const CATEGORIES: Record<ProviderType, { article: string; base?: abstract new ()
 };
 
 /** Registry ids of the providers in the bundled registry (test/unit/provider-manager.test.ts checks the lists). */
-export type KnownAnimeProviderId = 'animepahe' | 'anikoto' | 'anipm';
+export type KnownAnimeProviderId = 'animepahe' | 'anikoto' | 'anipm' | 'anisuge' | 'kaa';
 export type KnownMovieProviderId = 'vegamovies' | 'netflixmirror' | 'primemirror' | 'disneymirror' | 'multimovies';
 
 /** Any registry id; known ids autocomplete, and providers added to a registry later still type-check. */

@@ -4,7 +4,7 @@
 
 By using `MANGA` category you can interact with the manga providers. And have access to the manga providers methods. Which allows you to search for manga, get the manga information, get the manga chapters with images to read.
 
-The bundled extension registry has no manga providers yet, so use the bundled classes below. A registry that lists manga providers loads them with `manager.getProvider('manga', id)` (see [Extension Integration](../extension-integration.md#providermanager)).
+The bundled extension registry lists the manga providers below too, so an app can load them from it with `manager.getProvider('manga', id)` (see [Extension Integration](../extension-integration.md#providermanager)) or use the bundled classes.
 
 ```ts
 import axios from 'axios';
@@ -79,6 +79,7 @@ This list is in alphabetical order.
 - [MangaHere](../providers/manga/mangahere.md) (`MANGA.MangaHere`)
 - [MangaKakalot](../providers/manga/mangakakalot.md) (`MANGA.MangaKakalot`)
 - [MangaPill](../providers/manga/mangapill.md) (`MANGA.MangaPill`)
+- [WeebCentral](../providers/manga/weebcentral.md) (`MANGA.WeebCentral`)
 
 ComicK, MangaPark, MangaReader, MangaHost, BRMangas, Mangasee123, VyvyManga and ReadManga were removed because their sites are gone.
 

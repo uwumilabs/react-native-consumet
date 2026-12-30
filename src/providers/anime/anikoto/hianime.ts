@@ -3,14 +3,7 @@ import type { IAnimeResult, ISearch } from '../../../models';
 import { emptySearch } from '../../common/search';
 
 // Helpers for AniKoto, a hianime-style site: listing pages of anime cards with a Bootstrap
-// `.pagination` whose links end in `page=N`, and episode ids of the form
-// `<anime id>$episode$<the site's episode id>`.
-
-/**
- * The zone the site's schedule gives airing times in: UTC+5:30 (IST), as minutes behind UTC (the
- * form Date.getTimezoneOffset uses). It is fixed, not the device's zone.
- */
-export const IST_TZ_OFFSET = -330;
+// `.pagination` whose links end in `page=N`. Its episode ids come from `../helpers`.
 
 /** `url` asking for listing page `page`; page numbers below 1 ask for the first page. */
 export function pageUrl(url: string, page: number): string {
@@ -48,20 +41,4 @@ export function linkedGenres($: CheerioAPI): string[] {
     if (genre && !genres.includes(genre)) genres.push(genre);
   });
   return genres;
-}
-
-const EPISODE = '$episode$';
-
-/** The id of an episode: `<anime id>$episode$<the site's episode id>`. */
-export function toEpisodeId(animeId: string, siteId: string): string {
-  return `${animeId}${EPISODE}${siteId}`;
-}
-
-/**
- * The site's own id in an episode id: the part after `$episode$`, without the `$sub`, `$dub`,
- * `$auto` or `$both` some older ids end in. Undefined when `id` has no `$episode$`.
- */
-export function siteEpisodeId(id: string): string | undefined {
-  if (!id.includes(EPISODE)) return undefined;
-  return id.split(EPISODE)[1]!.replace(/\$(sub|dub|auto|both)$/i, '');
 }

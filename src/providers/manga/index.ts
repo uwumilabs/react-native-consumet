@@ -4,6 +4,7 @@ import { MangaKakalot } from './mangakakalot';
 import { MangaPill } from './mangapill';
 import { AsuraScans } from './asurascans';
 import { FlameScans } from './flamescans';
+import { WeebCentral } from './weebcentral';
 
 export const MANGA = {
   MangaDex,
@@ -12,4 +13,5 @@ export const MANGA = {
   MangaPill,
   AsuraScans,
   FlameScans,
+  WeebCentral,
 };

@@ -3,6 +3,7 @@ export { FlixCloud } from './flixcloud';
 export { GdMirror } from './gdmirror';
 export { Gofile } from './gofile';
 export { HubCloud } from './hubcloud';
+export { Krussdomi } from './krussdomi';
 export { Kwik } from './kwik';
 export { MegaCloud } from './megacloud';
 export { MegaPlay } from './megaplay';

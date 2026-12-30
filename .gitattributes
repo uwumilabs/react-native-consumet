@@ -5,3 +5,6 @@
 # Signed byte for byte by scripts/sign-registry.js, so keep line endings as committed
 src/extension-registry.json -text
 src/extension-registry.json.sig -text
+
+# Hashed byte for byte by the registry's sha256, so a checkout must not rewrite its line endings
+registry/** -text

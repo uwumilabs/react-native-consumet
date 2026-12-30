@@ -29,7 +29,6 @@ test.each([
 test.each([
   ['fetchSpotlight', () => anikoto.fetchSpotlight()],
   ['fetchSearchSuggestions', () => anikoto.fetchSearchSuggestions('naruto')],
-  ['fetchSchedule', () => anikoto.fetchSchedule(new Date().toISOString().slice(0, 10))],
 ])('%s returns titles', async (_name, list) => {
   expectMediaSearch({ results: await list() });
 });
